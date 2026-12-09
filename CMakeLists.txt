@@ -366,8 +366,16 @@ if (ENABLE_TESTS)
     target_link_libraries(
         ${HEPHAUDIO_TEST} 
         ${HEPHAUDIO_LINK_LIBS}
-        gtest 
+        gtest
         gtest_main
+    )
+
+    enable_testing()
+    include(GoogleTest)
+    gtest_discover_tests(
+        ${HEPHAUDIO_TEST}
+        WORKING_DIRECTORY ${HEPHAUDIO_BUILD_DIR}
+        DISCOVERY_MODE PRE_TEST
     )
 
 endif ()
