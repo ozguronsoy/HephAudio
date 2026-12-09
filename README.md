@@ -34,6 +34,7 @@ HephAudio is a cross-platform audio library that provides:<br>
 - Install [CMake](https://cmake.org/download/) 3.28.0 or higher.<br>
 - Install ALSA development library for **Linux**.<br>
 - build FFmpeg and libmysofa for **macOS** and **iOS**.<br>
+  - **macOS:** run ``scripts/build_ffmpeg_macos.sh`` to build FFmpeg into ``dependencies/ffmpeg``. Optional variables: ``FFMPEG_TAG`` (default ``n7.1``), ``ARCH``, ``MIN_MACOS`` (default ``11.0``), ``DISABLE_X86ASM=1`` to build without nasm/yasm (slower).<br>
 
 
 ### CMake
