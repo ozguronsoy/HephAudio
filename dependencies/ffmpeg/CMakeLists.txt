@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
 option(ENABLE_SYSTEM_FFMPEG "Use the FFmpeg installed in the system if there is one." On)
+option(BUILD_FFMPEG "Build FFmpeg if it is not found, and there is no prebuilt one." Off)
 
 set(FFMPEG_LIBS avformat avcodec swresample avutil)
 
@@ -11,13 +12,6 @@ if (ENABLE_SYSTEM_FFMPEG)
     include(CheckCXXSourceCompiles)
 
     set(FFMPEG_HINTS ${FFMPEG_ROOT} $ENV{FFMPEG_ROOT})
-
-    # The scripts that build FFmpeg install to these folders.
-    if (CMAKE_SYSTEM_NAME STREQUAL "Android")
-        list(APPEND FFMPEG_HINTS ${CMAKE_CURRENT_LIST_DIR}/build/android-${CMAKE_ANDROID_ARCH_ABI})
-    elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-        list(APPEND FFMPEG_HINTS ${CMAKE_CURRENT_LIST_DIR}/build/macos)
-    endif()
 
     # Toolchain files usually limit the search to the sysroot.
     if (CMAKE_CROSSCOMPILING)
@@ -84,49 +78,85 @@ elseif (FFMPEG_PLATFORM STREQUAL "Linux-x86_64")
 elseif (FFMPEG_PLATFORM STREQUAL "Linux-arm64-v8a")
     set(FFMPEG_ARCHIVE linuxarm64-lgpl-shared-8.1.tar.xz)
     set(FFMPEG_HASH beee96a1bfa055d68367d582e1d260b81c74ae3b9cdc2685d97f47df89e50cc9)
-else()
-    message(FATAL_ERROR
-        "FFmpeg 6.0 or higher is not found, and there are no prebuilt FFmpeg libraries for ${FFMPEG_PLATFORM}. "
-        "Build it with scripts/build_ffmpeg_android.py for Android, or scripts/build_ffmpeg_macos.sh for macOS "
-        "(\"brew install ffmpeg\" also works). To use another build, set FFMPEG_ROOT to its install folder."
-    )
 endif()
 
-include(FetchContent)
-FetchContent_Declare(
-    ffmpeg
-    URL ${FFMPEG_URL}/ffmpeg-${FFMPEG_VERSION}-${FFMPEG_ARCHIVE}
-    URL_HASH SHA256=${FFMPEG_HASH}
-)
-FetchContent_MakeAvailable(ffmpeg)
+# scripts/build_ffmpeg.py installs to the build folder.
+if (CMAKE_SYSTEM_NAME STREQUAL "Android")
+    set(FFMPEG_DIR ${CMAKE_CURRENT_LIST_DIR}/build/android-${CMAKE_ANDROID_ARCH_ABI})
+    set(FFMPEG_BUILD_ARGS --platform android --abi ${CMAKE_ANDROID_ARCH_ABI} --ndk ${CMAKE_ANDROID_NDK})
+elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set(FFMPEG_DIR ${CMAKE_CURRENT_LIST_DIR}/build/macos)
+    set(FFMPEG_BUILD_ARGS --platform macos)
+else()
+    string(TOLOWER ${CMAKE_SYSTEM_NAME} FFMPEG_BUILD_PLATFORM)
+    set(FFMPEG_DIR ${CMAKE_CURRENT_LIST_DIR}/build/${FFMPEG_BUILD_PLATFORM})
+    set(FFMPEG_BUILD_ARGS --platform ${FFMPEG_BUILD_PLATFORM})
+endif()
 
-message(STATUS "Using the prebuilt FFmpeg ${FFMPEG_VERSION}: ${ffmpeg_SOURCE_DIR}")
+if (EXISTS ${FFMPEG_DIR}/LICENSE.txt)
 
-target_include_directories(ffmpeg SYSTEM INTERFACE ${ffmpeg_SOURCE_DIR}/include)
+    message(STATUS "Using the FFmpeg built before: ${FFMPEG_DIR}")
+
+elseif (DEFINED FFMPEG_ARCHIVE)
+
+    include(FetchContent)
+    FetchContent_Declare(
+        ffmpeg
+        URL ${FFMPEG_URL}/ffmpeg-${FFMPEG_VERSION}-${FFMPEG_ARCHIVE}
+        URL_HASH SHA256=${FFMPEG_HASH}
+    )
+    FetchContent_MakeAvailable(ffmpeg)
+
+    set(FFMPEG_DIR ${ffmpeg_SOURCE_DIR})
+    message(STATUS "Using the prebuilt FFmpeg ${FFMPEG_VERSION}: ${FFMPEG_DIR}")
+
+elseif (BUILD_FFMPEG)
+
+    message(STATUS "Building FFmpeg, this may take a while.")
+    find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
+    execute_process(
+        COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_LIST_DIR}/../../scripts/build_ffmpeg.py ${FFMPEG_BUILD_ARGS}
+        COMMAND_ERROR_IS_FATAL ANY
+    )
+
+else()
+
+    message(FATAL_ERROR
+        "FFmpeg 6.0 or higher is not found, and there is no prebuilt one to download for ${FFMPEG_PLATFORM}. "
+        "You can do one of these:\n"
+        "  1. Install FFmpeg (\"brew install ffmpeg\" on macOS), or get a prebuilt one and set FFMPEG_ROOT to its folder.\n"
+        "  2. Configure again with -DBUILD_FFMPEG=On to build it.\n"
+        "  3. Build it yourself with scripts/build_ffmpeg.py, and configure again.\n"
+    )
+
+endif()
+
+target_include_directories(ffmpeg SYSTEM INTERFACE ${FFMPEG_DIR}/include)
 foreach (LIB ${FFMPEG_LIBS})
 
     if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-        target_link_libraries(ffmpeg INTERFACE ${ffmpeg_SOURCE_DIR}/lib/${LIB}.lib)
+        target_link_libraries(ffmpeg INTERFACE ${FFMPEG_DIR}/lib/${LIB}.lib)
         install(
-            DIRECTORY ${ffmpeg_SOURCE_DIR}/bin/
+            DIRECTORY ${FFMPEG_DIR}/bin/
             DESTINATION ${HEPHAUDIO_BUILD_DIR}
             FILES_MATCHING PATTERN "${LIB}-*.dll"
         )
     else()
-        target_link_libraries(ffmpeg INTERFACE ${ffmpeg_SOURCE_DIR}/lib/lib${LIB}.so)
+        target_link_libraries(ffmpeg INTERFACE ${FFMPEG_DIR}/lib/lib${LIB}${CMAKE_SHARED_LIBRARY_SUFFIX})
     endif()
 
     if (ENABLE_STATIC OR ENABLE_SHARED)
         install(
-            DIRECTORY ${ffmpeg_SOURCE_DIR}/lib/
+            DIRECTORY ${FFMPEG_DIR}/lib/
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
             FILES_MATCHING
             PATTERN "${LIB}.lib"
             PATTERN "lib${LIB}.so*"
+            PATTERN "lib${LIB}.*dylib"
             PATTERN "pkgconfig" EXCLUDE
         )
         install(
-            DIRECTORY ${ffmpeg_SOURCE_DIR}/include/lib${LIB}
+            DIRECTORY ${FFMPEG_DIR}/include/lib${LIB}
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/ffmpeg
         )
     endif()
@@ -135,7 +165,7 @@ endforeach()
 
 if (ENABLE_STATIC OR ENABLE_SHARED)
     install(
-        FILES ${ffmpeg_SOURCE_DIR}/LICENSE.txt
+        FILES ${FFMPEG_DIR}/LICENSE.txt
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/licenses/ffmpeg
     )
 endif()
