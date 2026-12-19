@@ -1,6 +1,6 @@
 Checks: '-*,readability-identifier-naming'
 WarningsAsErrors: '*'
-HeaderFilterRegex: '(HephAudio|HephCommon)[/\\]HeaderFiles[/\\]'
+HeaderFilterRegex: '(HephAudio|HephCommon)[/\\]include[/\\]'
 CheckOptions:
   readability-identifier-naming.ClassCase: CamelCase
   readability-identifier-naming.StructCase: CamelCase
