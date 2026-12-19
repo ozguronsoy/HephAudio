@@ -7,11 +7,6 @@
 #include "ConsoleLogger.h"
 #include <vector>
 
-#if defined(_WIN32) && defined(_MSC_VER)
-#pragma comment(lib, "libmysofa/lib/windows/msvc/mysofa.lib")
-#pragma comment(lib, "libmysofa/lib/windows/zlib.lib")
-#endif
-
 using namespace Heph;
 
 namespace HephAudio
