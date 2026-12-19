@@ -30,20 +30,26 @@ FetchContent_Declare(
 #
 # SOURCE_SUBDIR is set to a folder without a CMakeLists.txt so that FetchContent doesn't use the one
 # provided by libmysofa, since it requires NuGet to find zlib when using MSVC.
+# gersemi: off
 FetchContent_Declare(
     libmysofa
     DOWNLOAD_COMMAND ${GIT_EXECUTABLE} init --quiet <SOURCE_DIR>
-    COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> config remote.origin.url https://github.com/hoene/libmysofa.git
+    COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> config remote.origin.url
+        https://github.com/hoene/libmysofa.git
     COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> sparse-checkout set src
-    COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> fetch --quiet --depth 1 --filter=blob:none origin refs/tags/v${LIBMYSOFA_VERSION_MAJOR}.${LIBMYSOFA_VERSION_MINOR}.${LIBMYSOFA_VERSION_PATCH}
-    COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> -c advice.detachedHead=false checkout --quiet FETCH_HEAD
+    COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> fetch --quiet --depth 1 --filter=blob:none origin
+        refs/tags/v${LIBMYSOFA_VERSION_MAJOR}.${LIBMYSOFA_VERSION_MINOR}.${LIBMYSOFA_VERSION_PATCH}
+    COMMAND ${GIT_EXECUTABLE} -C <SOURCE_DIR> -c advice.detachedHead=false
+        checkout --quiet FETCH_HEAD
     SOURCE_SUBDIR src/hrtf
 )
+# gersemi: on
 
 FetchContent_MakeAvailable(zlib libmysofa)
 
 add_library(
-    mysofa STATIC
+    mysofa
+    STATIC
     ${libmysofa_SOURCE_DIR}/src/hdf/btree.c
     ${libmysofa_SOURCE_DIR}/src/hdf/dataobject.c
     ${libmysofa_SOURCE_DIR}/src/hdf/fractalhead.c
@@ -84,16 +90,12 @@ target_include_directories(
 set_target_properties(mysofa PROPERTIES C_STANDARD 99)
 
 target_link_libraries(mysofa PRIVATE ZLIB::ZLIBSTATIC)
-if (UNIX)
+if(UNIX)
     target_link_libraries(mysofa PRIVATE m)
 endif()
 
-if (ENABLE_STATIC OR ENABLE_SHARED)
-
-    install(
-        FILES ${CMAKE_CURRENT_LIST_DIR}/default.sofa
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}
-    )
+if(ENABLE_STATIC OR ENABLE_SHARED)
+    install(FILES ${CMAKE_CURRENT_LIST_DIR}/default.sofa DESTINATION ${HEPHAUDIO_BUILD_DIR})
     install(
         DIRECTORY ${LIBMYSOFA_INCLUDE_DIR}/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/libmysofa
@@ -104,11 +106,10 @@ if (ENABLE_STATIC OR ENABLE_SHARED)
     )
 
     # The shared library already contains libmysofa and zlib.
-    if (NOT ENABLE_SHARED)
+    if(NOT ENABLE_SHARED)
         install(
             FILES $<TARGET_FILE:mysofa> $<TARGET_FILE:zlibstatic>
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
         )
     endif()
-
 endif()
