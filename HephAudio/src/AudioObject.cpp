@@ -5,6 +5,7 @@
 #include "AudioEvents/AudioRenderEventArgs.h"
 #include "AudioEvents/AudioRenderEventResult.h"
 #include "AudioEvents/AudioFinishedPlayingEventArgs.h"
+#include "AudioEvents/AudioFinishedPlayingEventResult.h"
 #include "HephMath.h"
 #include "Exceptions/InvalidArgumentException.h"
 
@@ -120,11 +121,16 @@ void AudioObject::MatchFormatRenderHandler(const Heph::EventParams& eventParams)
 
 void AudioObject::DefaultFinishedPlayingHandler(const Heph::EventParams& eventParams) {
 	AudioFinishedPlayingEventArgs* pArgs = (AudioFinishedPlayingEventArgs*)eventParams.pArgs;
+	AudioFinishedPlayingEventResult* pResult =
+			(AudioFinishedPlayingEventResult*)eventParams.pResult;
 
 	if (pArgs->pAudioObject->playCount == 1) {
-		pArgs->pNativeAudio->DestroyAudioObject(pArgs->pAudioObject);
+		pResult->destroyAudioObject = true;
 	} else {
 		pArgs->pAudioObject->frameIndex = 0;
+		if (pArgs->pAudioObject->playCount != HEPHAUDIO_INFINITE_LOOP) {
+			pArgs->pAudioObject->playCount--;
+		}
 	}
 }
 }

@@ -8,6 +8,7 @@
 #include "AudioEvents/AudioRenderEventArgs.h"
 #include "AudioEvents/AudioRenderEventResult.h"
 #include "AudioEvents/AudioFinishedPlayingEventArgs.h"
+#include "AudioEvents/AudioFinishedPlayingEventResult.h"
 #include "Stopwatch.h"
 #include "ConsoleLogger.h"
 #include "HephMath.h"
@@ -411,7 +412,12 @@ EncodedAudioBuffer NativeAudio::Mix(uint32_t frameCount) {
 
 			if (rResult.isFinishedPlaying && this->AudioObjectExists(audioObjectId)) {
 				AudioFinishedPlayingEventArgs ofpArgs(this, pAudioObject);
-				pAudioObject->OnFinishedPlaying(&ofpArgs, nullptr);
+				AudioFinishedPlayingEventResult ofpResult;
+				pAudioObject->OnFinishedPlaying(&ofpArgs, &ofpResult);
+
+				if (ofpResult.destroyAudioObject) {
+					this->DestroyAudioObject(audioObjectId);
+				}
 			}
 
 			// audio object is destroyed during event handling
