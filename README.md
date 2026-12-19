@@ -5,6 +5,7 @@
 
 - [Setup](#setup)
 	- [Install Dependencies](#install-dependencies)
+	- [Library Defines](#library-defines)
 	- [CMake](#cmake)
 - Getting Started
 	- [Playing Files](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/PlayingFiles.md)
@@ -35,6 +36,18 @@ HephAudio is a cross-platform audio library that provides:
 CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [libmysofa](https://github.com/hoene/libmysofa) for you while configuring:
 - **FFmpeg:** uses the one installed in your system if it's 6.0 or higher, otherwise downloads a [prebuilt](https://github.com/BtbN/FFmpeg-Builds) one for **Windows** and **Linux**. There is no prebuilt one for **macOS** and **Android**; install it yourself or build it with ``scripts/build_ffmpeg.py``.
 - **libmysofa:** downloaded and built together with HephAudio.
+
+### Library Defines
+
+Set these before adding HephAudio, so that both the library and your project use them. For example: ``add_compile_definitions(HEPHAUDIO_INFO_LOGGING)``
+
+- ``HEPHAUDIO_INFO_LOGGING``: prints logs to the console.
+- ``HEPH_CL_DISABLE_COLORED_OUTPUT``: disables the colors in the console output.
+- ``HEPH_AUDIO_SAMPLE_TYPE_FLT``: uses 32-bit float audio samples. This is the default.
+- ``HEPH_AUDIO_SAMPLE_TYPE_DBL``: uses 64-bit float audio samples.
+- ``HEPH_AUDIO_SAMPLE_TYPE_S16``: uses 16-bit signed integer audio samples.
+- ``HEPH_AUDIO_SAMPLE_TYPE_S32``: uses 32-bit signed integer audio samples.
+- ``HEPH_AUDIO_SAMPLE_TYPE_S64``: uses 64-bit signed integer audio samples.
 
 ### CMake
 
@@ -89,9 +102,6 @@ target_link_libraries(my_application PRIVATE HephAudio)
 
 > [!NOTE]
 > On **Windows**, the DLLs must be in the same folder as your executable. Set ``HEPHAUDIO_BUILD_DIR`` to that folder, and run ``cmake --install`` after building to copy them.
-
-> [!TIP]
-> To print HephAudio's logs to the console, add ``add_compile_definitions(HEPHAUDIO_INFO_LOGGING)`` before adding HephAudio.
 
 ## Contributing
 
