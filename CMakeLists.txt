@@ -24,7 +24,13 @@ if(CMAKE_CXX_STANDARD LESS 17)
 endif()
 
 if(NOT DEFINED CMAKE_SIZEOF_VOID_P)
-    project("HephAudio" VERSION ${HEPHAUDIO_VERSION} LANGUAGES C CXX)
+    project(
+        "HephAudio"
+        VERSION ${HEPHAUDIO_VERSION}
+        LANGUAGES
+            C
+            CXX
+    )
 endif()
 
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -71,28 +77,51 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set(CMAKE_STATIC_LIBRARY_SUFFIX ".lib")
     set(CMAKE_SHARED_LIBRARY_PREFIX "")
 
-    set(HEPHAUDIO_LINK_LIBS Dsound Winmm)
+    set(HEPHAUDIO_LINK_LIBS
+        Dsound
+        Winmm
+    )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
-    set(HEPHAUDIO_LINK_LIBS m log OpenSLES)
+    set(HEPHAUDIO_LINK_LIBS
+        m
+        log
+        OpenSLES
+    )
 
     if((CMAKE_SYSTEM_VERSION GREATER_EQUAL 26) OR (ANDROID_NATIVE_API_LEVEL GREATER_EQUAL 26))
-        set(HEPHAUDIO_LINK_LIBS ${HEPHAUDIO_LINK_LIBS} aaudio)
+        set(HEPHAUDIO_LINK_LIBS
+            ${HEPHAUDIO_LINK_LIBS}
+            aaudio
+        )
     endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set(HEPHAUDIO_LINK_LIBS asound)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-    set(HEPHAUDIO_LINK_LIBS "-framework CoreFoundation" "-framework CoreAudio")
+    set(HEPHAUDIO_LINK_LIBS
+        "-framework CoreFoundation"
+        "-framework CoreAudio"
+    )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
-    set(HEPHAUDIO_LINK_LIBS "-framework CoreFoundation" "-framework CoreAudio")
+    set(HEPHAUDIO_LINK_LIBS
+        "-framework CoreFoundation"
+        "-framework CoreAudio"
+    )
 else()
     message(FATAL_ERROR "Unsupported platform.")
 endif()
 
-set(HEPHAUDIO_LINK_LIBS ${HEPHAUDIO_LINK_LIBS} ffmpeg mysofa)
+set(HEPHAUDIO_LINK_LIBS
+    ${HEPHAUDIO_LINK_LIBS}
+    ffmpeg
+    mysofa
+)
 
 if(ENABLE_STATIC OR ENABLE_SHARED)
     if(ENABLE_SHARED)
-        add_definitions(-DHEPH_SHARED_LIB -DHEPH_EXPORTS)
+        add_definitions(
+            -DHEPH_SHARED_LIB
+            -DHEPH_EXPORTS
+        )
         add_library(${CMAKE_PROJECT_NAME} SHARED ${HEPHAUDIO_SRC})
     else()
         add_library(${CMAKE_PROJECT_NAME} STATIC ${HEPHAUDIO_SRC})
@@ -102,7 +131,11 @@ if(ENABLE_STATIC OR ENABLE_SHARED)
 
     set_target_properties(
         ${CMAKE_PROJECT_NAME}
-        PROPERTIES VERSION ${HEPHAUDIO_VERSION} SOVERSION ${HEPHAUDIO_VERSION_MAJOR}
+        PROPERTIES
+            VERSION
+                ${HEPHAUDIO_VERSION}
+            SOVERSION
+                ${HEPHAUDIO_VERSION_MAJOR}
     )
 
     install(TARGETS ${CMAKE_PROJECT_NAME} DESTINATION ${HEPHAUDIO_BUILD_DIR})
@@ -112,11 +145,13 @@ if(ENABLE_STATIC OR ENABLE_SHARED)
     install(FILES ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md DESTINATION ${HEPHAUDIO_BUILD_DIR})
 
     install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles/
+        DIRECTORY
+            ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephCommon
     )
     install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles/
+        DIRECTORY
+            ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephAudio
     )
 endif()
@@ -145,9 +180,18 @@ if(ENABLE_TESTS)
         ${CMAKE_CURRENT_LIST_DIR}/test/HephAudio/*.cpp
     )
 
-    add_executable(${HEPHAUDIO_TEST} ${HEPHAUDIO_SRC} ${HEPHAUDIO_TEST_SRC})
+    add_executable(
+        ${HEPHAUDIO_TEST}
+        ${HEPHAUDIO_SRC}
+        ${HEPHAUDIO_TEST_SRC}
+    )
 
-    target_link_libraries(${HEPHAUDIO_TEST} ${HEPHAUDIO_LINK_LIBS} gtest gtest_main)
+    target_link_libraries(
+        ${HEPHAUDIO_TEST}
+        ${HEPHAUDIO_LINK_LIBS}
+        gtest
+        gtest_main
+    )
 
     enable_testing()
     include(GoogleTest)

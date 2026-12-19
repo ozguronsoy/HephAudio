@@ -3,14 +3,22 @@ cmake_minimum_required(VERSION 3.28)
 option(ENABLE_SYSTEM_FFMPEG "Use the FFmpeg installed in the system if there is one." On)
 option(BUILD_FFMPEG "Build FFmpeg if it is not found, and there is no prebuilt one." Off)
 
-set(FFMPEG_LIBS avformat avcodec swresample avutil)
+set(FFMPEG_LIBS
+    avformat
+    avcodec
+    swresample
+    avutil
+)
 
 add_library(ffmpeg INTERFACE)
 
 if(ENABLE_SYSTEM_FFMPEG)
     include(CheckCXXSourceCompiles)
 
-    set(FFMPEG_HINTS ${FFMPEG_ROOT} $ENV{FFMPEG_ROOT})
+    set(FFMPEG_HINTS
+        ${FFMPEG_ROOT}
+        $ENV{FFMPEG_ROOT}
+    )
 
     # Toolchain files usually limit the search to the sysroot.
     if(CMAKE_CROSSCOMPILING)
@@ -20,8 +28,12 @@ if(ENABLE_SYSTEM_FFMPEG)
     find_path(
         FFMPEG_INCLUDE_DIR
         libavformat/avformat.h
-        HINTS ${FFMPEG_HINTS}
-        PATH_SUFFIXES include ffmpeg include/ffmpeg
+        HINTS
+            ${FFMPEG_HINTS}
+        PATH_SUFFIXES
+            include
+            ffmpeg
+            include/ffmpeg
     )
     set(FFMPEG_FOUND ${FFMPEG_INCLUDE_DIR})
     set(FFMPEG_LIBRARIES "")
@@ -94,15 +106,30 @@ endif()
 # scripts/build_ffmpeg.py installs to the build folder.
 if(CMAKE_SYSTEM_NAME STREQUAL "Android")
     set(FFMPEG_DIR ${CMAKE_CURRENT_LIST_DIR}/build/android-${CMAKE_ANDROID_ARCH_ABI})
-    set(FFMPEG_BUILD_ARGS --platform android --abi ${CMAKE_ANDROID_ARCH_ABI})
-    list(APPEND FFMPEG_BUILD_ARGS --ndk ${CMAKE_ANDROID_NDK})
+    set(FFMPEG_BUILD_ARGS
+        --platform
+        android
+        --abi
+        ${CMAKE_ANDROID_ARCH_ABI}
+    )
+    list(
+        APPEND FFMPEG_BUILD_ARGS
+        --ndk
+        ${CMAKE_ANDROID_NDK}
+    )
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(FFMPEG_DIR ${CMAKE_CURRENT_LIST_DIR}/build/macos)
-    set(FFMPEG_BUILD_ARGS --platform macos)
+    set(FFMPEG_BUILD_ARGS
+        --platform
+        macos
+    )
 else()
     string(TOLOWER ${CMAKE_SYSTEM_NAME} FFMPEG_BUILD_PLATFORM)
     set(FFMPEG_DIR ${CMAKE_CURRENT_LIST_DIR}/build/${FFMPEG_BUILD_PLATFORM})
-    set(FFMPEG_BUILD_ARGS --platform ${FFMPEG_BUILD_PLATFORM})
+    set(FFMPEG_BUILD_ARGS
+        --platform
+        ${FFMPEG_BUILD_PLATFORM}
+    )
 endif()
 
 if(EXISTS ${FFMPEG_DIR}/LICENSE.txt)
@@ -111,7 +138,8 @@ elseif(DEFINED FFMPEG_ARCHIVE)
     include(FetchContent)
     FetchContent_Declare(
         ffmpeg
-        URL ${FFMPEG_URL}/ffmpeg-${FFMPEG_VERSION}-${FFMPEG_ARCHIVE}
+        URL
+            ${FFMPEG_URL}/ffmpeg-${FFMPEG_VERSION}-${FFMPEG_ARCHIVE}
         URL_HASH SHA256=${FFMPEG_HASH}
     )
     FetchContent_MakeAvailable(ffmpeg)
@@ -145,7 +173,8 @@ foreach(LIB ${FFMPEG_LIBS})
     if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
         target_link_libraries(ffmpeg INTERFACE ${FFMPEG_DIR}/lib/${LIB}.lib)
         install(
-            DIRECTORY ${FFMPEG_DIR}/bin/
+            DIRECTORY
+                ${FFMPEG_DIR}/bin/
             DESTINATION ${HEPHAUDIO_BUILD_DIR}
             FILES_MATCHING
             PATTERN "${LIB}-*.dll"
@@ -153,22 +182,26 @@ foreach(LIB ${FFMPEG_LIBS})
     else()
         target_link_libraries(
             ffmpeg
-            INTERFACE ${FFMPEG_DIR}/lib/lib${LIB}${CMAKE_SHARED_LIBRARY_SUFFIX}
+            INTERFACE
+                ${FFMPEG_DIR}/lib/lib${LIB}${CMAKE_SHARED_LIBRARY_SUFFIX}
         )
     endif()
 
     if(ENABLE_STATIC OR ENABLE_SHARED)
         install(
-            DIRECTORY ${FFMPEG_DIR}/lib/
+            DIRECTORY
+                ${FFMPEG_DIR}/lib/
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
             FILES_MATCHING
             PATTERN "${LIB}.lib"
             PATTERN "lib${LIB}.so*"
             PATTERN "lib${LIB}.*dylib"
-            PATTERN "pkgconfig" EXCLUDE
+            PATTERN "pkgconfig"
+                EXCLUDE
         )
         install(
-            DIRECTORY ${FFMPEG_DIR}/include/lib${LIB}
+            DIRECTORY
+                ${FFMPEG_DIR}/include/lib${LIB}
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/ffmpeg
         )
     endif()

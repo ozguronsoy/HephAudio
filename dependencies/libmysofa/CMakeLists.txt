@@ -21,7 +21,8 @@ set(ZLIB_INSTALL OFF)
 
 FetchContent_Declare(
     zlib
-    URL https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
+    URL
+        https://github.com/madler/zlib/releases/download/v1.4/zlib-1.4.tar.gz
     URL_HASH SHA256=02dd159783677a749c04adbdd02b55b8a2bcc7e054f51b76b549199a916ad584
     EXCLUDE_FROM_ALL
 )
@@ -45,7 +46,10 @@ FetchContent_Declare(
 )
 # gersemi: on
 
-FetchContent_MakeAvailable(zlib libmysofa)
+FetchContent_MakeAvailable(
+    zlib
+    libmysofa
+)
 
 add_library(
     mysofa
@@ -84,10 +88,17 @@ configure_file(${libmysofa_SOURCE_DIR}/src/config.h.in ${CMAKE_CURRENT_BINARY_DI
 
 target_include_directories(
     mysofa
-    PUBLIC ${LIBMYSOFA_INCLUDE_DIR}
-    PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/private
+    PUBLIC
+        ${LIBMYSOFA_INCLUDE_DIR}
+    PRIVATE
+        ${CMAKE_CURRENT_BINARY_DIR}/private
 )
-set_target_properties(mysofa PROPERTIES C_STANDARD 99)
+set_target_properties(
+    mysofa
+    PROPERTIES
+        C_STANDARD
+            99
+)
 
 target_link_libraries(mysofa PRIVATE ZLIB::ZLIBSTATIC)
 if(UNIX)
@@ -97,18 +108,22 @@ endif()
 if(ENABLE_STATIC OR ENABLE_SHARED)
     install(FILES ${CMAKE_CURRENT_LIST_DIR}/default.sofa DESTINATION ${HEPHAUDIO_BUILD_DIR})
     install(
-        DIRECTORY ${LIBMYSOFA_INCLUDE_DIR}/
+        DIRECTORY
+            ${LIBMYSOFA_INCLUDE_DIR}/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/libmysofa
     )
     install(
-        FILES ${libmysofa_SOURCE_DIR}/LICENSE
+        FILES
+            ${libmysofa_SOURCE_DIR}/LICENSE
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/licenses/libmysofa
     )
 
     # The shared library already contains libmysofa and zlib.
     if(NOT ENABLE_SHARED)
         install(
-            FILES $<TARGET_FILE:mysofa> $<TARGET_FILE:zlibstatic>
+            FILES
+                $<TARGET_FILE:mysofa>
+                $<TARGET_FILE:zlibstatic>
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
         )
     endif()
