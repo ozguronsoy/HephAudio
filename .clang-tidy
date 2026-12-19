@@ -1,0 +1,22 @@
+Checks: '-*,readability-identifier-naming'
+WarningsAsErrors: '*'
+HeaderFilterRegex: '(HephAudio|HephCommon)[/\\]HeaderFiles[/\\]'
+CheckOptions:
+  readability-identifier-naming.ClassCase: CamelCase
+  readability-identifier-naming.StructCase: CamelCase
+  readability-identifier-naming.FunctionCase: CamelCase
+  readability-identifier-naming.MethodCase: CamelCase
+  readability-identifier-naming.VariableCase: camelBack
+  readability-identifier-naming.ParameterCase: camelBack
+  readability-identifier-naming.MemberCase: camelBack
+  readability-identifier-naming.ConstexprVariableCase: UPPER_CASE
+  readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
+
+  # Type traits, named like the ones in the standard library.
+  readability-identifier-naming.StructIgnoredRegexp: '^has_[a-z_]+$'
+  # Required by the range-based for loops.
+  readability-identifier-naming.MethodIgnoredRegexp: '^(begin|end)$'
+  # Units (size_byte, duration_ms), events (OnRender), and the window size (N).
+  readability-identifier-naming.VariableIgnoredRegexp: '^([a-z][a-zA-Z0-9]*_[a-zA-Z]+|On[A-Z][a-zA-Z]*)$'
+  readability-identifier-naming.ParameterIgnoredRegexp: '^[a-z][a-zA-Z0-9]*_[a-zA-Z]+$'
+  readability-identifier-naming.MemberIgnoredRegexp: '^([a-z][a-zA-Z0-9]*_[a-zA-Z]+|On[A-Z][a-zA-Z]*|N)$'

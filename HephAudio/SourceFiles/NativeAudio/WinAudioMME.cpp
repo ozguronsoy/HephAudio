@@ -9,7 +9,7 @@
 #include <VersionHelpers.h>
 
 #define MAX_STOP_WAIT 200
-#define HAS_FORMAT_TAG(formatTag) ((dwFormats & formatTag) == formatTag)
+#define HAS_FORMAT_TAG(formatTag) ((dwFormats & (formatTag)) == (formatTag))
 #define WINAUDIOMME_EXCPT(mmr, winAudioMME, method, message) \
 	mmres = mmr; \
 	if (mmres != MMSYSERR_NOERROR) { \

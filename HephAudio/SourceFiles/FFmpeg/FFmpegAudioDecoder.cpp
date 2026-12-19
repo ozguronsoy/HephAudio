@@ -677,7 +677,7 @@ void FFmpegAudioDecoder::OpenFile(const std::filesystem::path& filePath) {
 }
 
 int FFmpegAudioDecoder::SeekFrame(size_t& frameIndex) {
-	constexpr int seekFlags = AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_FRAME;
+	constexpr int SEEK_FLAGS = AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_FRAME;
 
 	int ret = 0;
 	bool endSeek = false;
@@ -687,7 +687,7 @@ int FFmpegAudioDecoder::SeekFrame(size_t& frameIndex) {
 					(int64_t)avStream->time_base.num * avStream->codecpar->sample_rate);
 
 	ret = avformat_seek_file(this->avFormatContext, this->audioStreamIndex, INT64_MIN, timestamp,
-			timestamp, seekFlags);
+			timestamp, SEEK_FLAGS);
 	if (ret < 0) {
 		return ret;
 	}
@@ -734,7 +734,7 @@ int FFmpegAudioDecoder::SeekFrame(size_t& frameIndex) {
 
 	// seek again and skip the unnecessary packets
 	ret = avformat_seek_file(this->avFormatContext, this->audioStreamIndex, INT64_MIN, timestamp,
-			timestamp, seekFlags);
+			timestamp, SEEK_FLAGS);
 	if (ret < 0) {
 		return ret;
 	}

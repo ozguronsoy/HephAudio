@@ -115,14 +115,14 @@ public:
 	}
 
 private:
-	static inline bool ADD_EVENT_HANDLERS = false;
+	static inline bool eventHandlersAdded = false;
 	static void AddEventHandlers() {
-		if (!ArithmeticBuffer::ADD_EVENT_HANDLERS) {
+		if (!ArithmeticBuffer::eventHandlersAdded) {
 			BufferOperatorEvents<Tself, Tdata>::OnResultCreated =
 					ArithmeticBuffer::ResultCreatedEventHandler<Tdata>;
 			BufferOperatorEvents<Tself, Tself>::OnResultCreated =
 					ArithmeticBuffer::ResultCreatedEventHandler<Tself>;
-			ArithmeticBuffer::ADD_EVENT_HANDLERS = true;
+			ArithmeticBuffer::eventHandlersAdded = true;
 		}
 	}
 

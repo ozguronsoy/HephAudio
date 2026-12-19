@@ -231,12 +231,12 @@ void AudioBuffer::SetSampleRate(uint32_t sampleRate) {
 }
 
 void AudioBuffer::AddEventHandlers() {
-	if (!AudioBuffer::ADD_EVENT_HANDLERS) {
+	if (!AudioBuffer::eventHandlersAdded) {
 		BufferOperatorEvents<AudioBuffer, heph_audio_sample_t>::OnResultCreated +=
 				AudioBuffer::ResultCreatedEventHandler;
 		BufferOperatorEvents<AudioBuffer, AudioBuffer>::OnResultCreated +=
 				AudioBuffer::ResultCreatedEventHandlerBuffer;
-		AudioBuffer::ADD_EVENT_HANDLERS = true;
+		AudioBuffer::eventHandlersAdded = true;
 	}
 }
 

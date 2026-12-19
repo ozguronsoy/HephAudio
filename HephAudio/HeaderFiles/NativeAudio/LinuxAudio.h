@@ -21,7 +21,7 @@ public:
 	using NativeAudio::InitializeCapture;
 
 private:
-	static constexpr long volume_max = INT32_MAX;
+	static constexpr long VOLUME_MAX = INT32_MAX;
 
 private:
 	AlsaParams params;

@@ -6,13 +6,13 @@ using namespace Heph;
 
 namespace HephAudio {
 AudioPlaylist::AudioPlaylist(std::shared_ptr<Native::NativeAudio> pNativeAudio)
-		: AudioPlaylist(pNativeAudio, {}) {}
+		: AudioPlaylist(std::move(pNativeAudio), {}) {}
 
 AudioPlaylist::AudioPlaylist(Audio& audio) : AudioPlaylist(audio.GetNativeAudio()) {}
 
 AudioPlaylist::AudioPlaylist(std::shared_ptr<Native::NativeAudio> pNativeAudio,
 		const std::vector<std::filesystem::path>& files)
-		: stream(pNativeAudio), files(files) {
+		: stream(std::move(pNativeAudio)), files(files) {
 	this->ChangeFile();
 }
 

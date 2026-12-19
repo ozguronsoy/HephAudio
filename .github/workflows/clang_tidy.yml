@@ -1,0 +1,27 @@
+name: Clang-Tidy
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  clang-tidy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup
+        run: sudo apt update && sudo apt install -y clang-tidy libasound2-dev
+
+      - name: Configure
+        run: >-
+          cmake -S . -B build -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
+          -DENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
+
+      - name: Run clang-tidy
+        run: run-clang-tidy -quiet -p build '/(HephAudio|HephCommon)/SourceFiles/'
