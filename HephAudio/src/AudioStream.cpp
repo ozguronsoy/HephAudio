@@ -287,6 +287,10 @@ void AudioStream::OnFinishedPlaying(const EventParams& eventParams) {
 			pStream->CloseFile();
 		} else if (pStream->pAudioDecoder != nullptr) {
 			pStream->pAudioDecoder->Seek(0);
+			pArgs->pAudioObject->frameIndex = 0;
+			if (pArgs->pAudioObject->playCount != HEPHAUDIO_INFINITE_LOOP) {
+				pArgs->pAudioObject->playCount--;
+			}
 		}
 	}
 }

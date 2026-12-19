@@ -3,174 +3,269 @@
 [![GitHub Pages](https://github.com/ozguronsoy/HephAudio/actions/workflows/github_pages.yml/badge.svg)](https://github.com/ozguronsoy/HephAudio/actions/workflows/github_pages.yml)
 [![Test](https://github.com/ozguronsoy/HephAudio/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/ozguronsoy/HephAudio/actions/workflows/test.yml)
 
-- [Setup](#setup)<br>
-	- [Install Dependencies](#install-dependencies)<br>
-	- [CMake](#cmake)<br>
-	- [Visual Studio](#visual-studio)<br>
-- Getting Started<br>
-	- [Playing Files](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/PlayingFiles.md)<br>
-	- [Recording](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/Recording.md)<br>
-	- [Device Enumeration](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/DeviceEnumeration.md)<br>
-	- [Audio Effects](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/Effects.md)<br>
-	- [Handling Exceptions](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/HandlingExceptions.md)<br>
-- [Documentation](https://ozguronsoy.github.io/HephAudio/)<br>
-- [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples)<br>
+- [Setup](#setup)
+	- [Install Dependencies](#install-dependencies)
+	- [Library Defines](#library-defines)
+	- [CMake](#cmake)
+- [Usage](#usage)
+	- [Playing](#playing)
+	- [Recording](#recording)
+	- [Applying Effects](#applying-effects)
+	- [Events](#events)
+	- [Handling Exceptions](#handling-exceptions)
+- [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples)
+- [Documentation](https://ozguronsoy.github.io/HephAudio/)
+- [Contributing](#contributing)
 
 ## Introduction
-HephAudio is a cross-platform audio library that provides:<br>
-- Playing and recording audio in Windows, Linux, Android, iOS, and macOS.<br>
-- Audio device enumeration and selection.<br>
-- Encoding, decoding, and transcoding audio files via [FFmpeg](https://ffmpeg.org/).<br>
-- FFT for frequency analysis of the audio signals.<br>
-- Spatialization via HRTF.<br>
-- Easy to use sound effects and filters.<br>
+HephAudio is a cross-platform audio library that provides:
+- Playing and recording audio in Windows, Linux, Android, iOS, and macOS.
+- Audio device enumeration and selection.
+- Encoding, decoding, and transcoding audio files via [FFmpeg](https://ffmpeg.org/).
+- FFT for frequency analysis of the audio signals.
+- Spatialization via HRTF.
+- Easy to use sound effects and filters.
+
+```c++
+#include <Audio.h>
+#include <iostream>
+
+using namespace Heph;
+using namespace HephAudio;
+
+int main() {
+	Audio audio;
+	audio.InitializeRender();
+	audio.Play("path/to/file.mp3");
+
+	// the file plays in the background, press enter to exit
+	std::cin.get();
+
+	return 0;
+}
+```
 
 ## Setup
 
 ### Install Dependencies
 
-- Install [CMake](https://cmake.org/download/) 3.28.0 or higher.<br>
-- Install ALSA development library for **Linux**.<br>
-- build FFmpeg and libmysofa for **macOS** and **iOS**.<br>
-  - **macOS:** run ``scripts/build_ffmpeg_macos.sh`` to build FFmpeg into ``dependencies/ffmpeg``. Optional variables: ``FFMPEG_TAG`` (default ``n7.1``), ``ARCH``, ``MIN_MACOS`` (default ``11.0``), ``DISABLE_X86ASM=1`` to build without nasm/yasm (slower).<br>
+- Install [CMake](https://cmake.org/download/) 3.28.0 or higher.
+- Install **ALSA** development library for **Linux**.
 
+CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [libmysofa](https://github.com/hoene/libmysofa) for you while configuring:
+- **FFmpeg:** uses the one installed in your system if it's 6.0 or higher, otherwise downloads a [prebuilt](https://github.com/BtbN/FFmpeg-Builds) one for **Windows** and **Linux**. There is no prebuilt one for **macOS** and **Android**; install it yourself or build it with ``scripts/build_ffmpeg.py``.
+- **libmysofa:** downloaded and built together with HephAudio.
+
+### Library Defines
+
+Set these before adding HephAudio, so that both the library and your project use them. For example: ``add_compile_definitions(HEPHAUDIO_INFO_LOGGING)``
+
+- ``HEPHAUDIO_INFO_LOGGING``: prints logs to the console.
+- ``HEPH_CL_DISABLE_COLORED_OUTPUT``: disables the colors in the console output.
+- ``HEPH_AUDIO_SAMPLE_TYPE_FLT``: uses 32-bit float audio samples. This is the default.
+- ``HEPH_AUDIO_SAMPLE_TYPE_DBL``: uses 64-bit float audio samples.
+- ``HEPH_AUDIO_SAMPLE_TYPE_S16``: uses 16-bit signed integer audio samples.
+- ``HEPH_AUDIO_SAMPLE_TYPE_S32``: uses 32-bit signed integer audio samples.
+- ``HEPH_AUDIO_SAMPLE_TYPE_S64``: uses 64-bit signed integer audio samples.
 
 ### CMake
 
-#### Create Shared/Static Library
-1) Clone the repo.<br>
-2) Run one of the following commands:
-	- to create **shared** library: ``cmake -DENABLE_SHARED=On -DCMAKE_CXX_FLAGS='-DHEPHAUDIO_INFO_LOGGING' .``<br>
-	- to create **static** library: ``cmake -DENABLE_STATIC=On -DCMAKE_CXX_FLAGS='-DHEPHAUDIO_INFO_LOGGING' .``<br>
-3) Run ``cmake --build .`` then ``cmake --install .``<br>
-4) Create a folder at your project's root and name it ``HephAudio`` (/project_root/HephAudio).<br>
-5) Copy the contents of the ``build`` folder to ``/project_root/HephAudio``.<br>
-6) Create a ``CMakeLists.txt`` file at your project's root folder and build it.<br>
+#### Options
 
-An example cmake file:
-```
+- ``ENABLE_STATIC``: creates the static library. Default: ``Off``.
+- ``ENABLE_SHARED``: creates the shared library, used instead of the static one if both are on. Default: ``Off``.
+- ``ENABLE_TESTS``: builds the tests. Default: ``Off``.
+- ``HEPHAUDIO_BUILD_DIR``: folder that ``cmake --install`` copies the libraries, headers, and DLLs to.
+- ``ENABLE_SYSTEM_FFMPEG``: uses the FFmpeg installed in the system if there is one. Default: ``On``.
+- ``FFMPEG_ROOT``: folder of the FFmpeg to use, if it's not in one of the default locations.
+- ``BUILD_FFMPEG``: builds FFmpeg if it's not found and there is no prebuilt one (**macOS** and **Android**). Requires Python 3.10 or higher. Default: ``Off``.
+
+#### Add via FetchContent
+
+CMake downloads HephAudio while configuring your project.
+
+```cmake
 cmake_minimum_required(VERSION 3.28)
 
-# your project name
-project("my_application")
+project(my_application)
 
-set(HEPHAUDIO_DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/HephAudio)
-
-if ((NOT DEFINED CMAKE_RUNTIME_OUTPUT_DIRECTORY) OR (CMAKE_RUNTIME_OUTPUT_DIRECTORY STREQUAL ""))
-    set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/build)
-endif()
-
-add_definitions(-DHEPH_SHARED_LIB)
-
-include_directories(
-    ${HEPHAUDIO_DIRECTORY}/include/ffmpeg/
-    ${HEPHAUDIO_DIRECTORY}/include/libmysofa/
-    ${HEPHAUDIO_DIRECTORY}/include/HephCommon/
-    ${HEPHAUDIO_DIRECTORY}/include/HephAudio/
+include(FetchContent)
+FetchContent_Declare(
+    HephAudio
+    GIT_REPOSITORY https://github.com/ozguronsoy/HephAudio.git
+    GIT_TAG v4.0.0
 )
 
-add_executable(
-    ${CMAKE_PROJECT_NAME}
-    main.cpp
-)
+set(ENABLE_STATIC On) # or ENABLE_SHARED
+FetchContent_MakeAvailable(HephAudio)
 
-if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-
-    target_link_libraries(
-        ${CMAKE_PROJECT_NAME}
-
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/avcodec.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/avdevice.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/avfilter.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/avformat.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/avutil.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/swresample.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/swscale.lib
-
-        ${HEPHAUDIO_DIRECTORY}/lib/libmysofa/zlib.lib
-        ${HEPHAUDIO_DIRECTORY}/lib/libmysofa/mysofa.lib
-
-        ${HEPHAUDIO_DIRECTORY}/lib/HephAudio.lib
-    )
-
-    # copy the DLL files so they will be in the same folder with the executable.
-    install(
-        DIRECTORY ${HEPHAUDIO_DIRECTORY}/
-        DESTINATION ${CMAKE_RUNTIME_OUTPUT_DIRECTORY}
-        FILES_MATCHING
-        PATTERN "*.dll"
-        PATTERN "include" EXCLUDE
-        PATTERN "lib" EXCLUDE
-    )
-
-else ()
-
-    target_link_libraries(
-        ${CMAKE_PROJECT_NAME}
-
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libavcodec.so
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libavdevice.so
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libavfilter.so
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libavformat.so
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libavutil.so
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libswresample.so
-        ${HEPHAUDIO_DIRECTORY}/lib/ffmpeg/libswscale.so
-
-        ${HEPHAUDIO_DIRECTORY}/lib/libmysofa/libmysofa.so
-
-        ${HEPHAUDIO_DIRECTORY}/lib/libHephAudio.so
-    )
-
-endif()
+add_executable(my_application main.cpp)
+target_link_libraries(my_application PRIVATE HephAudio)
 ```
 
+#### Add via Subdirectory
 
-#### Use Directly
-1) Create a folder at your project's root and name it ``HephAudio`` (/project_root/HephAudio).<br>
-2) Copy the repo to the folder you created.<br>
-3) **(WINDOWS ONLY)** Copy the required dll files from the dependencies to the build output folder.
-4) Create a ``CMakeLists.txt`` file at your project's root folder and build it.<br>
+Add the repo into your project, for example to ``dependencies/HephAudio``, then add that folder.
 
-An example cmake file:
-
-```
+```cmake
 cmake_minimum_required(VERSION 3.28)
 
-# your project name
-project("my_application")
+project(my_application)
 
-# execute the HephAudio/CMakeLists.txt file
-include(${CMAKE_CURRENT_SOURCE_DIR}/HephAudio/CMakeLists.txt)
+set(ENABLE_STATIC On) # or ENABLE_SHARED
+add_subdirectory(dependencies/HephAudio)
 
-add_executable(
-    ${CMAKE_PROJECT_NAME}
-    ${HEPHAUDIO_SRC}
-    # your files
-    main.cpp
-)
-
-target_link_libraries(
-    ${CMAKE_PROJECT_NAME}
-    ${HEPHAUDIO_LINK_LIBS}
-    # your libs
-)
-
-# extra definitions
-add_definitions(-DHEPHAUDIO_INFO_LOGGING)
+add_executable(my_application main.cpp)
+target_link_libraries(my_application PRIVATE HephAudio)
 ```
-
-<br><br>
-
-### Visual Studio
-1) Create a folder at your project's root and name it ``HephAudio`` (/project_root/HephAudio).<br>
-2) Copy the repo to the folder you created.<br>
-3) Right click to your project, go to ``Configuration Properties -> C/C++ -> General -> Additional Including Directories`` and add the locations of the ``HephCommon/HeaderFiles``, ``HephAudio/HeaderFiles``, ``dependencies/ffmpeg/include``, and ``dependencies/libmysofa/include``.<br>
-4) Now right click the solution and go to ``Add -> Existing Project``, under the HephCommon folder select ``HephCommon.vcxitems`` to add to your project. Repeat the same process for HephAudio.<br>
-5) Right click to your project, ``Add -> Reference -> Shared Projects`` and check both HephAudio and HephCommon.<br>
-6) Right click to your project, go to ``Configuration Properties -> Linker -> General -> Additional Library Directories`` and add ``path_to_hephaudio/dependencies``.<br>
-7) Copy the required dll files from the dependencies to the build output folder.<br>
-8) Visual studio marks some of the standard C functions as unsafe and prevents from compiling by throwing errors. To fix this, right click to your project and go to ``Configuration Properties -> C/C++ -> Preprocessor -> Preprocessor Definitions`` and add ``_CRT_SECURE_NO_WARNINGS``.<br>
-9) If you are creating a DLL, add ``HEPH_EXPORTS`` and ``HEPH_SHARED_LIB`` preprocessor definitions.
 
 > [!NOTE]
-> Don't define ``HEPH_EXPORTS`` when using the DLL.
+> On **Windows**, the DLLs must be in the same folder as your executable. Set ``HEPHAUDIO_BUILD_DIR`` to that folder, and run ``cmake --install`` after building to copy them.
+
+## Usage
+
+- ``Audio`` manages the audio devices and everything that is being played or recorded.
+- ``AudioObject`` is an object that can be played, such as a file, recorded audio, or generated samples. It holds the audio data (``buffer``) and the playback state, such as the volume and the position.
+- ``AudioBuffer`` holds the audio samples, accessed with ``buffer[frame][channel]``.
+
+### Playing
+
+``Play`` decodes the file and starts playing it. ``Load`` only decodes it, so that you can change things before starting.
+
+```c++
+Audio audio;
+audio.InitializeRender(); // use the default output device
+
+audio.Play("path/to/file.mp3");
+
+AudioObject* pObject = audio.Load("path/to/another_file.wav");
+pObject->volume = 0.5;
+pObject->playCount = 3; // or HEPHAUDIO_INFINITE_LOOP
+pObject->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT; // convert to the output device's format
+pObject->Resume();
+```
+
+> [!NOTE]
+> Audio objects are destroyed after they finish playing.
+
+### Recording
+
+``OnCapture`` is raised every time some audio is recorded.
+
+```c++
+void HandleCapture(const EventParams& params) {
+	AudioCaptureEventArgs* pArgs = (AudioCaptureEventArgs*)params.pArgs;
+	AudioObject* pRecording = (AudioObject*)params.userEventArgs["recording"];
+	pRecording->buffer.Append(pArgs->captureBuffer);
+}
+```
+
+```c++
+audio.InitializeCapture(); // use the default input device
+
+// an empty audio object to store the recorded audio
+const AudioFormatInfo& format = audio.GetCaptureFormat();
+AudioObject* pRecording = audio.CreateAudioObject("recording", 0, format.channelLayout, format.sampleRate);
+
+audio.OnCapture.userEventArgs.Add("recording", pRecording);
+audio.OnCapture = &HandleCapture;
+
+std::this_thread::sleep_for(std::chrono::seconds(5));
+audio.StopCapturing();
+
+// play the recorded audio
+pRecording->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT;
+pRecording->Resume();
+```
+
+### Applying Effects
+
+Create an effect, then call ``Process`` to apply it to a buffer. All effects are in the ``AudioEffects`` folder.
+
+```c++
+AudioObject* pObject = audio.Load("path/to/file.mp3");
+
+// change the volume 5 times per second
+SineWaveOscillator oscillator(1.0, 5.0, pObject->buffer.FormatInfo().sampleRate, 0.0);
+Tremolo tremolo(0.5, oscillator);
+tremolo.Process(pObject->buffer);
+
+pObject->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT;
+pObject->Resume();
+```
+
+To apply an effect while playing, process the ``renderBuffer`` in an ``OnRender`` handler instead.
+
+### Events
+
+Events call your functions when something happens. Use ``=`` to replace the handlers, and ``+=`` to add one.
+
+- ``pArgs``: information about the event.
+- ``pResult``: what the handler returns, if the event needs a result.
+- ``userEventArgs``: pointers to your own data.
+
+```c++
+void ApplyTremolo(const EventParams& params) {
+	AudioRenderEventResult* pResult = (AudioRenderEventResult*)params.pResult;
+	Tremolo* pTremolo = (Tremolo*)params.userEventArgs["tremolo"];
+	pTremolo->Process(pResult->renderBuffer);
+}
+```
+
+```c++
+pObject->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT; // fills the render buffer
+pObject->OnRender += &ApplyTremolo; // called after the first handler
+pObject->OnRender.userEventArgs.Add("tremolo", &tremolo); // must exist while playing
+```
+
+### Handling Exceptions
+
+Every error raises the ``Exception::OnException`` event. Most of them are also thrown.
+
+```c++
+Exception::OnException = HEPH_EXCEPTION_DEFAULT_HANDLER; // print all errors to the console
+
+try {
+	audio.Play("path/to/missing_file.mp3");
+} catch (const Exception& ex) {
+	std::cout << ex.GetName() << ": " << ex.what() << std::endl;
+}
+```
+
+## Contributing
+
+### Build
+
+```
+cmake -S . -B build -DENABLE_STATIC=On -DENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
+cmake --build build --config Release
+cmake --install build --config Release
+```
+
+### Run the Tests
+
+Build and install first, then run:
+
+```
+ctest --test-dir build -C Release --output-on-failure
+```
+
+### Format the Code
+
+[prek](https://github.com/j178/prek) formats the C++ and CMake files. ``prek install`` makes it run on every commit; to run it yourself:
+
+```
+prek run --all-files
+```
+
+### Check the Names
+
+[clang-tidy](https://clang.llvm.org/extra/clang-tidy/) checks the names of the classes, functions, variables, etc.
+
+```
+cmake -S . -B build/clang-tidy -DENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
+run-clang-tidy -quiet -p build/clang-tidy "(HephAudio|HephCommon).src."
+```
+
+> [!NOTE]
+> On **Windows**, run these in the ``x64 Native Tools Command Prompt``, and add ``-G Ninja -DCMAKE_CXX_SCAN_FOR_MODULES=Off`` to the first command.
