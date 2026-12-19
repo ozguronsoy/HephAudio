@@ -22,7 +22,7 @@ if (CMAKE_CXX_STANDARD LESS 17)
 endif ()
 
 if (NOT DEFINED CMAKE_SIZEOF_VOID_P)
-    project("HephAudio" VERSION ${HEPHAUDIO_VERSION} LANGUAGES CXX)
+    project("HephAudio" VERSION ${HEPHAUDIO_VERSION} LANGUAGES C CXX)
 endif()
 
 if (CMAKE_SIZEOF_VOID_P EQUAL 4)
@@ -46,8 +46,9 @@ include_directories(
         ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles
         ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/include
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/include
     )
+
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-libmysofa)
 
 file(GLOB HEPHAUDIO_SRC
         ${CMAKE_CURRENT_LIST_DIR}/HephCommon/SourceFiles/*.cpp
@@ -86,9 +87,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
             HEPHAUDIO_LINK_LIBS
             ${HEPHAUDIO_LINK_LIBS}
             
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/windows/mingw/mysofa.lib
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/windows/zlib.lib
-            
             ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avcodec.lib
             ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avformat.lib
             ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avdevice.lib
@@ -107,22 +105,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
             PATTERN "*.lib"
             PATTERN "dlls" EXCLUDE
         )
-        install(
-            FILES ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/windows/zlib.lib 
-            DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-        )
-
-        if (DEFINED MSVC)
-            install(
-                FILES ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/windows/msvc/mysofa.lib 
-                DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-            )
-        else()
-            install(
-                FILES ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/windows/mingw/mysofa.lib 
-                DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-            )
-        endif()
 
     endif()
 
@@ -131,11 +113,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
         DESTINATION ${HEPHAUDIO_BUILD_DIR}
         FILES_MATCHING
         PATTERN "*.dll"
-    )
-    
-    install(
-        FILES ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/windows/dlls/zlib.dll 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}
     )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
@@ -159,8 +136,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
         HEPHAUDIO_LINK_LIBS
         ${HEPHAUDIO_LINK_LIBS}
 
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libmysofa.so
-
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavcodec.so
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavfilter.so
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavformat.so
@@ -174,11 +149,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
         DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/ 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
-    
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/android/${CMAKE_ANDROID_ARCH_ABI}/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-    )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     
@@ -186,8 +156,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
         HEPHAUDIO_LINK_LIBS
         asound
 	    
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/linux/libmysofa.so
-
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavcodec.so
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavfilter.so
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavformat.so
@@ -201,11 +169,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
         DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH} 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
-    
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/linux/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-    )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     
@@ -213,8 +176,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         HEPHAUDIO_LINK_LIBS
         "-framework CoreFoundation"
         "-framework CoreAudio"
-
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/macos/libmysofa.so
 
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavcodec.so
         ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavfilter.so
@@ -229,11 +190,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/ 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
-    
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/macos/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-    )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
 
@@ -241,8 +197,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
             HEPHAUDIO_LINK_LIBS
             "-framework CoreFoundation"
             "-framework CoreAudio"
-
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/ios/libmysofa.so
 
             ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavcodec.so
             ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavfilter.so
@@ -257,17 +211,18 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
         DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/ 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
-    
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/lib/ios/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-    )
 
 else()
 
     message( FATAL_ERROR "Unsupported platform.")
 
 endif ()
+
+set(
+    HEPHAUDIO_LINK_LIBS
+    ${HEPHAUDIO_LINK_LIBS}
+    mysofa
+)
 
 if (ENABLE_STATIC OR ENABLE_SHARED)
 
@@ -306,10 +261,6 @@ if (ENABLE_STATIC OR ENABLE_SHARED)
     )
     
     install(
-        FILES ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/default.sofa 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}
-    )
-    install(
         FILES ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}
     )
@@ -325,10 +276,6 @@ if (ENABLE_STATIC OR ENABLE_SHARED)
     install(
         DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/include/ 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/ffmpeg
-    )
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa/include/ 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/libmysofa
     )
 
 endif ()
