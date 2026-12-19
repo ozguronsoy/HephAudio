@@ -4,8 +4,7 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(AudioDeviceTest, AudioDeviceType)
-{
+TEST(AudioDeviceTest, AudioDeviceType) {
 	const uint32_t all = ((uint32_t)AudioDeviceType::Render) | ((uint32_t)AudioDeviceType::Capture);
 
 	AudioDeviceType type = AudioDeviceType::All;

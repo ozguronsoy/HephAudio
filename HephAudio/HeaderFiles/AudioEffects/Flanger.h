@@ -4,88 +4,87 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief delays the audio data and mixes the result with the input signal.
+ * The amount of delay applied changes periodically.
+ */
+class HEPH_API Flanger : public ModulationEffect {
+public:
+	using ModulationEffect::Process;
+
+protected:
 	/**
-	 * @brief delays the audio data and mixes the result with the input signal. 
-	 * The amount of delay applied changes periodically.
+	 * constant delay in milliseconds.
 	 */
-	class HEPH_API Flanger : public ModulationEffect
-	{
-	public:
-		using ModulationEffect::Process;
+	double constantDelay;
 
-	protected:
-		/**
-		 * constant delay in milliseconds.
-		 */
-		double constantDelay;
-		
-		/**
-		 * maximum value of the variable delay in milliseconds. 
-		 */
-		double variableDelay;
+	/**
+	 * maximum value of the variable delay in milliseconds.
+	 */
+	double variableDelay;
 
-		/**
-		 * past samples required for real-time processing.
-		 */
-		AudioBuffer pastSamples;
+	/**
+	 * past samples required for real-time processing.
+	 */
+	AudioBuffer pastSamples;
 
-	public:
-		/** @copydoc default_constructor */
-		Flanger();
+public:
+	/** @copydoc default_constructor */
+	Flanger();
 
-		/**
-		 * @copydoc ModulationEffect(double, const Oscillator&)
-		 *
-		 * @param constantDelay @copydetails constantDelay
-		 * @param variableDelay @copydetails variableDelay
-		 * 
-		 */
-		Flanger(double depth, double constantDelay, double variableDelay, const Oscillator& lfo);
+	/**
+	 * @copydoc ModulationEffect(double, const Oscillator&)
+	 *
+	 * @param constantDelay @copydetails constantDelay
+	 * @param variableDelay @copydetails variableDelay
+	 *
+	 */
+	Flanger(double depth, double constantDelay, double variableDelay, const Oscillator& lfo);
 
-		/** @copydoc destructor */
-		virtual ~Flanger() = default;
+	/** @copydoc destructor */
+	virtual ~Flanger() = default;
 
-		virtual std::string Name() const override;
-		virtual void ResetInternalState() override;
-		virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
+	virtual std::string Name() const override;
+	virtual void ResetInternalState() override;
+	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
-		/**
-		 * gets the constant delay in milliseconds.
-		 *
-		 */
-		virtual double GetConstantDelay() const;
+	/**
+	 * gets the constant delay in milliseconds.
+	 *
+	 */
+	virtual double GetConstantDelay() const;
 
-		/**
-		 * sets the constant delay in milliseconds.
-		 * 
-		 * @param constantDelay @copydetails constantDelay
-		 */
-		virtual void SetConstantDelay(double constantDelay);
-		
-		/**
-		 * gets the variable delay in milliseconds.
-		 * 
-		 */
-		virtual double GetVariableDelay() const;
+	/**
+	 * sets the constant delay in milliseconds.
+	 *
+	 * @param constantDelay @copydetails constantDelay
+	 */
+	virtual void SetConstantDelay(double constantDelay);
 
-		/**
-		 * sets the variable delay in milliseconds.
-		 *
-		 * @param variableDelay @copydetails variableDelay
-		 */
-		virtual void SetVariableDelay(double variableDelay);
+	/**
+	 * gets the variable delay in milliseconds.
+	 *
+	 */
+	virtual double GetVariableDelay() const;
 
-	protected:
-		virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer, size_t startIndex, size_t frameCount) override;
+	/**
+	 * sets the variable delay in milliseconds.
+	 *
+	 * @param variableDelay @copydetails variableDelay
+	 */
+	virtual void SetVariableDelay(double variableDelay);
 
-		/**
-		 * calculates the number of past samples required.
-		 *
-		 * @param inputBuffer contains the dry data.
-		 *
-		 */
-		virtual size_t CalculatePastSamplesSize(const AudioBuffer& inputBuffer) const;
-	};
+protected:
+	virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
+			size_t startIndex, size_t frameCount) override;
+
+	/**
+	 * calculates the number of past samples required.
+	 *
+	 * @param inputBuffer contains the dry data.
+	 *
+	 */
+	virtual size_t CalculatePastSamplesSize(const AudioBuffer& inputBuffer) const;
+};
 }

@@ -4,28 +4,27 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief generates triangle wave signals.
+ *
+ */
+class HEPH_API TriangleWaveOscillator final : public Oscillator {
+public:
+	/** @copydoc default_constructor */
+	TriangleWaveOscillator();
+
 	/**
-	 * @brief generates triangle wave signals.
-	 * 
+	 * @copydoc constructor
+	 *
+	 * @param sampleRate @copydetails sampleRate
 	 */
-	class HEPH_API TriangleWaveOscillator final : public Oscillator
-	{
-	public:
-		/** @copydoc default_constructor */
-		TriangleWaveOscillator();
+	explicit TriangleWaveOscillator(uint32_t sampleRate);
 
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param sampleRate @copydetails sampleRate
-		 */
-		explicit TriangleWaveOscillator(uint32_t sampleRate);
+	/** @copydoc Oscillator(double,double,uint32_t,double) */
+	TriangleWaveOscillator(
+			double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad);
 
-		/** @copydoc Oscillator(double,double,uint32_t,double) */
-		TriangleWaveOscillator(double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad);
-
-		double operator[](size_t n) const override;
-	};
+	double operator[](size_t n) const override;
+};
 }

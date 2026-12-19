@@ -4,36 +4,34 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief generates Hann-Poisson window.
+ *
+ */
+class HEPH_API HannPoissonWindow final : public Window {
+private:
+	double N;
+
+public:
+	/** controls the window shape. */
+	double alpha;
+
+public:
+	/** @copydoc default_constructor */
+	HannPoissonWindow();
+
+	/** @copydoc Window(size_t) */
+	explicit HannPoissonWindow(size_t size);
+
 	/**
-	 * @brief generates Hann-Poisson window.
-	 * 
+	 * @copydoc Window(size_t)
+	 *
+	 * @param alpha @copydetails alpha
 	 */
-	class HEPH_API HannPoissonWindow final : public Window
-	{
-	private:
-		double N;
+	HannPoissonWindow(size_t size, double alpha);
 
-	public:
-		/** controls the window shape. */
-		double alpha;
-
-	public:
-		/** @copydoc default_constructor */
-		HannPoissonWindow();
-	
-		/** @copydoc Window(size_t) */
-		explicit HannPoissonWindow(size_t size);
-		
-		/** 
-		 * @copydoc Window(size_t) 
-		 * 
-		 * @param alpha @copydetails alpha
-		 */
-		HannPoissonWindow(size_t size, double alpha);
-
-		double operator[](size_t n) const override;
-		void SetSize(size_t newSize) override;
-	};
+	double operator[](size_t n) const override;
+	void SetSize(size_t newSize) override;
+};
 }

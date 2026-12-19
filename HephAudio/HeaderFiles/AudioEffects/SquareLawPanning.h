@@ -4,32 +4,31 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief increases the volume of one channel while decreasing the other one (stereo only).
+ * Uses square root to calculate the volumes.
+ */
+class HEPH_API SquareLawPanning : public PanningEffect {
+public:
+	/** @copydoc default_constructor */
+	SquareLawPanning();
+
 	/**
-	 * @brief increases the volume of one channel while decreasing the other one (stereo only). 
-	 * Uses square root to calculate the volumes.
+	 * @copydoc constructor
+	 * @param factor determines how the channels' volume will be changed.
+	 * Ranges between -1 and 1.<br>
+	 * -1 means only the left channel will be audible and 1 means only the right channel will be
+	 * audible.
+	 *
 	 */
-	class HEPH_API SquareLawPanning : public PanningEffect
-	{
-	public:
-		/** @copydoc default_constructor */
-		SquareLawPanning();
+	explicit SquareLawPanning(double factor);
 
-		/**
-		 * @copydoc constructor
-		 * @param factor determines how the channels' volume will be changed.
-		 * Ranges between -1 and 1.<br>
-		 * -1 means only the left channel will be audible and 1 means only the right channel will be audible.
-		 *
-		 */
-		explicit SquareLawPanning(double factor);
+	/** @copydoc destructor */
+	virtual ~SquareLawPanning() = default;
 
-		/** @copydoc destructor */
-		virtual ~SquareLawPanning() = default;
-
-		virtual std::string Name() const override;
-		virtual double GetFactor() const override;
-		virtual void SetFactor(double factor) override;
-	};
+	virtual std::string Name() const override;
+	virtual double GetFactor() const override;
+	virtual void SetFactor(double factor) override;
+};
 }

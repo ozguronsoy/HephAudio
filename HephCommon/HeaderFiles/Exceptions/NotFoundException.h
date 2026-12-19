@@ -4,24 +4,22 @@
 
 /** @file */
 
-namespace Heph
-{
-	/**
-	 * @brief raised when a search fails.
-	 *
-	 */
-	class HEPH_API NotFoundException : public Exception
-	{
-	public:
-		/** @copydoc default_constructor */
-		NotFoundException();
+namespace Heph {
+/**
+ * @brief raised when a search fails.
+ *
+ */
+class HEPH_API NotFoundException : public Exception {
+public:
+	/** @copydoc default_constructor */
+	NotFoundException();
 
-		/** @copydoc Exception(const std::string&,const std::string&) */
-		NotFoundException(const std::string& method, const std::string& message);
+	/** @copydoc Exception(const std::string&,const std::string&) */
+	NotFoundException(const std::string& method, const std::string& message);
 
-		virtual std::string GetName() const override;
+	virtual std::string GetName() const override;
 
-	protected:
-		virtual void AddToExceptions() const override;
-	};
+protected:
+	virtual void AddToExceptions() const override;
+};
 }

@@ -12,39 +12,38 @@
 #include <vector>
 #include <thread>
 
-#define CHECK_EX_TYPE(pEx, type) { const type* _ex = dynamic_cast<const type*>(pEx); EXPECT_TRUE(_ex != nullptr); }
+#define CHECK_EX_TYPE(pEx, type) \
+	{ \
+		const type* _ex = dynamic_cast<const type*>(pEx); \
+		EXPECT_TRUE(_ex != nullptr); \
+	}
 
 using namespace Heph;
 
-class ExceptionTest : public testing::Test
-{
+class ExceptionTest : public testing::Test {
 protected:
 	static constexpr const char* METHOD = "Method";
 	static constexpr const char* MESSAGE = "Message";
 
 protected:
-	ExceptionTest()
-	{
+	ExceptionTest() {
 		Exception::GetExceptions().clear();
 		Exception::OnException.ClearAll();
 	}
 
-	static void Handler1(const EventParams& params)
-	{
+	static void Handler1(const EventParams& params) {
 		ExceptionEventArgs* pArgs = dynamic_cast<ExceptionEventArgs*>(params.pArgs);
 		EXPECT_TRUE((&pArgs->exception) != nullptr);
 		EXPECT_EQ(pArgs->exception.GetMethod(), ExceptionTest::METHOD);
 		EXPECT_EQ(pArgs->exception.GetMessage(), ExceptionTest::MESSAGE);
 	}
 
-	static void Handler2(const EventParams& params)
-	{
+	static void Handler2(const EventParams& params) {
 		ExceptionEventArgs* pArgs = (ExceptionEventArgs*)params.pArgs;
 		CHECK_EX_TYPE(&pArgs->exception, InvalidArgumentException);
 	}
 
-	static void TestThread()
-	{
+	static void TestThread() {
 		EXPECT_EQ(Exception::GetExceptions().size(), 0);
 		HEPH_RAISE_EXCEPTION(nullptr, Exception());
 		HEPH_RAISE_EXCEPTION(nullptr, InvalidArgumentException());
@@ -53,14 +52,12 @@ protected:
 	}
 };
 
-TEST_F(ExceptionTest, Handler)
-{
+TEST_F(ExceptionTest, Handler) {
 	Exception::OnException = &Handler1;
 	HEPH_RAISE_EXCEPTION(nullptr, Exception(ExceptionTest::METHOD, ExceptionTest::MESSAGE));
 }
 
-TEST_F(ExceptionTest, GetName)
-{
+TEST_F(ExceptionTest, GetName) {
 	EXPECT_EQ(Exception().GetName(), "Exception");
 	EXPECT_EQ(ExternalException().GetName(), "ExternalException");
 	EXPECT_EQ(InsufficientMemoryException().GetName(), "InsufficientMemoryException");
@@ -72,8 +69,7 @@ TEST_F(ExceptionTest, GetName)
 	EXPECT_EQ(TimeoutException().GetName(), "TimeoutException");
 }
 
-TEST_F(ExceptionTest, GetExceptions)
-{
+TEST_F(ExceptionTest, GetExceptions) {
 	// test thread_local
 	EXPECT_EQ(Exception::GetExceptions().size(), 0);
 	HEPH_RAISE_EXCEPTION(nullptr, Exception());
@@ -85,8 +81,7 @@ TEST_F(ExceptionTest, GetExceptions)
 	EXPECT_EQ(Exception::GetExceptions().size(), 1);
 }
 
-TEST_F(ExceptionTest, GetLastException)
-{
+TEST_F(ExceptionTest, GetLastException) {
 	EXPECT_TRUE(Exception::GetLastException() == nullptr);
 
 	HEPH_RAISE_EXCEPTION(nullptr, Exception());
@@ -97,8 +92,7 @@ TEST_F(ExceptionTest, GetLastException)
 	CHECK_EX_TYPE(Exception::GetLastException().get(), InvalidArgumentException);
 }
 
-TEST_F(ExceptionTest, ExternalException)
-{
+TEST_F(ExceptionTest, ExternalException) {
 	ExternalException e("method", "message", "externalSource", "externalMessage");
 
 	EXPECT_EQ(e.GetMethod(), "method");

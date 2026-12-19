@@ -7,146 +7,148 @@
 /** @file */
 
 /**
- * The key to find the \link HephAudio::AudioStream AudioStream \endlink instance when handling events.
- * 
+ * The key to find the \link HephAudio::AudioStream AudioStream \endlink instance when handling
+ * events.
+ *
  */
 #define HEPHAUDIO_STREAM_EVENT_USER_ARG_KEY "audio_stream"
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief Class for playing audio files without loading them into memory.
+ * Reads the portion of audio data from the file just before rendering.
+ *
+ */
+class HEPH_API AudioStream final {
+private:
+	std::shared_ptr<Native::NativeAudio> pNativeAudio;
+	std::shared_ptr<IAudioDecoder> pAudioDecoder;
+	AudioFormatInfo formatInfo;
+	size_t frameCount;
+	AudioObject* pAudioObject;
+	AudioBuffer decodedBuffer;
+
+public:
 	/**
-	 * @brief Class for playing audio files without loading them into memory. 
-	 * Reads the portion of audio data from the file just before rendering.
-	 * 
+	 * @copydoc constructor
+	 *
+	 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing
+	 * the files.
 	 */
-	class HEPH_API AudioStream final
-	{
-	private:
-		std::shared_ptr<Native::NativeAudio> pNativeAudio;
-		std::shared_ptr<IAudioDecoder> pAudioDecoder;
-		AudioFormatInfo formatInfo;
-		size_t frameCount;
-		AudioObject* pAudioObject;
-		AudioBuffer decodedBuffer;
+	AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio);
 
-	public:
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing the files.
-		 */
-		AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio);
-		
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param audio the audio instance that will be used for playing the files.
-		 */
-		AudioStream(Audio& audio);
-		
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing the files.
-		 * @param filePath file that will be played.
-		 */
-		AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio, const std::filesystem::path& filePath);
-		
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param audio the audio instance that will be used for playing the files.
-		 * @param filePath file that will be played.
-		 */
-		AudioStream(Audio& audio, const std::filesystem::path& filePath);
-		
-		AudioStream(const AudioStream&) = delete;
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param audio the audio instance that will be used for playing the files.
+	 */
+	AudioStream(Audio& audio);
 
-		/** @copydoc move_constructor */
-		AudioStream(AudioStream&& rhs) noexcept;
-		
-		/** @copydoc destructor */
-		~AudioStream();
-		
-		AudioStream& operator=(const AudioStream&) = delete;
-		AudioStream& operator=(AudioStream&& rhs) noexcept;
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing
+	 * the files.
+	 * @param filePath file that will be played.
+	 */
+	AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio,
+			const std::filesystem::path& filePath);
 
-		/**
-		 * gets the shared pointer to the native audio instance that's used for rendering audio data.
-		 * 
-		 */
-		std::shared_ptr<Native::NativeAudio> GetNativeAudio() const;
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param audio the audio instance that will be used for playing the files.
+	 * @param filePath file that will be played.
+	 */
+	AudioStream(Audio& audio, const std::filesystem::path& filePath);
 
-		/**
-		 * gets the shared pointer to the audio decoder instance.
-		 * 
-		 */
-		std::shared_ptr<IAudioDecoder> GetAudioDecoder() const;
+	AudioStream(const AudioStream&) = delete;
 
-		/**
-		 * sets the decoder.
-		 *
-		 * @param pNewDecoder shared pointer to the new decoder.
-		 */
-		void SetAudioDecoder(std::shared_ptr<IAudioDecoder> pNewDecoder);
+	/** @copydoc move_constructor */
+	AudioStream(AudioStream&& rhs) noexcept;
 
-		/**
-		 * gets the pointer to the audio object instance that's created to play audio data.
-		 * 
-		 */
-		AudioObject* GetAudioObject() const;
+	/** @copydoc destructor */
+	~AudioStream();
 
-		/**
-		 * gets the format info of the audio data.
-		 * 
-		 */
-		const AudioFormatInfo& GetAudioFormatInfo() const;
+	AudioStream& operator=(const AudioStream&) = delete;
+	AudioStream& operator=(AudioStream&& rhs) noexcept;
 
-		/**
-		 * gets the number of audio frames the file contains.
-		 * 
-		 */
-		size_t GetFrameCount() const;
+	/**
+	 * gets the shared pointer to the native audio instance that's used for rendering audio data.
+	 *
+	 */
+	std::shared_ptr<Native::NativeAudio> GetNativeAudio() const;
 
-		/**
-		 * changes the file that's currently playing with the provided one.
-		 * 
-		 */
-		void ChangeFile(const std::filesystem::path& newFilePath);
+	/**
+	 * gets the shared pointer to the audio decoder instance.
+	 *
+	 */
+	std::shared_ptr<IAudioDecoder> GetAudioDecoder() const;
 
-		/**
-		 * closes the file.
-		 * 
-		 */
-		void CloseFile();
+	/**
+	 * sets the decoder.
+	 *
+	 * @param pNewDecoder shared pointer to the new decoder.
+	 */
+	void SetAudioDecoder(std::shared_ptr<IAudioDecoder> pNewDecoder);
 
-		/**
-		 * starts (resumes) playing the file.
-		 * 
-		 */
-		void Start();
+	/**
+	 * gets the pointer to the audio object instance that's created to play audio data.
+	 *
+	 */
+	AudioObject* GetAudioObject() const;
 
-		/**
-		 * stops (pauses) playing the file.
-		 * 
-		 */
-		void Stop();
+	/**
+	 * gets the format info of the audio data.
+	 *
+	 */
+	const AudioFormatInfo& GetAudioFormatInfo() const;
 
-		/**
-		 * gets the position of the frame that will be rendered next between 0 and 1.
-		 * 
-		 */
-		double GetPosition() const;
+	/**
+	 * gets the number of audio frames the file contains.
+	 *
+	 */
+	size_t GetFrameCount() const;
 
-		/**
-		 * sets the position of the frame that will be rendered next between 0 and 1.
-		 * 
-		 */
-		void SetPosition(double position);
+	/**
+	 * changes the file that's currently playing with the provided one.
+	 *
+	 */
+	void ChangeFile(const std::filesystem::path& newFilePath);
 
-	private:
-		void Release();
-		static void OnRender(const Heph::EventParams& eventParams);
-		static void OnFinishedPlaying(const Heph::EventParams& eventParams);
-	};
+	/**
+	 * closes the file.
+	 *
+	 */
+	void CloseFile();
+
+	/**
+	 * starts (resumes) playing the file.
+	 *
+	 */
+	void Start();
+
+	/**
+	 * stops (pauses) playing the file.
+	 *
+	 */
+	void Stop();
+
+	/**
+	 * gets the position of the frame that will be rendered next between 0 and 1.
+	 *
+	 */
+	double GetPosition() const;
+
+	/**
+	 * sets the position of the frame that will be rendered next between 0 and 1.
+	 *
+	 */
+	void SetPosition(double position);
+
+private:
+	void Release();
+	static void OnRender(const Heph::EventParams& eventParams);
+	static void OnFinishedPlaying(const Heph::EventParams& eventParams);
+};
 }

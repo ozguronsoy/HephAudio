@@ -8,7 +8,7 @@
 
 /** @def HEPH_MATH_SGN(x)
  * gets the sign of \a x.
- * 
+ *
  */
 
 /** @def HEPH_MATH_MAX(a, b)
@@ -27,8 +27,8 @@
  * converts \a x to radian.
  */
 
-#define HEPH_MATH_PI    (3.14159265358979323846)
-#define HEPH_MATH_E     (2.71828182845904523536)
+#define HEPH_MATH_PI (3.14159265358979323846)
+#define HEPH_MATH_E (2.71828182845904523536)
 
 #define HEPH_MATH_SGN(x) ((x) > 0 ? 1 : ((x) < 0 ? -1 : 0))
 

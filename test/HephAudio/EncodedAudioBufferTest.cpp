@@ -4,9 +4,9 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(EncodedAudioBufferTest, Constructors)
-{
-	const AudioFormatInfo expectedFormat = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+TEST(EncodedAudioBufferTest, Constructors) {
+	const AudioFormatInfo expectedFormat =
+			HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t expectedSize = 512;
 
 	{
@@ -41,9 +41,9 @@ TEST(EncodedAudioBufferTest, Constructors)
 	}
 }
 
-TEST(EncodedAudioBufferTest, Move)
-{
-	const AudioFormatInfo expectedFormat = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+TEST(EncodedAudioBufferTest, Move) {
+	const AudioFormatInfo expectedFormat =
+			HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t expectedSize = 512;
 
 	{
@@ -79,7 +79,7 @@ TEST(EncodedAudioBufferTest, Move)
 	{
 		EncodedAudioBuffer b(expectedSize, expectedFormat);
 		const uint8_t* expectedBegin = b.begin();
-		
+
 		b = std::move(b);
 
 		EXPECT_EQ(b.begin(), expectedBegin);
@@ -88,9 +88,9 @@ TEST(EncodedAudioBufferTest, Move)
 	}
 }
 
-TEST(EncodedAudioBufferTest, Release)
-{
-	const AudioFormatInfo expectedFormat = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+TEST(EncodedAudioBufferTest, Release) {
+	const AudioFormatInfo expectedFormat =
+			HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t expectedSize = 512;
 
 	EncodedAudioBuffer b(expectedSize, expectedFormat);
@@ -101,9 +101,9 @@ TEST(EncodedAudioBufferTest, Release)
 	EXPECT_EQ(b.GetAudioFormatInfo(), AudioFormatInfo());
 }
 
-TEST(EncodedAudioBufferTest, SetAudioFormat)
-{
-	const AudioFormatInfo expectedFormat = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+TEST(EncodedAudioBufferTest, SetAudioFormat) {
+	const AudioFormatInfo expectedFormat =
+			HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t expectedSize = 512;
 
 	EncodedAudioBuffer b(expectedSize, AudioFormatInfo());
@@ -111,9 +111,9 @@ TEST(EncodedAudioBufferTest, SetAudioFormat)
 	EXPECT_EQ(b.GetAudioFormatInfo(), expectedFormat);
 }
 
-TEST(EncodedAudioBufferTest, Add)
-{
-	const AudioFormatInfo expectedFormat = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+TEST(EncodedAudioBufferTest, Add) {
+	const AudioFormatInfo expectedFormat =
+			HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t dataSize = 512;
 	const size_t expectedSize = dataSize * 2;
 

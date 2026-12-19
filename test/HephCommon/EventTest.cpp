@@ -5,8 +5,7 @@
 
 using namespace Heph;
 
-class EventTest : public testing::Test
-{
+class EventTest : public testing::Test {
 protected:
 	static constexpr const char* THIS_KEY = "this";
 	static constexpr const char* PARAM1_KEY = "param1";
@@ -29,8 +28,7 @@ protected:
 	EventResult* pResult;
 
 protected:
-	EventTest()
-	{
+	EventTest() {
 		handler1 = false;
 		handler2 = false;
 		handler3 = false;
@@ -44,8 +42,7 @@ protected:
 		pResult = nullptr;
 	}
 
-	static void Handler1(const EventParams& params)
-	{
+	static void Handler1(const EventParams& params) {
 		EventTest* pThis = (EventTest*)params.userEventArgs[THIS_KEY];
 
 		EXPECT_TRUE(pThis != nullptr);
@@ -59,21 +56,18 @@ protected:
 		pThis->handler1 = true;
 	}
 
-	static void Handler2(const EventParams& params)
-	{
+	static void Handler2(const EventParams& params) {
 		EventTest* pThis = (EventTest*)params.userEventArgs[THIS_KEY];
 		pThis->handler2 = true;
 		params.pResult->isHandled = true;
 	}
 
-	static void Handler3(const EventParams& params)
-	{
+	static void Handler3(const EventParams& params) {
 		EventTest* pThis = (EventTest*)params.userEventArgs[THIS_KEY];
 		pThis->handler3 = true;
 	}
 
-	static void Handler4(const EventParams& params)
-	{
+	static void Handler4(const EventParams& params) {
 		EventTest* pThis = (EventTest*)params.userEventArgs[THIS_KEY];
 
 		EXPECT_EQ(params.pArgs, pThis->pArgs);
@@ -83,8 +77,7 @@ protected:
 	}
 };
 
-TEST_F(EventTest, HandlerMethods)
-{
+TEST_F(EventTest, HandlerMethods) {
 	EXPECT_EQ(event.EventHandlerCount(), 0);
 	EXPECT_FALSE(event);
 
@@ -133,8 +126,7 @@ TEST_F(EventTest, HandlerMethods)
 	EXPECT_FALSE(event);
 }
 
-TEST_F(EventTest, Invoke)
-{
+TEST_F(EventTest, Invoke) {
 	event = &Handler1;
 	event += &Handler2;
 	event += &Handler3;

@@ -4,48 +4,46 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief generates Tukey window.
+ *
+ */
+class HEPH_API TukeyWindow final : public Window {
+private:
+	double alpha;
+	double N;
+	double hN;
+	double aN;
+	double haN;
+
+public:
+	/** @copydoc default_constructor */
+	TukeyWindow();
+
+	/** @copydoc Window(size_t) */
+	explicit TukeyWindow(size_t size);
+
 	/**
-	 * @brief generates Tukey window.
-	 * 
+	 * @copydoc Window(size_t)
+	 *
+	 * @param alpha controls the window shape.
 	 */
-	class HEPH_API TukeyWindow final : public Window
-	{
-	private:
-		double alpha;
-		double N;
-		double hN;
-		double aN;
-		double haN;
+	TukeyWindow(size_t size, double alpha);
 
-	public:
-		/** @copydoc default_constructor */
-		TukeyWindow();
+	double operator[](size_t n) const override;
+	void SetSize(size_t newSize) override;
 
-		/** @copydoc Window(size_t) */
-		explicit TukeyWindow(size_t size);
+	/**
+	 * gets alpha.
+	 *
+	 */
+	double GetAlpha() const;
 
-		/** 
-		 * @copydoc Window(size_t) 
-		 * 
-		 * @param alpha controls the window shape.
-		 */
-		TukeyWindow(size_t size, double alpha);
-
-		double operator[](size_t n) const override;
-		void SetSize(size_t newSize) override;
-
-		/**
-		 * gets alpha.
-		 * 
-		 */
-		double GetAlpha() const;
-
-		/**
-		 * sets alpha.
-		 * 
-		 */
-		void SetAlpha(double alpha);
-	};
+	/**
+	 * sets alpha.
+	 *
+	 */
+	void SetAlpha(double alpha);
+};
 }

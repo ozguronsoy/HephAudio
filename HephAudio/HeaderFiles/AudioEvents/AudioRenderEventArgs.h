@@ -6,33 +6,32 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief struct for storing the arguments for the audio render events.
+ *
+ */
+struct HEPH_API AudioRenderEventArgs : public AudioEventArgs {
 	/**
-	 * @brief struct for storing the arguments for the audio render events.
-	 * 
+	 * pointer to the audio object instance that's being rendered.
+	 *
 	 */
-	struct HEPH_API AudioRenderEventArgs : public AudioEventArgs
-	{
-		/**
-		 * pointer to the audio object instance that's being rendered.
-		 * 
-		 */
-		AudioObject* pAudioObject;
+	AudioObject* pAudioObject;
 
-		/**
-		 * number of audio frames to  render.
-		 * 
-		 */
-		size_t renderFrameCount;
+	/**
+	 * number of audio frames to  render.
+	 *
+	 */
+	size_t renderFrameCount;
 
-		/** 
-		 * @copydoc constructor
-		 * 
-		 * @param pNativeAudio @copydetails AudioEventArgs::pNativeAudio
-		 * @param pAudioObject @copydetails pAudioObject
-		 * @param renderFrameCount @copydetails renderFrameCount
-		 */
-		AudioRenderEventArgs(Native::NativeAudio* pNativeAudio, AudioObject* pAudioObject, size_t renderFrameCount);
-	};
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param pNativeAudio @copydetails AudioEventArgs::pNativeAudio
+	 * @param pAudioObject @copydetails pAudioObject
+	 * @param renderFrameCount @copydetails renderFrameCount
+	 */
+	AudioRenderEventArgs(
+			Native::NativeAudio* pNativeAudio, AudioObject* pAudioObject, size_t renderFrameCount);
+};
 }

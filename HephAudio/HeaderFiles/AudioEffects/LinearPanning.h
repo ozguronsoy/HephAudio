@@ -4,31 +4,30 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief linearly increases the volume of one channel while decreasing the other one (stereo only).
+ */
+class HEPH_API LinearPanning : public PanningEffect {
+public:
+	/** @copydoc default_constructor */
+	LinearPanning();
+
 	/**
-	 * @brief linearly increases the volume of one channel while decreasing the other one (stereo only).
+	 * @copydoc constructor
+	 * @param factor determines how the channels' volume will be changed.
+	 * Ranges between -1 and 1.<br>
+	 * -1 means only the left channel will be audible and 1 means only the right channel will be
+	 * audible.
+	 *
 	 */
-	class HEPH_API LinearPanning : public PanningEffect
-	{
-	public:
-		/** @copydoc default_constructor */
-		LinearPanning();
+	explicit LinearPanning(double factor);
 
-		/**
-		 * @copydoc constructor
-		 * @param factor determines how the channels' volume will be changed.
-		 * Ranges between -1 and 1.<br>
-		 * -1 means only the left channel will be audible and 1 means only the right channel will be audible.
-		 *
-		 */
-		explicit LinearPanning(double factor);
+	/** @copydoc destructor */
+	virtual ~LinearPanning() = default;
 
-		/** @copydoc destructor */
-		virtual ~LinearPanning() = default;
-
-		virtual std::string Name() const override;
-		virtual double GetFactor() const override;
-		virtual void SetFactor(double factor) override;
-	};
+	virtual std::string Name() const override;
+	virtual double GetFactor() const override;
+	virtual void SetFactor(double factor) override;
+};
 }

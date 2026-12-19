@@ -7,42 +7,42 @@
  * targeted C++ version
  */
 
- /** @defgroup default_constructor
-  * creates a new instance and initializes it with default values.
-  *
+/** @defgroup default_constructor
+ * creates a new instance and initializes it with default values.
+ *
  */
 
- /** @defgroup constructor
-  * creates a new instance and initializes it with the provided values.
-  *
+/** @defgroup constructor
+ * creates a new instance and initializes it with the provided values.
+ *
  */
 
- /** @defgroup copy_constructor
-  * creates a new instance and copies the rhs's data to it.
-  *
-  * @param rhs instance whose data will be copied.
+/** @defgroup copy_constructor
+ * creates a new instance and copies the rhs's data to it.
+ *
+ * @param rhs instance whose data will be copied.
  */
 
- /** @defgroup move_constructor
-  * creates a new instance and moves the rhs's data to it.
-  *
-  * @param rhs instance whose data will be moved.
+/** @defgroup move_constructor
+ * creates a new instance and moves the rhs's data to it.
+ *
+ * @param rhs instance whose data will be moved.
  */
 
- /** @defgroup destructor
-  * releases the resources and destroys the instance.
-  *
+/** @defgroup destructor
+ * releases the resources and destroys the instance.
+ *
  */
 
- /**
-  * converts \a x to string litteral without expanding the parameter.
+/**
+ * converts \a x to string litteral without expanding the parameter.
  */
-#define HEPH_STRINGIFY(x)	#x
+#define HEPH_STRINGIFY(x) #x
 
- /**
-  * converts \a x to string litteral with expanding the parameter.
+/**
+ * converts \a x to string litteral with expanding the parameter.
  */
-#define HEPH_TOSTRING(x)	HEPH_STRINGIFY(x)
+#define HEPH_TOSTRING(x) HEPH_STRINGIFY(x)
 
 #if defined(_MSVC_LANG)
 
@@ -54,13 +54,13 @@
 
 #endif
 
-#define CPP_VERSION_PRE_98	(1L)
-#define CPP_VERSION_98		(199711L)
-#define CPP_VERSION_11		(201103L)
-#define CPP_VERSION_14		(201402L)
-#define CPP_VERSION_17		(201703L)
-#define CPP_VERSION_20		(202002L)
-#define CPP_VERSION_23		(202101L)
+#define CPP_VERSION_PRE_98 (1L)
+#define CPP_VERSION_98 (199711L)
+#define CPP_VERSION_11 (201103L)
+#define CPP_VERSION_14 (201402L)
+#define CPP_VERSION_17 (201703L)
+#define CPP_VERSION_20 (202002L)
+#define CPP_VERSION_23 (202101L)
 
 #if CPP_VERSION < CPP_VERSION_17
 #error C++ 17 or above is required
@@ -94,9 +94,9 @@
 
 #endif
 
- /**
-  * exports/imports the members, methods, and classes for shared libraries.
-  *
+/**
+ * exports/imports the members, methods, and classes for shared libraries.
+ *
  */
 #if defined(HEPH_SHARED_LIB)
 
@@ -121,13 +121,13 @@
 
 #else
 
-#define HEPH_API 
+#define HEPH_API
 
 #endif
 
- /**
-  * name of the current function.
-  *
+/**
+ * name of the current function.
+ *
  */
 #if defined(__GNUC__) || defined(__clang__) || defined(__INTEL_COMPILER)
 #define HEPH_FUNC __PRETTY_FUNCTION__
@@ -137,58 +137,45 @@
 #define HEPH_FUNC __func__
 #endif
 
-namespace Heph
-{
-	enum Endian : uint8_t
-	{
-		Little = 0x00,
-		Big = 0x01,
-		Unknown = 0xFF
-	};
+namespace Heph {
+enum Endian : uint8_t { Little = 0x00, Big = 0x01, Unknown = 0xFF };
 
-	/**
-	 * endianness of the current system.
-	 *
-	 */
-	extern HEPH_API Endian systemEndian;
+/**
+ * endianness of the current system.
+ *
+ */
+extern HEPH_API Endian systemEndian;
 
-	/**
-	 * changes the endianness of the provided data.
-	 *
-	 * @param pData pointer to the data.
-	 * @param dataSize size of the data in bytes.
-	 */
-	HEPH_API void ChangeEndian(uint8_t* pData, uint8_t dataSize);
+/**
+ * changes the endianness of the provided data.
+ *
+ * @param pData pointer to the data.
+ * @param dataSize size of the data in bytes.
+ */
+HEPH_API void ChangeEndian(uint8_t* pData, uint8_t dataSize);
 
-	inline constexpr Endian operator!(const Endian& lhs)
-	{
-		switch (lhs)
-		{
-		case Endian::Little:
-			return Endian::Big;
-		case Endian::Big:
-			return Endian::Little;
-		default:
-			return Endian::Unknown;
-		}
+inline constexpr Endian operator!(const Endian& lhs) {
+	switch (lhs) {
+	case Endian::Little:
+		return Endian::Big;
+	case Endian::Big:
+		return Endian::Little;
+	default:
+		return Endian::Unknown;
 	}
+}
 
-	/**
-	 * endianness of the current system.
-	 *
-	 */
+/**
+ * endianness of the current system.
+ *
+ */
 #define HEPH_SYSTEM_ENDIAN Heph::systemEndian
 
-	 /**
-	  * changes the endianness of the provided data.
-	  *
-	  */
+/**
+ * changes the endianness of the provided data.
+ *
+ */
 #define HEPH_CHANGE_ENDIAN(pData, dataSize) Heph::ChangeEndian((uint8_t*)(pData), dataSize)
 
-	enum ConvolutionMode
-	{
-		Full = 0,
-		Central = 1,
-		ValidPadding = 2
-	};
+enum ConvolutionMode { Full = 0, Central = 1, ValidPadding = 2 };
 }

@@ -4,53 +4,52 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief applies soft-clipping distortion via arctan function.
+ *
+ */
+class HEPH_API ArctanDistortion : public AudioEffect {
+protected:
 	/**
-	 * @brief applies soft-clipping distortion via arctan function.
-	 * 
+	 * controls the amount of distortion.
+	 * Must be non-negative.
+	 *
 	 */
-	class HEPH_API ArctanDistortion : public AudioEffect
-	{
-	protected:
-		/**
-		 * controls the amount of distortion.
-		 * Must be non-negative.
-		 * 
-		 */
-		double factor;
+	double factor;
 
-	public:
-		/** @copydoc default_constructor */
-		ArctanDistortion();
+public:
+	/** @copydoc default_constructor */
+	ArctanDistortion();
 
-		/**
-		 * @copydoc constructor
-		 *
-		 * @param factor @copydetails factor
-		 *
-		 */
-		explicit ArctanDistortion(double factor);
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param factor @copydetails factor
+	 *
+	 */
+	explicit ArctanDistortion(double factor);
 
-		/** @copydoc destructor */
-		virtual ~ArctanDistortion() = default;
+	/** @copydoc destructor */
+	virtual ~ArctanDistortion() = default;
 
-		virtual std::string Name() const override;
+	virtual std::string Name() const override;
 
-		/**
-		 * gets the factor.
-		 * 
-		 */
-		virtual double GetFactor() const;
+	/**
+	 * gets the factor.
+	 *
+	 */
+	virtual double GetFactor() const;
 
-		/**
-		 * sets the facotr.
-		 * 
-		 * @param factor @copydetails factor 
-		 */
-		virtual void SetFactor(double factor);
+	/**
+	 * sets the facotr.
+	 *
+	 * @param factor @copydetails factor
+	 */
+	virtual void SetFactor(double factor);
 
-	protected:
-		virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer, size_t startIndex, size_t frameCount) override;
-	};
+protected:
+	virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
+			size_t startIndex, size_t frameCount) override;
+};
 }

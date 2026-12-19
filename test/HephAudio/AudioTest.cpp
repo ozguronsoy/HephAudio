@@ -14,8 +14,7 @@ using namespace Heph;
 using namespace HephAudio;
 using namespace HephAudio::Native;
 
-TEST(AudioTest, Constructors)
-{
+TEST(AudioTest, Constructors) {
 	{
 		Audio audio;
 		EXPECT_TRUE(audio.GetNativeAudio() != nullptr);
@@ -107,23 +106,19 @@ TEST(AudioTest, Constructors)
 #endif
 }
 
-TEST(AudioTest, DecoderEncoder)
-{
+TEST(AudioTest, DecoderEncoder) {
 	Audio audio;
 	EXPECT_THROW(audio.SetAudioDecoder(nullptr), InvalidArgumentException);
 	EXPECT_THROW(audio.SetAudioEncoder(nullptr), InvalidArgumentException);
 }
 
-TEST(AudioTest, PlayLoad)
-{
+TEST(AudioTest, PlayLoad) {
 	Audio audio;
 	EXPECT_ANY_THROW(audio.Play(""));
 	EXPECT_ANY_THROW(audio.Load(""));
 
-	for (const std::filesystem::path& path : TestFiles::wavFiles)
-	{
-		if (std::filesystem::exists(path))
-		{
+	for (const std::filesystem::path& path : TestFiles::wavFiles) {
+		if (std::filesystem::exists(path)) {
 			AudioObject* pAudioObject = audio.Play(path, 5);
 			EXPECT_EQ(pAudioObject->playCount, 5);
 			audio.DestroyAudioObject(pAudioObject);
@@ -131,25 +126,24 @@ TEST(AudioTest, PlayLoad)
 			pAudioObject = audio.Load(path, 10);
 			EXPECT_EQ(pAudioObject->playCount, 10);
 			audio.DestroyAudioObject(pAudioObject);
-		}
-		else
-		{
+		} else {
 			EXPECT_ANY_THROW(audio.Play(path));
 			EXPECT_ANY_THROW(audio.Load(path));
 		}
 	}
 }
 
-TEST(AudioTest, AudioObject)
-{
+TEST(AudioTest, AudioObject) {
 	Audio audio;
 
 	{
 		const std::string name = "Hello World!";
 		const size_t frameCount = 10;
-		const AudioFormatInfo format = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_7_POINT_1, 96000);
-		AudioObject* pAudioObject = audio.CreateAudioObject(name, frameCount, format.channelLayout, format.sampleRate);
-		
+		const AudioFormatInfo format =
+				HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_7_POINT_1, 96000);
+		AudioObject* pAudioObject =
+				audio.CreateAudioObject(name, frameCount, format.channelLayout, format.sampleRate);
+
 		EXPECT_TRUE(pAudioObject != nullptr);
 		EXPECT_EQ(pAudioObject->name, name);
 		EXPECT_EQ(pAudioObject->buffer.FrameCount(), frameCount);
@@ -160,8 +154,10 @@ TEST(AudioTest, AudioObject)
 	{
 		const size_t frameCount = 10;
 		const AudioFormatInfo format = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
-		AudioObject* pAudioObject1 = audio.CreateAudioObject("Hello", frameCount, format.channelLayout, format.sampleRate);
-		AudioObject* pAudioObject2 = audio.CreateAudioObject("World", frameCount, format.channelLayout, format.sampleRate);
+		AudioObject* pAudioObject1 = audio.CreateAudioObject(
+				"Hello", frameCount, format.channelLayout, format.sampleRate);
+		AudioObject* pAudioObject2 = audio.CreateAudioObject(
+				"World", frameCount, format.channelLayout, format.sampleRate);
 		const Guid id1 = pAudioObject1->id;
 		const Guid id2 = pAudioObject2->id;
 
@@ -196,10 +192,9 @@ TEST(AudioTest, AudioObject)
 	}
 }
 
-TEST(AudioTest, ToggleCapture)
-{
+TEST(AudioTest, ToggleCapture) {
 	Audio audio;
-	
+
 	audio.PauseCapture();
 	EXPECT_TRUE(audio.IsCapturePaused());
 	audio.ResumeCapture();
@@ -208,8 +203,7 @@ TEST(AudioTest, ToggleCapture)
 	EXPECT_TRUE(audio.IsCapturePaused());
 }
 
-TEST(AudioTest, DeviceEnumPeriod)
-{
+TEST(AudioTest, DeviceEnumPeriod) {
 	Audio audio;
 
 	audio.SetDeviceEnumerationPeriod(100);

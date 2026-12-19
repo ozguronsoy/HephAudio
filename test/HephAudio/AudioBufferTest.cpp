@@ -4,8 +4,7 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(AudioBufferTest, Constructors)
-{
+TEST(AudioBufferTest, Constructors) {
 	{
 		AudioBuffer b;
 		EXPECT_TRUE(b.begin() == nullptr);
@@ -15,7 +14,8 @@ TEST(AudioBufferTest, Constructors)
 	}
 
 	{
-		const AudioFormatInfo formatInfo = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+		const AudioFormatInfo formatInfo =
+				HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 		const size_t frameCount = 512;
 		const size_t size = frameCount * formatInfo.channelLayout.count;
 
@@ -25,7 +25,8 @@ TEST(AudioBufferTest, Constructors)
 		EXPECT_EQ(b1.FrameCount(), frameCount);
 		EXPECT_EQ(b1.FormatInfo(), formatInfo);
 
-		AudioBuffer b2(frameCount, formatInfo.channelLayout, formatInfo.sampleRate, BufferFlags::AllocUninitialized);
+		AudioBuffer b2(frameCount, formatInfo.channelLayout, formatInfo.sampleRate,
+				BufferFlags::AllocUninitialized);
 		EXPECT_TRUE(b2.begin() != nullptr);
 		EXPECT_EQ(b2.Size(), size);
 		EXPECT_EQ(b2.FrameCount(), frameCount);
@@ -33,19 +34,16 @@ TEST(AudioBufferTest, Constructors)
 	}
 }
 
-TEST(AudioBufferTest, Copy)
-{
+TEST(AudioBufferTest, Copy) {
 	const AudioFormatInfo formatInfo = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t frameCount = 512;
 	const size_t size = frameCount * formatInfo.channelLayout.count;
 
-	auto populate = [](AudioBuffer& b)
-		{
-			for (size_t i = 0, val = 0; i < b.FrameCount(); ++i)
-				for (size_t j = 0; j < b.FormatInfo().channelLayout.count; ++j, ++val)
-					b[i][j] = val;
-
-		};
+	auto populate = [](AudioBuffer& b) {
+		for (size_t i = 0, val = 0; i < b.FrameCount(); ++i)
+			for (size_t j = 0; j < b.FormatInfo().channelLayout.count; ++j, ++val)
+				b[i][j] = val;
+	};
 
 	{
 		AudioBuffer b1(frameCount, formatInfo.channelLayout, formatInfo.sampleRate);
@@ -78,8 +76,7 @@ TEST(AudioBufferTest, Copy)
 	}
 }
 
-TEST(AudioBufferTest, Move)
-{
+TEST(AudioBufferTest, Move) {
 	const AudioFormatInfo formatInfo = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t frameCount = 512;
 	const size_t size = frameCount * formatInfo.channelLayout.count;
@@ -131,8 +128,7 @@ TEST(AudioBufferTest, Move)
 	}
 }
 
-TEST(AudioBufferTest, ShiftOperators)
-{
+TEST(AudioBufferTest, ShiftOperators) {
 	const AudioFormatInfo formatInfo = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 
 	{
@@ -149,7 +145,7 @@ TEST(AudioBufferTest, ShiftOperators)
 		EXPECT_EQ(b2.FrameCount(), 3);
 		EXPECT_EQ(b2.FormatInfo(), formatInfo);
 
-		const heph_audio_sample_t expected[3][2] = { {5, 6}, {0, 0}, {0, 0} };
+		const heph_audio_sample_t expected[3][2] = { { 5, 6 }, { 0, 0 }, { 0, 0 } };
 
 		for (size_t i = 0; i < b2.FrameCount(); ++i)
 			for (size_t j = 0; j < formatInfo.channelLayout.count; ++j)
@@ -165,7 +161,7 @@ TEST(AudioBufferTest, ShiftOperators)
 		b[2][0] = 5;
 		b[2][1] = 6;
 
-		const heph_audio_sample_t expected[3][2] = { {5, 6}, {0, 0}, {0, 0} };
+		const heph_audio_sample_t expected[3][2] = { { 5, 6 }, { 0, 0 }, { 0, 0 } };
 
 		b <<= 2;
 
@@ -192,7 +188,7 @@ TEST(AudioBufferTest, ShiftOperators)
 		EXPECT_EQ(b2.FrameCount(), 3);
 		EXPECT_EQ(b2.FormatInfo(), formatInfo);
 
-		const heph_audio_sample_t expected[3][2] = { {0, 0}, {0, 0}, {1, 2} };
+		const heph_audio_sample_t expected[3][2] = { { 0, 0 }, { 0, 0 }, { 1, 2 } };
 
 		for (size_t i = 0; i < b2.FrameCount(); ++i)
 			for (size_t j = 0; j < formatInfo.channelLayout.count; ++j)
@@ -208,7 +204,7 @@ TEST(AudioBufferTest, ShiftOperators)
 		b[2][0] = 5;
 		b[2][1] = 6;
 
-		const heph_audio_sample_t expected[3][2] = { {0, 0}, {0, 0}, {1, 2} };
+		const heph_audio_sample_t expected[3][2] = { { 0, 0 }, { 0, 0 }, { 1, 2 } };
 
 		b >>= 2;
 
@@ -222,8 +218,7 @@ TEST(AudioBufferTest, ShiftOperators)
 	}
 }
 
-TEST(AudioBufferTest, Compare)
-{
+TEST(AudioBufferTest, Compare) {
 	const AudioFormatInfo formatInfo = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t frameCount = 512;
 
@@ -245,10 +240,8 @@ TEST(AudioBufferTest, Compare)
 		AudioBuffer b2 = b1;
 		AudioBuffer b3 = b1;
 
-		for (size_t i = 0; i < frameCount; ++i)
-		{
-			for (size_t j = 0; j < formatInfo.channelLayout.count; ++j)
-			{
+		for (size_t i = 0; i < frameCount; ++i) {
+			for (size_t j = 0; j < formatInfo.channelLayout.count; ++j) {
 				b1[i][j] = (i * formatInfo.channelLayout.count) + j;
 				b2[i][j] = b1[i][j];
 				b3[i][j] = b1[i][j] + 5;
@@ -260,8 +253,7 @@ TEST(AudioBufferTest, Compare)
 	}
 }
 
-TEST(AudioBufferTest, OtherMethods)
-{
+TEST(AudioBufferTest, OtherMethods) {
 	const AudioFormatInfo formatInfo = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const size_t frameCount = 512;
 
@@ -384,8 +376,7 @@ TEST(AudioBufferTest, OtherMethods)
 	}
 }
 
-TEST(AudioBufferTest, SetFormat)
-{
+TEST(AudioBufferTest, SetFormat) {
 	AudioBuffer b(512, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 
 	b.SetSampleRate(96000);

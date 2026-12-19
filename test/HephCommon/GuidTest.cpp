@@ -4,36 +4,27 @@
 
 using namespace Heph;
 
-namespace Heph
-{
-	void PrintTo(const Guid& guid, std::ostream* os)
-	{
-		*os << std::uppercase;
-		os->width(8);
-		*os << std::hex << guid.data1 << '-';
+namespace Heph {
+void PrintTo(const Guid& guid, std::ostream* os) {
+	*os << std::uppercase;
+	os->width(8);
+	*os << std::hex << guid.data1 << '-';
 
-		os->width(4);
-		*os << std::hex << guid.data2 << '-';
+	os->width(4);
+	*os << std::hex << guid.data2 << '-';
 
-		os->width(4);
-		*os << std::hex << guid.data3 << '-';
+	os->width(4);
+	*os << std::hex << guid.data3 << '-';
 
-		os->width(2);
-		*os << std::hex
-			<< static_cast<short>(guid.data4[0])
-			<< static_cast<short>(guid.data4[1])
-			<< '-'
-			<< static_cast<short>(guid.data4[2])
-			<< static_cast<short>(guid.data4[3])
-			<< static_cast<short>(guid.data4[4])
-			<< static_cast<short>(guid.data4[5])
-			<< static_cast<short>(guid.data4[6])
-			<< static_cast<short>(guid.data4[7]);
-	}
+	os->width(2);
+	*os << std::hex << static_cast<short>(guid.data4[0]) << static_cast<short>(guid.data4[1]) << '-'
+		<< static_cast<short>(guid.data4[2]) << static_cast<short>(guid.data4[3])
+		<< static_cast<short>(guid.data4[4]) << static_cast<short>(guid.data4[5])
+		<< static_cast<short>(guid.data4[6]) << static_cast<short>(guid.data4[7]);
+}
 }
 
-TEST(GuidTest, Compare)
-{
+TEST(GuidTest, Compare) {
 	Guid g1;
 	g1.data1 = 0xABCDEF12;
 	g1.data2 = 0x3456;
@@ -58,11 +49,9 @@ TEST(GuidTest, Compare)
 	EXPECT_NE(g1, g2);
 }
 
-TEST(GuidTest, GenerateNew)
-{
+TEST(GuidTest, GenerateNew) {
 	constexpr size_t iterationCount = 100;
-	for (size_t i = 0; i < iterationCount; ++i)
-	{
+	for (size_t i = 0; i < iterationCount; ++i) {
 		const Guid g1 = Guid::GenerateNew();
 		const Guid g2 = Guid::GenerateNew();
 		EXPECT_NE(g1, g2);

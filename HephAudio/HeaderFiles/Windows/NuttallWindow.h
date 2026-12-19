@@ -4,25 +4,23 @@
 
 /** @file */
 
-namespace HephAudio
-{
-	/**
-	 * @brief generates Nuttall window.
-	 * 
-	 */
-	class HEPH_API NuttallWindow final : public Window
-	{
-	private:
-		double N;
+namespace HephAudio {
+/**
+ * @brief generates Nuttall window.
+ *
+ */
+class HEPH_API NuttallWindow final : public Window {
+private:
+	double N;
 
-	public:
-		/** @copydoc default_constructor */
-		NuttallWindow();
-		
-		/** @copydoc Window(size_t) */
-		explicit NuttallWindow(size_t size);
+public:
+	/** @copydoc default_constructor */
+	NuttallWindow();
 
-		double operator[](size_t n) const override;
-		void SetSize(size_t newSize) override;
-	};
+	/** @copydoc Window(size_t) */
+	explicit NuttallWindow(size_t size);
+
+	double operator[](size_t n) const override;
+	void SetSize(size_t newSize) override;
+};
 }

@@ -5,8 +5,7 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(AudioObjectTest, MemberMethods)
-{
+TEST(AudioObjectTest, MemberMethods) {
 	const double expectedPosition = 0.5;
 
 	AudioObject ao;

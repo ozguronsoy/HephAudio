@@ -5,26 +5,24 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief struct for storing the arguments for the audio device events.
+ *
+ */
+struct HEPH_API AudioDeviceEventArgs : public AudioEventArgs {
 	/**
-	 * @brief struct for storing the arguments for the audio device events.
-	 * 
+	 * the device that caused the event to be raised.
+	 *
 	 */
-	struct HEPH_API AudioDeviceEventArgs : public AudioEventArgs
-	{
-		/**
-		 * the device that caused the event to be raised.
-		 * 
-		 */
-		AudioDevice audioDevice;
+	AudioDevice audioDevice;
 
-		/** 
-		 * @copydoc constructor
-		 * 
-		 * @param pNativeAudio @copydetails AudioEventArgs::pNativeAudio
-		 * @param audioDevice @copydetails audioDevice
-		 */
-		AudioDeviceEventArgs(Native::NativeAudio* pNativeAudio, AudioDevice audioDevice);
-	};
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param pNativeAudio @copydetails AudioEventArgs::pNativeAudio
+	 * @param audioDevice @copydetails audioDevice
+	 */
+	AudioDeviceEventArgs(Native::NativeAudio* pNativeAudio, AudioDevice audioDevice);
+};
 }

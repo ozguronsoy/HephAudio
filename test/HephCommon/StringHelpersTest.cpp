@@ -3,24 +3,21 @@
 
 using namespace Heph;
 
-TEST(StringHelpersTest, StrToWide)
-{
+TEST(StringHelpersTest, StrToWide) {
 	std::string str = "Hello World!";
 	std::wstring wstr = L"Hello World!";
 
 	EXPECT_EQ(StringHelpers::StrToWide(str), wstr);
 }
 
-TEST(StringHelpersTest, WideToStr)
-{
+TEST(StringHelpersTest, WideToStr) {
 	std::string str = "Hello World!";
 	std::wstring wstr = L"Hello World!";
 
 	EXPECT_EQ(StringHelpers::WideToStr(wstr), str);
 }
 
-TEST(StringHelpersTest, Split)
-{
+TEST(StringHelpersTest, Split) {
 	{
 		std::string str = "Hello World";
 		std::vector<std::string> split_str1 = { "Hello World" };
@@ -52,16 +49,15 @@ TEST(StringHelpersTest, Split)
 	}
 }
 
-TEST(StringHelpersTest, ToString)
-{
-	int16_t		s16 = -16;
-	uint16_t	u16 = 16;
-	int32_t		s32 = -32;
-	uint32_t	u32 = 32;
-	int64_t		s64 = -64;
-	uint64_t	u64 = 64;
-	float		f = 1.23456289;
-	double		d = 5.43184214;
+TEST(StringHelpersTest, ToString) {
+	int16_t s16 = -16;
+	uint16_t u16 = 16;
+	int32_t s32 = -32;
+	uint32_t u32 = 32;
+	int64_t s64 = -64;
+	uint64_t u64 = 64;
+	float f = 1.23456289;
+	double d = 5.43184214;
 
 	EXPECT_EQ(StringHelpers::ToString(s16), "-16");
 	EXPECT_EQ(StringHelpers::ToString(u16), "16");
@@ -84,12 +80,11 @@ TEST(StringHelpersTest, ToString)
 	EXPECT_EQ(StringHelpers::ToString(guid), "ABCDEF12-3456-7890-5378-00002B0000A2");
 }
 
-TEST(StringHelpersTest, ToHexString)
-{
-	int8_t		s8 = 0xAB;
-	int16_t		s16 = 0xAB00;
-	int32_t		s32 = 0xABCDEF00;
-	int64_t		s64 = 0xABCDEF1234567800;
+TEST(StringHelpersTest, ToHexString) {
+	int8_t s8 = 0xAB;
+	int16_t s16 = 0xAB00;
+	int32_t s32 = 0xABCDEF00;
+	int64_t s64 = 0xABCDEF1234567800;
 
 	EXPECT_EQ(StringHelpers::ToHexString(s8), "0xAB");
 	EXPECT_EQ(StringHelpers::ToHexString((uint8_t)s8), "0xAB");
@@ -104,8 +99,7 @@ TEST(StringHelpersTest, ToHexString)
 	EXPECT_EQ(StringHelpers::ToHexString((uint64_t)s64), "0xABCDEF1234567800");
 }
 
-TEST(StringHelpersTest, FromString)
-{
+TEST(StringHelpersTest, FromString) {
 	EXPECT_EQ(StringHelpers::StringToU16("35"), 35);
 	EXPECT_EQ(StringHelpers::StringToS16("-35"), -35);
 
@@ -121,14 +115,13 @@ TEST(StringHelpersTest, FromString)
 	EXPECT_EQ(StringHelpers::StringToGuid(StringHelpers::ToString(guid)), guid);
 }
 
-TEST(StringHelpersTest, FromHexString)
-{
-	int16_t		s16 = 0x8B00;
-	uint16_t	u16 = 0x8B00;
-	int32_t		s32 = 0x8BCDEF00;
-	uint32_t	u32 = 0x8BCDEF00;
-	int64_t		s64 = 0x8BCDEF1234567800;
-	uint64_t	u64 = 0x8BCDEF1234567800;
+TEST(StringHelpersTest, FromHexString) {
+	int16_t s16 = 0x8B00;
+	uint16_t u16 = 0x8B00;
+	int32_t s32 = 0x8BCDEF00;
+	uint32_t u32 = 0x8BCDEF00;
+	int64_t s64 = 0x8BCDEF1234567800;
+	uint64_t u64 = 0x8BCDEF1234567800;
 
 	EXPECT_EQ(StringHelpers::HexStringToS16("8B00"), s16);
 	EXPECT_EQ(StringHelpers::HexStringToS16("0x8B00"), s16);
