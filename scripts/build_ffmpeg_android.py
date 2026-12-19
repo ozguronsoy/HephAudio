@@ -106,6 +106,13 @@ if __name__ == "__main__":
             check=True,
         )
 
+        if os.name == "nt":
+            # The object list is too long for a command line on Windows, so let make write it to the file.
+            library_mak = src_dir / "ffbuild" / "library.mak"
+            rules = library_mak.read_text()
+            rules = rules.replace("$(Q)echo $$(filter %.o,$$^) > $$@.objs", "$$(file >$$@.objs,$$(filter %.o,$$^))")
+            library_mak.write_text(rules, newline="\n")
+
         print(f"Building FFmpeg for {args.abi}, API level {args.api}+", flush=True)
         for command in (configure, ["make", f"-j{os.cpu_count()}"], ["make", "install", "DESTDIR=install"]):
             subprocess.run([bash, "-c", shlex.join(command)], cwd=src_dir, env=env, check=True)
