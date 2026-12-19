@@ -118,19 +118,23 @@ set(HEPHAUDIO_LINK_LIBS
 
 if(ENABLE_STATIC OR ENABLE_SHARED)
     if(ENABLE_SHARED)
-        add_definitions(
-            -DHEPH_SHARED_LIB
-            -DHEPH_EXPORTS
-        )
-        add_library(${CMAKE_PROJECT_NAME} SHARED ${HEPHAUDIO_SRC})
+        add_library(HephAudio SHARED ${HEPHAUDIO_SRC})
+        target_compile_definitions(HephAudio PUBLIC HEPH_SHARED_LIB PRIVATE HEPH_EXPORTS)
     else()
-        add_library(${CMAKE_PROJECT_NAME} STATIC ${HEPHAUDIO_SRC})
+        add_library(HephAudio STATIC ${HEPHAUDIO_SRC})
     endif()
 
-    target_link_libraries(${CMAKE_PROJECT_NAME} ${HEPHAUDIO_LINK_LIBS})
+    target_compile_features(HephAudio PUBLIC cxx_std_17)
+    target_include_directories(
+        HephAudio
+        PUBLIC
+            ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include
+            ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include
+    )
+    target_link_libraries(HephAudio PUBLIC ${HEPHAUDIO_LINK_LIBS})
 
     set_target_properties(
-        ${CMAKE_PROJECT_NAME}
+        HephAudio
         PROPERTIES
             VERSION
                 ${HEPHAUDIO_VERSION}
@@ -138,9 +142,9 @@ if(ENABLE_STATIC OR ENABLE_SHARED)
                 ${HEPHAUDIO_VERSION_MAJOR}
     )
 
-    install(TARGETS ${CMAKE_PROJECT_NAME} DESTINATION ${HEPHAUDIO_BUILD_DIR})
+    install(TARGETS HephAudio DESTINATION ${HEPHAUDIO_BUILD_DIR})
 
-    install(TARGETS ${CMAKE_PROJECT_NAME} DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib)
+    install(TARGETS HephAudio DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib)
 
     install(FILES ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md DESTINATION ${HEPHAUDIO_BUILD_DIR})
 
