@@ -45,8 +45,6 @@ int main() {
 }
 ```
 
-See [Playing Files](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/PlayingFiles.md) for more.
-
 ## Setup
 
 ### Install Dependencies
