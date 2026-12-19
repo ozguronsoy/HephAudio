@@ -51,8 +51,8 @@ if(POLICY CMP0025)
 endif()
 
 include_directories(
-    ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles
-    ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles
+    ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include
+    ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include
 )
 
 add_subdirectory(
@@ -66,8 +66,8 @@ add_subdirectory(
 
 file(
     GLOB_RECURSE HEPHAUDIO_SRC
-    ${CMAKE_CURRENT_LIST_DIR}/HephCommon/SourceFiles/*.cpp
-    ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/*.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/HephCommon/src/*.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/HephAudio/src/*.cpp
 )
 
 if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
@@ -146,12 +146,12 @@ if(ENABLE_STATIC OR ENABLE_SHARED)
 
     install(
         DIRECTORY
-            ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles/
+            ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephCommon
     )
     install(
         DIRECTORY
-            ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles/
+            ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephAudio
     )
 endif()

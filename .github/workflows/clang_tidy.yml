@@ -24,4 +24,4 @@ jobs:
           -DENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
 
       - name: Run clang-tidy
-        run: run-clang-tidy -quiet -p build '/(HephAudio|HephCommon)/SourceFiles/'
+        run: run-clang-tidy -quiet -p build '/(HephAudio|HephCommon)/src/'
