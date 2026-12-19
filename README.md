@@ -7,8 +7,14 @@
 	- [Install Dependencies](#install-dependencies)
 	- [Library Defines](#library-defines)
 	- [CMake](#cmake)
-- [Documentation](https://ozguronsoy.github.io/HephAudio/)
+- [Usage](#usage)
+	- [Playing](#playing)
+	- [Recording](#recording)
+	- [Applying Effects](#applying-effects)
+	- [Events](#events)
+	- [Handling Exceptions](#handling-exceptions)
 - [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples)
+- [Documentation](https://ozguronsoy.github.io/HephAudio/)
 - [Contributing](#contributing)
 
 ## Introduction
@@ -115,6 +121,116 @@ target_link_libraries(my_application PRIVATE HephAudio)
 
 > [!NOTE]
 > On **Windows**, the DLLs must be in the same folder as your executable. Set ``HEPHAUDIO_BUILD_DIR`` to that folder, and run ``cmake --install`` after building to copy them.
+
+## Usage
+
+- ``Audio`` manages the audio devices and everything that is being played or recorded.
+- ``AudioObject`` is an object that can be played, such as a file, recorded audio, or generated samples. It holds the audio data (``buffer``) and the playback state, such as the volume and the position.
+- ``AudioBuffer`` holds the audio samples, accessed with ``buffer[frame][channel]``.
+
+### Playing
+
+``Play`` decodes the file and starts playing it. ``Load`` only decodes it, so that you can change things before starting.
+
+```c++
+Audio audio;
+audio.InitializeRender(); // use the default output device
+
+audio.Play("path/to/file.mp3");
+
+AudioObject* pObject = audio.Load("path/to/another_file.wav");
+pObject->volume = 0.5;
+pObject->playCount = 3; // or HEPHAUDIO_INFINITE_LOOP
+pObject->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT; // convert to the output device's format
+pObject->Resume();
+```
+
+> [!NOTE]
+> Audio objects are destroyed after they finish playing.
+
+### Recording
+
+``OnCapture`` is raised every time some audio is recorded.
+
+```c++
+void HandleCapture(const EventParams& params) {
+	AudioCaptureEventArgs* pArgs = (AudioCaptureEventArgs*)params.pArgs;
+	AudioObject* pRecording = (AudioObject*)params.userEventArgs["recording"];
+	pRecording->buffer.Append(pArgs->captureBuffer);
+}
+```
+
+```c++
+audio.InitializeCapture(); // use the default input device
+
+// an empty audio object to store the recorded audio
+const AudioFormatInfo& format = audio.GetCaptureFormat();
+AudioObject* pRecording = audio.CreateAudioObject("recording", 0, format.channelLayout, format.sampleRate);
+
+audio.OnCapture.userEventArgs.Add("recording", pRecording);
+audio.OnCapture = &HandleCapture;
+
+std::this_thread::sleep_for(std::chrono::seconds(5));
+audio.StopCapturing();
+
+// play the recorded audio
+pRecording->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT;
+pRecording->Resume();
+```
+
+### Applying Effects
+
+Create an effect, then call ``Process`` to apply it to a buffer. All effects are in the ``AudioEffects`` folder.
+
+```c++
+AudioObject* pObject = audio.Load("path/to/file.mp3");
+
+// change the volume 5 times per second
+SineWaveOscillator oscillator(1.0, 5.0, pObject->buffer.FormatInfo().sampleRate, 0.0);
+Tremolo tremolo(0.5, oscillator);
+tremolo.Process(pObject->buffer);
+
+pObject->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT;
+pObject->Resume();
+```
+
+To apply an effect while playing, process the ``renderBuffer`` in an ``OnRender`` handler instead.
+
+### Events
+
+Events call your functions when something happens. Use ``=`` to replace the handlers, and ``+=`` to add one.
+
+- ``pArgs``: information about the event.
+- ``pResult``: what the handler returns, if the event needs a result.
+- ``userEventArgs``: pointers to your own data.
+
+```c++
+void ApplyTremolo(const EventParams& params) {
+	AudioRenderEventResult* pResult = (AudioRenderEventResult*)params.pResult;
+	Tremolo* pTremolo = (Tremolo*)params.userEventArgs["tremolo"];
+	pTremolo->Process(pResult->renderBuffer);
+}
+```
+
+```c++
+pObject->OnRender = HEPHAUDIO_RENDER_HANDLER_MATCH_FORMAT; // fills the render buffer
+pObject->OnRender += &ApplyTremolo; // called after the first handler
+pObject->OnRender.userEventArgs.Add("tremolo", &tremolo); // must exist while playing
+```
+
+### Handling Exceptions
+
+Every error raises the ``Exception::OnException`` event. Most of them are also thrown.
+
+```c++
+Exception::OnException = HEPH_EXCEPTION_DEFAULT_HANDLER; // print all errors to the console
+
+try {
+	audio.Play("path/to/missing_file.mp3");
+} catch (const Exception& ex) {
+	std::cout << ex.GetName() << ": " << ex.what() << std::endl;
+}
+```
 
 ## Contributing
 
