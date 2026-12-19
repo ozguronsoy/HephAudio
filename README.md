@@ -72,13 +72,13 @@ Set these before adding HephAudio, so that both the library and your project use
 
 #### Options
 
-- ``ENABLE_STATIC``: creates the static library. Default: ``Off``.
-- ``ENABLE_SHARED``: creates the shared library, used instead of the static one if both are on. Default: ``Off``.
-- ``ENABLE_TESTS``: builds the tests. Default: ``Off``.
+- ``HEPHAUDIO_ENABLE_STATIC``: creates the static library. Default: ``Off``.
+- ``HEPHAUDIO_ENABLE_SHARED``: creates the shared library, used instead of the static one if both are on. Default: ``Off``.
+- ``HEPHAUDIO_ENABLE_TESTS``: builds the tests. Default: ``Off``.
 - ``HEPHAUDIO_BUILD_DIR``: folder that ``cmake --install`` copies the libraries, headers, and DLLs to.
-- ``ENABLE_SYSTEM_FFMPEG``: uses the FFmpeg installed in the system if there is one. Default: ``On``.
+- ``HEPHAUDIO_ENABLE_SYSTEM_FFMPEG``: uses the FFmpeg installed in the system if there is one. Default: ``On``.
 - ``FFMPEG_ROOT``: folder of the FFmpeg to use, if it's not in one of the default locations.
-- ``BUILD_FFMPEG``: builds FFmpeg if it's not found and there is no prebuilt one (**macOS** and **Android**). Requires Python 3.10 or higher. Default: ``Off``.
+- ``HEPHAUDIO_BUILD_FFMPEG``: builds FFmpeg if it's not found and there is no prebuilt one (**macOS** and **Android**). Requires Python 3.10 or higher. Default: ``Off``.
 
 #### Add via FetchContent
 
@@ -96,7 +96,7 @@ FetchContent_Declare(
     GIT_TAG v4.0.0
 )
 
-set(ENABLE_STATIC On) # or ENABLE_SHARED
+set(HEPHAUDIO_ENABLE_STATIC On) # or HEPHAUDIO_ENABLE_SHARED
 FetchContent_MakeAvailable(HephAudio)
 
 add_executable(my_application main.cpp)
@@ -112,7 +112,7 @@ cmake_minimum_required(VERSION 3.28)
 
 project(my_application)
 
-set(ENABLE_STATIC On) # or ENABLE_SHARED
+set(HEPHAUDIO_ENABLE_STATIC On) # or HEPHAUDIO_ENABLE_SHARED
 add_subdirectory(dependencies/HephAudio)
 
 add_executable(my_application main.cpp)
@@ -237,7 +237,7 @@ try {
 ### Build
 
 ```
-cmake -S . -B build -DENABLE_STATIC=On -DENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
+cmake -S . -B build -DHEPHAUDIO_ENABLE_STATIC=On -DHEPHAUDIO_ENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
 cmake --build build --config Release
 cmake --install build --config Release
 ```
@@ -263,7 +263,7 @@ prek run --all-files
 [clang-tidy](https://clang.llvm.org/extra/clang-tidy/) checks the names of the classes, functions, variables, etc.
 
 ```
-cmake -S . -B build/clang-tidy -DENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
+cmake -S . -B build/clang-tidy -DHEPHAUDIO_ENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
 run-clang-tidy -quiet -p build/clang-tidy "(HephAudio|HephCommon).src."
 ```
 

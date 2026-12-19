@@ -21,7 +21,7 @@ jobs:
       - name: Configure
         run: >-
           cmake -S . -B build -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++
-          -DENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
+          -DHEPHAUDIO_ENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
 
       - name: Run clang-tidy
         run: run-clang-tidy -quiet -p build '/(HephAudio|HephCommon)/src/'
