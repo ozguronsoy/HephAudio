@@ -197,7 +197,6 @@ void Spatializer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputB
 	const int64_t endIndex = startIndex + frameCount;
 	const AudioFormatInfo& formatInfo = inputBuffer.FormatInfo();
 	const size_t fftSize = this->wnd.Size();
-	const size_t nyquistBin = fftSize / 2;
 	const double overflowFactor = 1.0 / this->CalculateMaxNumberOfOverlaps();
 
 	for (int64_t i = firstWindowStartIndex; i < endIndex; i += this->hopSize) {

@@ -112,6 +112,6 @@ public:
 
 private:
 	static void ReverseBits(ComplexBuffer& complexBuffer, size_t fftSize);
-	static void FFT_Internal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction);
+	static void FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction);
 };
 }

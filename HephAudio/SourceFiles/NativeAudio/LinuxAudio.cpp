@@ -89,10 +89,10 @@ void LinuxAudio::SetMasterVolume(double volume) {
 		}
 
 		LINUX_EXCPT(snd_mixer_selem_set_playback_volume_range(
-							mixerElem, -LinuxAudio::volume_max, LinuxAudio::volume_max),
+							mixerElem, -LinuxAudio::VOLUME_MAX, LinuxAudio::VOLUME_MAX),
 				this, HEPH_FUNC, "An error occurred while setting the volume range.");
 		LINUX_EXCPT(snd_mixer_selem_set_playback_volume_all(mixerElem,
-							volume * LinuxAudio::volume_max * 2 - LinuxAudio::volume_max),
+							volume * LinuxAudio::VOLUME_MAX * 2 - LinuxAudio::VOLUME_MAX),
 				this, HEPH_FUNC, "An error occurred while setting the volume.");
 		LINUX_EXCPT(snd_mixer_close(mixer), this, HEPH_FUNC,
 				"An error occurred while closing the mixer.");
@@ -129,14 +129,14 @@ double LinuxAudio::GetMasterVolume() const {
 		}
 
 		LINUX_EXCPT(snd_mixer_selem_set_playback_volume_range(
-							mixerElem, -LinuxAudio::volume_max, LinuxAudio::volume_max),
+							mixerElem, -LinuxAudio::VOLUME_MAX, LinuxAudio::VOLUME_MAX),
 				this, HEPH_FUNC, "An error occurred while getting the volume range.");
 		LINUX_EXCPT(snd_mixer_selem_get_playback_volume(mixerElem, SND_MIXER_SCHN_MONO, &value),
 				this, HEPH_FUNC, "An error occurred while getting the volume.");
 		LINUX_EXCPT(snd_mixer_close(mixer), this, HEPH_FUNC,
 				"An error occurred while closing the mixer.");
 
-		return ((double)value + LinuxAudio::volume_max) / (LinuxAudio::volume_max * 2.0);
+		return ((double)value + LinuxAudio::VOLUME_MAX) / (LinuxAudio::VOLUME_MAX * 2.0);
 	}
 	return 1.0;
 }

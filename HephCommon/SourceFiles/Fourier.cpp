@@ -21,7 +21,7 @@ ComplexBuffer Fourier::FFT(const DoubleBuffer& doubleBuffer, size_t fftSize) {
 		complexBuffer[i] = Complex();
 	}
 
-	Fourier::FFT_Internal(complexBuffer, fftSize, Fourier::DIRECTION_FORWARD);
+	Fourier::FFTInternal(complexBuffer, fftSize, Fourier::DIRECTION_FORWARD);
 
 	return complexBuffer;
 }
@@ -33,11 +33,11 @@ void Fourier::FFT(ComplexBuffer& complexBuffer) {
 void Fourier::FFT(ComplexBuffer& complexBuffer, size_t fftSize) {
 	fftSize = Fourier::CalculateFFTSize(fftSize);
 	complexBuffer.Resize(fftSize);
-	Fourier::FFT_Internal(complexBuffer, fftSize, Fourier::DIRECTION_FORWARD);
+	Fourier::FFTInternal(complexBuffer, fftSize, Fourier::DIRECTION_FORWARD);
 }
 
 void Fourier::IFFT(DoubleBuffer& doubleBuffer, ComplexBuffer& complexBuffer) {
-	Fourier::FFT_Internal(complexBuffer, complexBuffer.Size(), Fourier::DIRECTION_BACKWARD);
+	Fourier::FFTInternal(complexBuffer, complexBuffer.Size(), Fourier::DIRECTION_BACKWARD);
 	complexBuffer /= complexBuffer.Size();
 	for (size_t i = 0; i < doubleBuffer.Size(); ++i) {
 		doubleBuffer[i] = complexBuffer[i].real;
@@ -45,7 +45,7 @@ void Fourier::IFFT(DoubleBuffer& doubleBuffer, ComplexBuffer& complexBuffer) {
 }
 
 void Fourier::IFFT(ComplexBuffer& complexBuffer, bool scale) {
-	Fourier::FFT_Internal(complexBuffer, complexBuffer.Size(), Fourier::DIRECTION_BACKWARD);
+	Fourier::FFTInternal(complexBuffer, complexBuffer.Size(), Fourier::DIRECTION_BACKWARD);
 	if (scale) {
 		complexBuffer /= complexBuffer.Size();
 	}
@@ -143,7 +143,7 @@ void Fourier::ReverseBits(ComplexBuffer& complexBuffer, size_t fftSize) {
 	}
 }
 
-void Fourier::FFT_Internal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction) {
+void Fourier::FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction) {
 	Fourier::ReverseBits(complexBuffer, fftSize);
 
 	Complex a, b, temp;

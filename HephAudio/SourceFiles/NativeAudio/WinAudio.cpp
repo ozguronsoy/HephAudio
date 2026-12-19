@@ -56,7 +56,7 @@ using namespace Microsoft::WRL;
 						method, message, "WASAPI", WinAudioBase::GetComErrorMessage(hres))); \
 		return NativeAudio::DEVICE_ENUMERATION_FAIL; \
 	}
-#define WINAUDIO_MS_TO_REF_TIME(ms) (ms * 1e4)
+#define WINAUDIO_MS_TO_REF_TIME(ms) ((ms) * 1e4)
 
 namespace HephAudio {
 namespace Native {
@@ -566,7 +566,7 @@ void WinAudio::CaptureData(AudioDevice* device, AudioFormatInfo format) {
 
 				if (nFramesAvailable > 0) {
 					EncodedAudioBuffer encodedBuffer((const uint8_t*)captureBuffer,
-							nFramesAvailable * this->captureFormat.FrameSize(),
+							(size_t)nFramesAvailable * this->captureFormat.FrameSize(),
 							this->captureFormat);
 					AudioBuffer buffer = this->pAudioDecoder->Decode(encodedBuffer);
 

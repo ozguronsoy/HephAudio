@@ -14,13 +14,13 @@ using namespace Heph;
 
 namespace HephAudio {
 AudioStream::AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio)
-		: AudioStream(pNativeAudio, "") {}
+		: AudioStream(std::move(pNativeAudio), "") {}
 
 AudioStream::AudioStream(Audio& audio) : AudioStream(audio.GetNativeAudio()) {}
 
 AudioStream::AudioStream(
 		std::shared_ptr<Native::NativeAudio> pNativeAudio, const std::filesystem::path& filePath)
-		: pNativeAudio(pNativeAudio),
+		: pNativeAudio(std::move(pNativeAudio)),
 		  pAudioDecoder(new FFmpegAudioDecoder()),
 		  frameCount(0),
 		  pAudioObject(nullptr) {
@@ -38,8 +38,8 @@ AudioStream::AudioStream(Audio& audio, const std::filesystem::path& filePath)
 		: AudioStream(audio.GetNativeAudio(), filePath) {}
 
 AudioStream::AudioStream(AudioStream&& rhs) noexcept
-		: pNativeAudio(rhs.pNativeAudio),
-		  pAudioDecoder(rhs.pAudioDecoder),
+		: pNativeAudio(std::move(rhs.pNativeAudio)),
+		  pAudioDecoder(std::move(rhs.pAudioDecoder)),
 		  formatInfo(rhs.formatInfo),
 		  frameCount(rhs.frameCount),
 		  pAudioObject(rhs.pAudioObject),
@@ -100,7 +100,7 @@ void AudioStream::SetAudioDecoder(std::shared_ptr<IAudioDecoder> pNewDecoder) {
 		HEPH_RAISE_EXCEPTION(this, InvalidArgumentException(HEPH_FUNC, "Decoder cannot be null"));
 		return;
 	}
-	this->pAudioDecoder = pNewDecoder;
+	this->pAudioDecoder = std::move(pNewDecoder);
 }
 
 AudioObject* AudioStream::GetAudioObject() const {

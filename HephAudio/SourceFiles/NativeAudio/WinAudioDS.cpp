@@ -214,7 +214,7 @@ void WinAudioDS::CheckAudioDevices() {
 void WinAudioDS::RenderData(GUID deviceId) {
 	this->InitializeCOM();
 
-	constexpr size_t notificationCount = 4;
+	constexpr size_t NOTIFICATION_COUNT = 4;
 
 	ComPtr<IDirectSound> pDirectSound = nullptr;
 	ComPtr<IDirectSoundBuffer> pDirectSoundBuffer = nullptr;
@@ -227,8 +227,8 @@ void WinAudioDS::RenderData(GUID deviceId) {
 	EncodedAudioBuffer mixedBuffer;
 	size_t mixedBufferSize_byte = 0;
 	size_t nFramesToRead;
-	HANDLE hEvents[notificationCount]{ nullptr };
-	DSBPOSITIONNOTIFY notifyInfos[notificationCount]{ 0 };
+	HANDLE hEvents[NOTIFICATION_COUNT]{ nullptr };
+	DSBPOSITIONNOTIFY notifyInfos[NOTIFICATION_COUNT]{ 0 };
 	WAVEFORMATEXTENSIBLE wfx{ 0 };
 	HRESULT hres;
 
@@ -249,7 +249,7 @@ void WinAudioDS::RenderData(GUID deviceId) {
 	bufferDesc.dwSize = sizeof(DSBUFFERDESC);
 	bufferDesc.dwFlags = DSBCAPS_CTRLVOLUME | DSBCAPS_GETCURRENTPOSITION2 |
 			DSBCAPS_CTRLPOSITIONNOTIFY | DSBCAPS_GLOBALFOCUS;
-	bufferDesc.dwBufferBytes = mixedBufferSize_byte * (notificationCount - 1);
+	bufferDesc.dwBufferBytes = mixedBufferSize_byte * (NOTIFICATION_COUNT - 1);
 	bufferDesc.dwReserved = 0;
 	bufferDesc.lpwfxFormat = (WAVEFORMATEX*)&wfx;
 	bufferDesc.guid3DAlgorithm = GUID_NULL;
@@ -257,7 +257,7 @@ void WinAudioDS::RenderData(GUID deviceId) {
 										   &bufferDesc, pDirectSoundBuffer.GetAddressOf(), nullptr),
 			HEPH_FUNC, "An error occurred while creating a render buffer.");
 
-	for (size_t i = 0; i < notificationCount; i++) {
+	for (size_t i = 0; i < NOTIFICATION_COUNT; i++) {
 		hEvents[i] = CreateEventW(nullptr, FALSE, FALSE, nullptr);
 		if (hEvents[i] == nullptr) {
 			WINAUDIODS_RENDER_THREAD_EXCPT(
@@ -267,14 +267,14 @@ void WinAudioDS::RenderData(GUID deviceId) {
 		notifyInfos[i].dwOffset = (i + 1) * mixedBufferSize_byte - 1;
 		notifyInfos[i].hEventNotify = hEvents[i];
 	}
-	notifyInfos[notificationCount - 1].dwOffset = DSBPN_OFFSETSTOP;
+	notifyInfos[NOTIFICATION_COUNT - 1].dwOffset = DSBPN_OFFSETSTOP;
 
 	WINAUDIODS_RENDER_THREAD_EXCPT(pDirectSoundBuffer->QueryInterface(IID_IDS_NOTIFY,
 										   (void**)pDirectSoundNotify.GetAddressOf()),
 			HEPH_FUNC, "An error occurred while rendering the samples.");
 	WINAUDIODS_RENDER_THREAD_EXCPT(
-			pDirectSoundNotify->SetNotificationPositions(notificationCount, notifyInfos), HEPH_FUNC,
-			"An error occurred while rendering the samples.");
+			pDirectSoundNotify->SetNotificationPositions(NOTIFICATION_COUNT, notifyInfos),
+			HEPH_FUNC, "An error occurred while rendering the samples.");
 	WINAUDIODS_RENDER_THREAD_EXCPT(pDirectSoundBuffer->Play(0, 0, DSBPLAY_LOOPING), HEPH_FUNC,
 			"An error occurred while rendering the samples.");
 
@@ -283,8 +283,8 @@ void WinAudioDS::RenderData(GUID deviceId) {
 	while (!this->disposing && this->isRenderInitialized) {
 		bool waitSuccessfull = false;
 		const DWORD waitForNotificationResult =
-				WaitForMultipleObjects(notificationCount, hEvents, FALSE, 1000);
-		for (size_t i = 0; i < notificationCount; i++) {
+				WaitForMultipleObjects(NOTIFICATION_COUNT, hEvents, FALSE, 1000);
+		for (size_t i = 0; i < NOTIFICATION_COUNT; i++) {
 			if (waitForNotificationResult == WAIT_OBJECT_0 + i) {
 				waitSuccessfull = true;
 				break;
@@ -327,7 +327,7 @@ void WinAudioDS::RenderData(GUID deviceId) {
 			"An error occurred while rendering the samples.");
 
 RENDER_EXIT:
-	for (size_t i = 0; i < notificationCount; i++) {
+	for (size_t i = 0; i < NOTIFICATION_COUNT; i++) {
 		if (hEvents[i] != nullptr) {
 			const BOOL eventResult = CloseHandle(hEvents[i]);
 			if (eventResult == FALSE) {
@@ -346,8 +346,8 @@ RENDER_EXIT:
 void WinAudioDS::CaptureData(GUID deviceId) {
 	this->InitializeCOM();
 
-	constexpr size_t notificationCount = 2;
-	constexpr float bufferDuration_s = 0.3f; // 300ms
+	constexpr size_t NOTIFICATION_COUNT = 2;
+	constexpr float BUFFER_DURATION_S = 0.3f; // 300ms
 
 	ComPtr<IDirectSoundCapture> pDirectSoundCapture = nullptr;
 	ComPtr<IDirectSoundCaptureBuffer> pDirectSoundCaptureBuffer = nullptr;
@@ -359,8 +359,8 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 	void* audioPtr2 = nullptr;
 	DWORD audioBytes1, audioBytes2, captureCursor, readCursor;
 	size_t nFramesToRead, nBytesToRead;
-	HANDLE hEvents[notificationCount]{ nullptr };
-	DSBPOSITIONNOTIFY notifyInfos[notificationCount]{ 0 };
+	HANDLE hEvents[NOTIFICATION_COUNT]{ nullptr };
+	DSBPOSITIONNOTIFY notifyInfos[NOTIFICATION_COUNT]{ 0 };
 	HRESULT hres;
 
 	WINAUDIODS_CAPTURE_THREAD_EXCPT(
@@ -376,7 +376,7 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 	bufferDesc.dwSize = sizeof(DSCBUFFERDESC);
 	bufferDesc.dwFlags = 0;
 	bufferDesc.dwBufferBytes =
-			this->captureFormat.ByteRate() * bufferDuration_s * (notificationCount - 1);
+			this->captureFormat.ByteRate() * BUFFER_DURATION_S * (NOTIFICATION_COUNT - 1);
 	bufferDesc.lpwfxFormat = (WAVEFORMATEX*)&wfx;
 	bufferDesc.dwFXCount = 0;
 	bufferDesc.lpDSCFXDesc = nullptr;
@@ -384,10 +384,10 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 											pDirectSoundCaptureBuffer.GetAddressOf(), nullptr),
 			HEPH_FUNC, "An error occurred while creating a capture buffer.");
 
-	nFramesToRead = this->captureFormat.sampleRate * bufferDuration_s;
+	nFramesToRead = this->captureFormat.sampleRate * BUFFER_DURATION_S;
 	nBytesToRead = nFramesToRead * this->captureFormat.FrameSize();
 
-	for (size_t i = 0; i < notificationCount; i++) {
+	for (size_t i = 0; i < NOTIFICATION_COUNT; i++) {
 		hEvents[i] = CreateEventW(nullptr, FALSE, FALSE, nullptr);
 		if (hEvents[i] == nullptr) {
 			WINAUDIODS_CAPTURE_THREAD_EXCPT(E_FAIL, HEPH_FUNC,
@@ -396,14 +396,14 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 		notifyInfos[i].dwOffset = (i + 1) * nBytesToRead - 1;
 		notifyInfos[i].hEventNotify = hEvents[i];
 	}
-	notifyInfos[notificationCount - 1].dwOffset = DSBPN_OFFSETSTOP;
+	notifyInfos[NOTIFICATION_COUNT - 1].dwOffset = DSBPN_OFFSETSTOP;
 
 	WINAUDIODS_CAPTURE_THREAD_EXCPT(pDirectSoundCaptureBuffer->QueryInterface(IID_IDS_NOTIFY,
 											(void**)pDirectSoundNotify.GetAddressOf()),
 			HEPH_FUNC, "An error occurred while initializing capture.");
 	WINAUDIODS_CAPTURE_THREAD_EXCPT(
-			pDirectSoundNotify->SetNotificationPositions(notificationCount, notifyInfos), HEPH_FUNC,
-			"An error occurred while initializing capture.");
+			pDirectSoundNotify->SetNotificationPositions(NOTIFICATION_COUNT, notifyInfos),
+			HEPH_FUNC, "An error occurred while initializing capture.");
 	WINAUDIODS_CAPTURE_THREAD_EXCPT(pDirectSoundCaptureBuffer->Start(DSCBSTART_LOOPING), HEPH_FUNC,
 			"An error occurred while initializing capture.");
 
@@ -413,8 +413,8 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 		if (!this->isCapturePaused && this->OnCapture) {
 			bool waitSuccessfull = false;
 			const DWORD waitForNotificationResult =
-					WaitForMultipleObjects(notificationCount, hEvents, FALSE, 2000);
-			for (size_t i = 0; i < notificationCount; i++) {
+					WaitForMultipleObjects(NOTIFICATION_COUNT, hEvents, FALSE, 2000);
+			for (size_t i = 0; i < NOTIFICATION_COUNT; i++) {
 				if (waitForNotificationResult == WAIT_OBJECT_0 + i) {
 					waitSuccessfull = true;
 					break;
@@ -445,7 +445,7 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 			this->OnCapture(&captureEventArgs, nullptr);
 		} else {
 			std::this_thread::sleep_for(
-					std::chrono::milliseconds((uint32_t)(bufferDuration_s * 1000)));
+					std::chrono::milliseconds((uint32_t)(BUFFER_DURATION_S * 1000)));
 		}
 	}
 
@@ -453,7 +453,7 @@ void WinAudioDS::CaptureData(GUID deviceId) {
 			"An error occurred while capturing the samples.");
 
 CAPTURE_EXIT:
-	for (size_t i = 0; i < notificationCount; i++) {
+	for (size_t i = 0; i < NOTIFICATION_COUNT; i++) {
 		if (hEvents[i] != nullptr) {
 			const BOOL eventResult = CloseHandle(hEvents[i]);
 			if (eventResult == FALSE) {

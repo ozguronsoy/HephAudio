@@ -43,7 +43,7 @@ void NativeAudio::SetAudioDecoder(std::shared_ptr<IAudioDecoder> pNewDecoder) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(
 				this, InvalidArgumentException(HEPH_FUNC, "Decoder cannot be null"));
 	}
-	this->pAudioDecoder = pNewDecoder;
+	this->pAudioDecoder = std::move(pNewDecoder);
 }
 
 std::shared_ptr<IAudioEncoder> NativeAudio::GetAudioEncoder() const {
@@ -55,7 +55,7 @@ void NativeAudio::SetAudioEncoder(std::shared_ptr<IAudioEncoder> pNewEncoder) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(
 				this, InvalidArgumentException(HEPH_FUNC, "Encoder cannot be null"));
 	}
-	this->pAudioEncoder = pNewEncoder;
+	this->pAudioEncoder = std::move(pNewEncoder);
 }
 
 AudioObject* NativeAudio::Play(const std::filesystem::path& filePath) {
@@ -330,7 +330,7 @@ void NativeAudio::CheckAudioDevices() {
 		if (this->EnumerateAudioDevices() == NativeAudio::DEVICE_ENUMERATION_FAIL) {
 			HEPHAUDIO_LOG(
 					"Device enumeration failed, terminating the device thread...", HEPH_CL_ERROR);
-			audioDevices = oldDevices;
+			audioDevices = std::move(oldDevices);
 			audioDevicesMutex.unlock();
 			return;
 		}

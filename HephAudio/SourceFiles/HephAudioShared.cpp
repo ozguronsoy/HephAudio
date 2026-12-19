@@ -1,10 +1,8 @@
 #include "HephAudioShared.h"
 
 namespace HephAudio {
-static const char* const __version = HEPHAUDIO_VERSION;
-
 const char* GetVersion() {
-	return __version;
+	return HEPHAUDIO_VERSION;
 }
 
 unsigned int GetVersionMajor() {

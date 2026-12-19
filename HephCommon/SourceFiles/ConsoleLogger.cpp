@@ -76,15 +76,15 @@ void ConsoleLogger::DisableColoredOutput() {
 	ConsoleLogger::coloredOutput = false;
 }
 std::string ConsoleLogger::CurrentTimeToString() {
-	constexpr uint8_t timeStringSize = 10;
+	constexpr uint8_t TIME_STRING_SIZE = 10;
 
 	time_t currentTime = std::chrono::system_clock::to_time_t(std::chrono::system_clock::now());
 	time(&currentTime);
 
 	tm* localTime = localtime(&currentTime);
 
-	char timeString[timeStringSize];
-	strftime(timeString, timeStringSize, "%T", localTime);
+	char timeString[TIME_STRING_SIZE];
+	strftime(timeString, TIME_STRING_SIZE, "%T", localTime);
 
 	return std::string(timeString);
 }

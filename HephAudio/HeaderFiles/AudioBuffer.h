@@ -96,7 +96,7 @@ public:
 	void SetSampleRate(uint32_t sampleRate);
 
 private:
-	static inline bool ADD_EVENT_HANDLERS = false;
+	static inline bool eventHandlersAdded = false;
 	static void AddEventHandlers();
 	static void ResultCreatedEventHandler(const Heph::EventParams& params);
 	static void ResultCreatedEventHandlerBuffer(const Heph::EventParams& params);

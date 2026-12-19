@@ -34,7 +34,7 @@ std::shared_ptr<IAudioDecoder> Audio::GetAudioDecoder() const {
 }
 
 void Audio::SetAudioDecoder(std::shared_ptr<IAudioDecoder> pNewDecoder) {
-	this->pNativeAudio->SetAudioDecoder(pNewDecoder);
+	this->pNativeAudio->SetAudioDecoder(std::move(pNewDecoder));
 }
 
 std::shared_ptr<IAudioEncoder> Audio::GetAudioEncoder() const {
@@ -42,7 +42,7 @@ std::shared_ptr<IAudioEncoder> Audio::GetAudioEncoder() const {
 }
 
 void Audio::SetAudioEncoder(std::shared_ptr<IAudioEncoder> pNewEncoder) {
-	this->pNativeAudio->SetAudioEncoder(pNewEncoder);
+	this->pNativeAudio->SetAudioEncoder(std::move(pNewEncoder));
 }
 
 AudioObject* Audio::Play(const std::filesystem::path& filePath) {
