@@ -13,14 +13,6 @@ extern "C"
 #include <libswresample/swresample.h>
 }
 
-#if defined(_WIN32) && defined(_MSVC_LANG)
-#pragma comment(lib, "ffmpeg/lib/windows/avcodec.lib")
-#pragma comment(lib, "ffmpeg/lib/windows/avformat.lib")
-#pragma comment(lib, "ffmpeg/lib/windows/avutil.lib")
-#pragma comment(lib, "ffmpeg/lib/windows/swresample.lib")
-#endif
-
-
 #if LIBAVFORMAT_VERSION_MAJOR < 60
 #error unsupported libavformat version.
 #endif
@@ -148,20 +140,51 @@ namespace HephAudio
 		}
 	}
 
+	// returns an array terminated by AV_SAMPLE_FMT_NONE, or nullptr if unknown.
+	inline const AVSampleFormat* GetSupportedSampleFormats(const AVCodec* avCodec)
+	{
+#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 13, 100)
+		const void* pResult = nullptr;
+		if (avcodec_get_supported_config(nullptr, avCodec, AV_CODEC_CONFIG_SAMPLE_FORMAT, 0, &pResult, nullptr) < 0)
+		{
+			return nullptr;
+		}
+		return (const AVSampleFormat*)pResult;
+#else
+		return avCodec->sample_fmts;
+#endif
+	}
+
+	// returns an array terminated by 0, or nullptr if unknown.
+	inline const int* GetSupportedSampleRates(const AVCodec* avCodec)
+	{
+#if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 13, 100)
+		const void* pResult = nullptr;
+		if (avcodec_get_supported_config(nullptr, avCodec, AV_CODEC_CONFIG_SAMPLE_RATE, 0, &pResult, nullptr) < 0)
+		{
+			return nullptr;
+		}
+		return (const int*)pResult;
+#else
+		return avCodec->supported_samplerates;
+#endif
+	}
+
 	inline AVSampleFormat ToAVSampleFormat(const AVCodec* avCodec, const AudioFormatInfo& formatInfo)
 	{
-		if (avCodec == nullptr || avCodec->sample_fmts == nullptr)
+		const AVSampleFormat* supportedFormats = (avCodec != nullptr) ? HephAudio::GetSupportedSampleFormats(avCodec) : nullptr;
+		if (supportedFormats == nullptr)
 		{
 			return AV_SAMPLE_FMT_NONE;
 		}
 
-		auto getFirstSupportedSampleFormat = [avCodec](std::vector<AVSampleFormat> possibleFormats) -> AVSampleFormat
+		auto getFirstSupportedSampleFormat = [supportedFormats](std::vector<AVSampleFormat> possibleFormats) -> AVSampleFormat
 			{
 				for (size_t i = 0; i < possibleFormats.size(); ++i)
 				{
-					for (size_t j = 0; avCodec->sample_fmts[j] != AV_SAMPLE_FMT_NONE; ++j)
+					for (size_t j = 0; supportedFormats[j] != AV_SAMPLE_FMT_NONE; ++j)
 					{
-						if (possibleFormats[i] == avCodec->sample_fmts[j])
+						if (possibleFormats[i] == supportedFormats[j])
 						{
 							return possibleFormats[i];
 						}
@@ -295,26 +318,27 @@ namespace HephAudio
 
 	inline uint32_t GetClosestSupportedSampleRate(const AVCodec* avCodec, uint32_t targetSampleRate)
 	{
-		if (avCodec->supported_samplerates != nullptr)
+		const int* supportedSampleRates = HephAudio::GetSupportedSampleRates(avCodec);
+		if (supportedSampleRates != nullptr)
 		{
-			int32_t closestSampleRate = avCodec->supported_samplerates[0];
-			int32_t closestAbsDeltaSampleRate = abs((int)targetSampleRate - avCodec->supported_samplerates[0]);
-			for (size_t i = 1; avCodec->supported_samplerates[i] != 0; i++)
+			int32_t closestSampleRate = supportedSampleRates[0];
+			int32_t closestAbsDeltaSampleRate = abs((int)targetSampleRate - supportedSampleRates[0]);
+			for (size_t i = 1; supportedSampleRates[i] != 0; i++)
 			{
-				if (avCodec->supported_samplerates[i] == targetSampleRate)
+				if (supportedSampleRates[i] == targetSampleRate)
 				{
 					return targetSampleRate;
 				}
 
-				const int32_t currentAbsDeltaSampleRate = abs((int)targetSampleRate - avCodec->supported_samplerates[i]);
+				const int32_t currentAbsDeltaSampleRate = abs((int)targetSampleRate - supportedSampleRates[i]);
 				if (currentAbsDeltaSampleRate < closestAbsDeltaSampleRate)
 				{
 					closestAbsDeltaSampleRate = currentAbsDeltaSampleRate;
-					closestSampleRate = avCodec->supported_samplerates[i];
+					closestSampleRate = supportedSampleRates[i];
 				}
-				else if (currentAbsDeltaSampleRate == closestAbsDeltaSampleRate && avCodec->supported_samplerates[i] > closestSampleRate) // choose the greater sample rate
+				else if (currentAbsDeltaSampleRate == closestAbsDeltaSampleRate && supportedSampleRates[i] > closestSampleRate) // choose the greater sample rate
 				{
-					closestSampleRate = avCodec->supported_samplerates[i];
+					closestSampleRate = supportedSampleRates[i];
 				}
 			}
 			return closestSampleRate;

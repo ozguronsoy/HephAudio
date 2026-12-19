@@ -447,8 +447,8 @@ namespace HephAudio
 
 			const size_t frameCount = encodedBuffer.Size() / inputFormatInfo.FrameSize();
 			AudioBuffer resultBuffer(frameCount, outputFormatInfo.channelLayout, outputFormatInfo.sampleRate, BufferFlags::AllocUninitialized);
-			const uint8_t* const inputBegin = (const uint8_t* const)encodedBuffer.begin();
-			uint8_t* const outputBegin = (uint8_t* const)resultBuffer.begin();
+			const uint8_t* inputBegin = (const uint8_t*)encodedBuffer.begin();
+			uint8_t* outputBegin = (uint8_t*)resultBuffer.begin();
 
 			ret = swr_convert(swrContext, &outputBegin, frameCount, &inputBegin, frameCount);
 			if (ret < 0)

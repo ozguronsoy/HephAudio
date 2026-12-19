@@ -21,7 +21,7 @@ jobs:
         platform:
           - name: Linux (GCC)
             os: ubuntu-latest
-            setup: sudo apt-get update && sudo apt-get install -y libasound2-dev
+            setup: sudo apt-get update && sudo apt-get install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev
             cmake_args: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
@@ -44,15 +44,19 @@ jobs:
           - name: Android (arm64-v8a)
             os: ubuntu-latest
             setup: >-
-              curl -sSL https://dl.google.com/android/repository/android-ndk-r27b-linux.zip -o "$RUNNER_TEMP/ndk.zip" &&
+              curl -sSL https://dl.google.com/android/repository/android-ndk-r30-linux.zip -o "$RUNNER_TEMP/ndk.zip" &&
               unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
             cmake_args: >-
-              -DCMAKE_TOOLCHAIN_FILE=$RUNNER_TEMP/android-ndk-r27b/build/cmake/android.toolchain.cmake
-              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DENABLE_SHARED=On
+              -DCMAKE_TOOLCHAIN_FILE=$RUNNER_TEMP/android-ndk-r30/build/cmake/android.toolchain.cmake
+              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DENABLE_SHARED=On -DBUILD_FFMPEG=On
               "-DCMAKE_CXX_FLAGS=-w"
 
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
 
       - name: Setup
         if: matrix.platform.setup

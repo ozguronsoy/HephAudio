@@ -45,9 +45,9 @@ endif ()
 include_directories(
         ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles
         ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/include
     )
 
+add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-ffmpeg)
 add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-libmysofa)
 
 file(GLOB HEPHAUDIO_SRC
@@ -63,10 +63,6 @@ file(GLOB HEPHAUDIO_SRC
         ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/Windows/*.cpp
     )
 
-if (DEFINED MSVC)
-    link_directories(${CMAKE_CURRENT_LIST_DIR}/dependencies)
-endif()
-
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
 
     set(CMAKE_IMPORT_LIBRARY_PREFIX "")
@@ -79,40 +75,6 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
         HEPHAUDIO_LINK_LIBS 
         Dsound
         Winmm
-    )
-
-    if (NOT DEFINED MSVC)
-
-        set(
-            HEPHAUDIO_LINK_LIBS
-            ${HEPHAUDIO_LINK_LIBS}
-            
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avcodec.lib
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avformat.lib
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avdevice.lib
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/avutil.lib
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/swresample.lib
-        )
-
-    endif()
-
-    if (ENABLE_STATIC OR ENABLE_SHARED)
-        
-        install(
-            DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/
-            DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
-            FILES_MATCHING 
-            PATTERN "*.lib"
-            PATTERN "dlls" EXCLUDE
-        )
-
-    endif()
-
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/windows/dlls/ 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}
-        FILES_MATCHING
-        PATTERN "*.dll"
     )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
@@ -132,42 +94,11 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
         )
     endif()
 
-    set(
-        HEPHAUDIO_LINK_LIBS
-        ${HEPHAUDIO_LINK_LIBS}
-
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavcodec.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavfilter.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavformat.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavdevice.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libavutil.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libswresample.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/libswscale.so
-    )
-
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/android/${CMAKE_ANDROID_ARCH_ABI}/ 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
-    )
-
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
     
     set(
         HEPHAUDIO_LINK_LIBS
         asound
-	    
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavcodec.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavfilter.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavformat.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavdevice.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libavutil.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libswresample.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH}/libswscale.so
-    )
-
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/linux/${TARGET_ARCH} 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
@@ -176,19 +107,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
         HEPHAUDIO_LINK_LIBS
         "-framework CoreFoundation"
         "-framework CoreAudio"
-
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavcodec.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavfilter.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavformat.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavdevice.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libavutil.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libswresample.so
-        ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/libswscale.so
-    )
-
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/macos/ 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
 
 elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
@@ -197,19 +115,6 @@ elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
             HEPHAUDIO_LINK_LIBS
             "-framework CoreFoundation"
             "-framework CoreAudio"
-
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavcodec.so
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavfilter.so
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavformat.so
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavdevice.so
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libavutil.so
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libswresample.so
-            ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/libswscale.so
-    )
-
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/lib/ios/ 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/ffmpeg
     )
 
 else()
@@ -221,6 +126,7 @@ endif ()
 set(
     HEPHAUDIO_LINK_LIBS
     ${HEPHAUDIO_LINK_LIBS}
+    ffmpeg
     mysofa
 )
 
@@ -272,10 +178,6 @@ if (ENABLE_STATIC OR ENABLE_SHARED)
     install(
         DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles/ 
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephAudio
-    )
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg/include/ 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/ffmpeg
     )
 
 endif ()
