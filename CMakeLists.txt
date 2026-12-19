@@ -3,187 +3,160 @@ cmake_minimum_required(VERSION 3.28)
 set(HEPHAUDIO_VERSION_MAJOR 3)
 set(HEPHAUDIO_VERSION_MINOR 1)
 set(HEPHAUDIO_VERSION_PATCH 0)
-set(HEPHAUDIO_VERSION ${HEPHAUDIO_VERSION_MAJOR}.${HEPHAUDIO_VERSION_MINOR}.${HEPHAUDIO_VERSION_PATCH})
+set(HEPHAUDIO_VERSION
+    ${HEPHAUDIO_VERSION_MAJOR}.${HEPHAUDIO_VERSION_MINOR}.${HEPHAUDIO_VERSION_PATCH}
+)
 
 option(ENABLE_STATIC "ENABLE_STATIC" Off)
 option(ENABLE_SHARED "ENABLE_SHARED" Off)
 option(ENABLE_TESTS "ENABLE_TESTS" Off)
 
-if (NOT DEFINED HEPHAUDIO_BUILD_DIR)
+if(NOT DEFINED HEPHAUDIO_BUILD_DIR)
     set(HEPHAUDIO_BUILD_DIR ${CMAKE_CURRENT_SOURCE_DIR})
-endif ()
-
-if (NOT DEFINED CMAKE_CXX_STANDARD)
-    set (CMAKE_CXX_STANDARD 26)
-endif ()
-
-if (CMAKE_CXX_STANDARD LESS 17)
-    message( FATAL_ERROR "the minimum required C++ standard is 17.")
-endif ()
-
-if (NOT DEFINED CMAKE_SIZEOF_VOID_P)
-    project("HephAudio" VERSION ${HEPHAUDIO_VERSION} LANGUAGES C CXX)
 endif()
 
-if (CMAKE_SIZEOF_VOID_P EQUAL 4)
-    message( FATAL_ERROR "CMAKE_SIZEOF_VOID_P is set to 4, 32-bit is not supported.")
+if(NOT DEFINED CMAKE_CXX_STANDARD)
+    set(CMAKE_CXX_STANDARD 26)
 endif()
 
-if ((CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64") OR (CMAKE_SYSTEM_PROCESSOR STREQUAL "AMD64"))
+if(CMAKE_CXX_STANDARD LESS 17)
+    message(FATAL_ERROR "the minimum required C++ standard is 17.")
+endif()
+
+if(NOT DEFINED CMAKE_SIZEOF_VOID_P)
+    project(
+        "HephAudio"
+        VERSION ${HEPHAUDIO_VERSION}
+        LANGUAGES
+            C
+            CXX
+    )
+endif()
+
+if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+    message(FATAL_ERROR "CMAKE_SIZEOF_VOID_P is set to 4, 32-bit is not supported.")
+endif()
+
+if((CMAKE_SYSTEM_PROCESSOR STREQUAL "x86_64") OR (CMAKE_SYSTEM_PROCESSOR STREQUAL "AMD64"))
     set(TARGET_ARCH "x86_64")
-elseif ((CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64") OR (CMAKE_SYSTEM_PROCESSOR STREQUAL "ARM64"))
+elseif((CMAKE_SYSTEM_PROCESSOR STREQUAL "aarch64") OR (CMAKE_SYSTEM_PROCESSOR STREQUAL "ARM64"))
     set(TARGET_ARCH "arm64-v8a")
 else()
-    message( FATAL_ERROR "unsupported arch.")
+    message(FATAL_ERROR "unsupported arch.")
 endif()
 
 # Fix behavior of CMAKE_CXX_STANDARD when targeting macOS.
-if (POLICY CMP0025)
+if(POLICY CMP0025)
     cmake_policy(SET CMP0025 NEW)
-endif ()
+endif()
 
 include_directories(
-        ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles
-    )
+    ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles
+    ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles
+)
 
-add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-ffmpeg)
-add_subdirectory(${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-libmysofa)
+add_subdirectory(
+    ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg
+    ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-ffmpeg
+)
+add_subdirectory(
+    ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa
+    ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-libmysofa
+)
 
-file(GLOB HEPHAUDIO_SRC
-        ${CMAKE_CURRENT_LIST_DIR}/HephCommon/SourceFiles/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephCommon/SourceFiles/Buffers/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephCommon/SourceFiles/Exceptions/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/AudioEffects/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/AudioEvents/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/FFmpeg/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/NativeAudio/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/Oscillators/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/Windows/*.cpp
-    )
+file(
+    GLOB_RECURSE HEPHAUDIO_SRC
+    ${CMAKE_CURRENT_LIST_DIR}/HephCommon/SourceFiles/*.cpp
+    ${CMAKE_CURRENT_LIST_DIR}/HephAudio/SourceFiles/*.cpp
+)
 
-if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
-
+if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
     set(CMAKE_IMPORT_LIBRARY_PREFIX "")
     set(CMAKE_IMPORT_LIBRARY_SUFFIX ".lib")
     set(CMAKE_STATIC_LIBRARY_PREFIX "")
     set(CMAKE_STATIC_LIBRARY_SUFFIX ".lib")
     set(CMAKE_SHARED_LIBRARY_PREFIX "")
 
-    set(
-        HEPHAUDIO_LINK_LIBS 
+    set(HEPHAUDIO_LINK_LIBS
         Dsound
         Winmm
     )
-
-elseif (CMAKE_SYSTEM_NAME STREQUAL "Android")
-
-     set(
-        HEPHAUDIO_LINK_LIBS 
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
+    set(HEPHAUDIO_LINK_LIBS
         m
         log
         OpenSLES
     )
 
-    if ((CMAKE_SYSTEM_VERSION GREATER_EQUAL 26) OR (ANDROID_NATIVE_API_LEVEL GREATER_EQUAL 26))
-        set(
-            HEPHAUDIO_LINK_LIBS
-            ${HEPHAUDIO_LINK_LIBS} 
+    if((CMAKE_SYSTEM_VERSION GREATER_EQUAL 26) OR (ANDROID_NATIVE_API_LEVEL GREATER_EQUAL 26))
+        set(HEPHAUDIO_LINK_LIBS
+            ${HEPHAUDIO_LINK_LIBS}
             aaudio
         )
     endif()
-
-elseif (CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    
-    set(
-        HEPHAUDIO_LINK_LIBS
-        asound
-    )
-
-elseif (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
-    
-    set(
-        HEPHAUDIO_LINK_LIBS
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    set(HEPHAUDIO_LINK_LIBS asound)
+elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
+    set(HEPHAUDIO_LINK_LIBS
         "-framework CoreFoundation"
         "-framework CoreAudio"
     )
-
-elseif (CMAKE_SYSTEM_NAME STREQUAL "iOS")
-
-    set (
-            HEPHAUDIO_LINK_LIBS
-            "-framework CoreFoundation"
-            "-framework CoreAudio"
+elseif(CMAKE_SYSTEM_NAME STREQUAL "iOS")
+    set(HEPHAUDIO_LINK_LIBS
+        "-framework CoreFoundation"
+        "-framework CoreAudio"
     )
-
 else()
+    message(FATAL_ERROR "Unsupported platform.")
+endif()
 
-    message( FATAL_ERROR "Unsupported platform.")
-
-endif ()
-
-set(
-    HEPHAUDIO_LINK_LIBS
+set(HEPHAUDIO_LINK_LIBS
     ${HEPHAUDIO_LINK_LIBS}
     ffmpeg
     mysofa
 )
 
-if (ENABLE_STATIC OR ENABLE_SHARED)
-
-    if (ENABLE_SHARED)
-        add_definitions(-DHEPH_SHARED_LIB -DHEPH_EXPORTS)
-        add_library(
-            ${CMAKE_PROJECT_NAME} SHARED
-            ${HEPHAUDIO_SRC}
+if(ENABLE_STATIC OR ENABLE_SHARED)
+    if(ENABLE_SHARED)
+        add_definitions(
+            -DHEPH_SHARED_LIB
+            -DHEPH_EXPORTS
         )
+        add_library(${CMAKE_PROJECT_NAME} SHARED ${HEPHAUDIO_SRC})
     else()
-        add_library(
-            ${CMAKE_PROJECT_NAME} STATIC
-            ${HEPHAUDIO_SRC}
-        )
+        add_library(${CMAKE_PROJECT_NAME} STATIC ${HEPHAUDIO_SRC})
     endif()
 
-    target_link_libraries(
-        ${CMAKE_PROJECT_NAME}
-        ${HEPHAUDIO_LINK_LIBS}
-    )
+    target_link_libraries(${CMAKE_PROJECT_NAME} ${HEPHAUDIO_LINK_LIBS})
 
     set_target_properties(
-        ${CMAKE_PROJECT_NAME} PROPERTIES 
-        VERSION ${HEPHAUDIO_VERSION}
-        SOVERSION ${HEPHAUDIO_VERSION_MAJOR}
-    )
-    
-    install(
-        TARGETS ${CMAKE_PROJECT_NAME} 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}
+        ${CMAKE_PROJECT_NAME}
+        PROPERTIES
+            VERSION
+                ${HEPHAUDIO_VERSION}
+            SOVERSION
+                ${HEPHAUDIO_VERSION_MAJOR}
     )
 
+    install(TARGETS ${CMAKE_PROJECT_NAME} DESTINATION ${HEPHAUDIO_BUILD_DIR})
+
+    install(TARGETS ${CMAKE_PROJECT_NAME} DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib)
+
+    install(FILES ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md DESTINATION ${HEPHAUDIO_BUILD_DIR})
+
     install(
-        TARGETS ${CMAKE_PROJECT_NAME} 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib
-    )
-    
-    install(
-        FILES ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md 
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}
-    )
-    
-    install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles/ 
+        DIRECTORY
+            ${CMAKE_CURRENT_LIST_DIR}/HephCommon/HeaderFiles/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephCommon
     )
     install(
-        DIRECTORY ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles/ 
+        DIRECTORY
+            ${CMAKE_CURRENT_LIST_DIR}/HephAudio/HeaderFiles/
         DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephAudio
     )
+endif()
 
-endif ()
-
-if (ENABLE_TESTS)
-
+if(ENABLE_TESTS)
     set(HEPHAUDIO_TEST "hephaudio_test")
 
     include(FetchContent)
@@ -201,7 +174,8 @@ if (ENABLE_TESTS)
         ${CMAKE_CURRENT_LIST_DIR}/test/HephAudio
     )
 
-    file(GLOB HEPHAUDIO_TEST_SRC
+    file(
+        GLOB HEPHAUDIO_TEST_SRC
         ${CMAKE_CURRENT_LIST_DIR}/test/HephCommon/*.cpp
         ${CMAKE_CURRENT_LIST_DIR}/test/HephAudio/*.cpp
     )
@@ -213,7 +187,7 @@ if (ENABLE_TESTS)
     )
 
     target_link_libraries(
-        ${HEPHAUDIO_TEST} 
+        ${HEPHAUDIO_TEST}
         ${HEPHAUDIO_LINK_LIBS}
         gtest
         gtest_main
@@ -226,5 +200,4 @@ if (ENABLE_TESTS)
         WORKING_DIRECTORY ${HEPHAUDIO_BUILD_DIR}
         DISCOVERY_MODE PRE_TEST
     )
-
-endif ()
+endif()
