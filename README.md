@@ -26,6 +26,27 @@ HephAudio is a cross-platform audio library that provides:
 - Spatialization via HRTF.
 - Easy to use sound effects and filters.
 
+```c++
+#include <Audio.h>
+#include <iostream>
+
+using namespace Heph;
+using namespace HephAudio;
+
+int main() {
+	Audio audio;
+	audio.InitializeRender();
+	audio.Play("path/to/file.mp3");
+
+	// the file plays in the background, press enter to exit
+	std::cin.get();
+
+	return 0;
+}
+```
+
+See [Playing Files](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/PlayingFiles.md) for more.
+
 ## Setup
 
 ### Install Dependencies
