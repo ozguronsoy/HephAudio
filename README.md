@@ -14,6 +14,7 @@
 	- [Handling Exceptions](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples/HandlingExceptions.md)<br>
 - [Documentation](https://ozguronsoy.github.io/HephAudio/)<br>
 - [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples)<br>
+- [Contributing](#contributing)<br>
 
 ## Introduction
 HephAudio is a cross-platform audio library that provides:<br>
@@ -42,7 +43,7 @@ CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [libmysofa](https://gi
 - ``-DENABLE_STATIC=On``: creates the static library.<br>
 - ``-DENABLE_SHARED=On``: creates the shared library. Used instead of the static one if both are on.<br>
 - ``-DENABLE_TESTS=On``: builds the tests.<br>
-- ``-DHEPHAUDIO_BUILD_DIR=<path>``: full path of the folder that ``cmake --install`` copies the libraries, headers, and DLLs to. HephAudio's own folder by default.<br>
+- ``-DHEPHAUDIO_BUILD_DIR=<path>``: folder that ``cmake --install`` copies the libraries, headers, and DLLs to. HephAudio's own folder by default.<br>
 - ``-DENABLE_SYSTEM_FFMPEG=Off``: ignores the FFmpeg installed in the system.<br>
 - ``-DFFMPEG_ROOT=<path>``: folder of the FFmpeg to use, if it's not in one of the default locations.<br>
 - ``-DBUILD_FFMPEG=On``: builds FFmpeg if it's not found and there is no prebuilt one (**macOS** and **Android**). Requires Python 3.10 or higher.<br>
@@ -91,3 +92,41 @@ target_link_libraries(my_application PRIVATE HephAudio)
 
 > [!TIP]
 > To print HephAudio's logs to the console, add ``add_compile_definitions(HEPHAUDIO_INFO_LOGGING)`` before adding HephAudio.
+
+## Contributing
+
+### Build
+
+```
+cmake -S . -B build -DENABLE_STATIC=On -DENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
+cmake --build build --config Release
+cmake --install build --config Release
+```
+
+### Run the Tests
+
+Build and install first, then run:
+
+```
+ctest --test-dir build -C Release --output-on-failure
+```
+
+### Format the Code
+
+[prek](https://github.com/j178/prek) formats the C++ and CMake files. ``prek install`` makes it run on every commit; to run it yourself:
+
+```
+prek run --all-files
+```
+
+### Check the Names
+
+[clang-tidy](https://clang.llvm.org/extra/clang-tidy/) checks the names of the classes, functions, variables, etc.
+
+```
+cmake -S . -B build/clang-tidy -DENABLE_STATIC=On -DCMAKE_EXPORT_COMPILE_COMMANDS=On
+run-clang-tidy -quiet -p build/clang-tidy "(HephAudio|HephCommon).src."
+```
+
+> [!NOTE]
+> On **Windows**, run these in the ``x64 Native Tools Command Prompt``, and add ``-G Ninja -DCMAKE_CXX_SCAN_FOR_MODULES=Off`` to the first command.
