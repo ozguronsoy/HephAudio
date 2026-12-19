@@ -21,28 +21,28 @@ namespace Heph
 		public BufferUnaryMinusOperator<ComplexBuffer, Complex>
 	{
 	public:
-		/** @copydoc BufferBase() */
+		/** @copydoc BufferBase::BufferBase() */
 		ComplexBuffer();
 
-		/** @copydoc BufferBase(size_t) */
+		/** @copydoc BufferBase::BufferBase(size_t) */
 		explicit ComplexBuffer(size_t size);
 
-		/** @copydoc BufferBase(size_t,BufferFlags) */
+		/** @copydoc BufferBase::BufferBase(size_t,BufferFlags) */
 		ComplexBuffer(size_t size, BufferFlags flags);
 		
-		/** @copydoc BufferBase(const std::initializer_list<Complex>& rhs) */
+		/** @copydoc BufferBase::BufferBase(const std::initializer_list<Tdata>& rhs) */
 		ComplexBuffer(const std::initializer_list<double>& rhs);
 
-		/** @copydoc BufferBase(const std::initializer_list<Complex>& rhs) */
+		/** @copydoc BufferBase::BufferBase(const std::initializer_list<Tdata>& rhs) */
 		ComplexBuffer(const std::initializer_list<Complex>& rhs);
 
-		/** @copydoc BufferBase(const BufferBase& rhs) */
+		/** @copydoc BufferBase::BufferBase(const BufferBase& rhs) */
 		explicit ComplexBuffer(const DoubleBuffer& rhs);
 		
-		/** @copydoc BufferBase(const BufferBase& rhs) */
+		/** @copydoc BufferBase::BufferBase(const BufferBase& rhs) */
 		ComplexBuffer(const ComplexBuffer& rhs);
 
-		/** @copydoc BufferBase(BufferBase&& rhs) */
+		/** @copydoc BufferBase::BufferBase(BufferBase&& rhs) */
 		ComplexBuffer(ComplexBuffer&& rhs) noexcept;
 
 		ComplexBuffer& operator=(const std::initializer_list<double>& rhs);
