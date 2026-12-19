@@ -5,21 +5,18 @@
 
 using namespace Heph;
 
-namespace Heph
-{
-	void PrintTo(const Complex& c, std::ostream* os)
-	{
-		if (c.imag >= 0)
-			*os << c.real << " + " << c.imag << "j";
-		else
-			*os << c.real << " - " << -c.imag << "j";
-	}
+namespace Heph {
+void PrintTo(const Complex& c, std::ostream* os) {
+	if (c.imag >= 0)
+		*os << c.real << " + " << c.imag << "j";
+	else
+		*os << c.real << " - " << -c.imag << "j";
+}
 }
 
-TEST(ComplexTest, Compare)
-{
+TEST(ComplexTest, Compare) {
 	Complex c(5, 3);
-	
+
 	EXPECT_TRUE(c == Complex(5, 3));
 	EXPECT_FALSE(c == Complex(-5, 3));
 	EXPECT_FALSE(c == Complex(5, -3));
@@ -31,8 +28,7 @@ TEST(ComplexTest, Compare)
 	EXPECT_TRUE(c != Complex(-5, -3));
 }
 
-TEST(ComplexTest, Add)
-{
+TEST(ComplexTest, Add) {
 	Complex c1(5, 3);
 	Complex c2(8, -20);
 
@@ -47,8 +43,7 @@ TEST(ComplexTest, Add)
 	EXPECT_EQ(c2, Complex(18, -20));
 }
 
-TEST(ComplexTest, Subtract)
-{
+TEST(ComplexTest, Subtract) {
 	Complex c1(5, 3);
 	Complex c2(8, -20);
 
@@ -63,8 +58,7 @@ TEST(ComplexTest, Subtract)
 	EXPECT_EQ(c2, Complex(-2, -20));
 }
 
-TEST(ComplexTest, Multiply)
-{
+TEST(ComplexTest, Multiply) {
 	Complex c1(5, 3);
 	Complex c2(8, -10);
 
@@ -79,8 +73,7 @@ TEST(ComplexTest, Multiply)
 	EXPECT_EQ(c2, Complex(80, -100));
 }
 
-TEST(ComplexTest, Divide)
-{
+TEST(ComplexTest, Divide) {
 	Complex c1(5, 3);
 	Complex c2(8, -10);
 
@@ -95,23 +88,20 @@ TEST(ComplexTest, Divide)
 	EXPECT_EQ(c2, Complex(0.8, -1));
 }
 
-TEST(ComplexTest, Conjugate)
-{
+TEST(ComplexTest, Conjugate) {
 	Complex c(5, 3);
 
 	EXPECT_EQ(c.Conjugate(), Complex(5, -3));
 }
 
-TEST(ComplexTest, Magnitude)
-{
+TEST(ComplexTest, Magnitude) {
 	Complex c(3, 4);
 
 	EXPECT_EQ(c.MagnitudeSquared(), 25);
 	EXPECT_EQ(c.Magnitude(), 5);
 }
 
-TEST(ComplexTest, Phase)
-{
+TEST(ComplexTest, Phase) {
 	EXPECT_EQ(Complex(1, 1).Phase(), HEPH_MATH_PI / 4);
 	EXPECT_EQ(Complex(1, sqrt(3)).Phase(), HEPH_MATH_PI / 3);
 }

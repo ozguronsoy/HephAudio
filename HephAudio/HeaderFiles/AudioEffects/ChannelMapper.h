@@ -5,98 +5,103 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief remaps the audio channels.
+ *
+ */
+class HEPH_API ChannelMapper : public DoubleBufferedAudioEffect {
+protected:
+	struct AudioChannelLayoutHasher {
+		size_t operator()(const AudioChannelLayout& chLayout) const;
+	};
+
 	/**
-	 * @brief remaps the audio channels.
+	 * layout-(layout-function) map. \n
+	 *
+	 * @par Example
+	 * from mono to stereo would look like stereo-(mono-function) where function would do the
+	 * conversion.
 	 *
 	 */
-	class HEPH_API ChannelMapper : public DoubleBufferedAudioEffect
-	{
-	protected:
-		struct AudioChannelLayoutHasher
-		{
-			size_t operator()(const AudioChannelLayout& chLayout) const;
-		};
+	typedef std::unordered_map<AudioChannelLayout,
+			std::unordered_map<AudioChannelLayout,
+					std::function<void(heph_audio_sample_t*, heph_audio_sample_t*)>,
+					AudioChannelLayoutHasher>,
+			AudioChannelLayoutHasher>
+			ChannelMapperMap;
 
-		/**
-		 * layout-(layout-function) map. \n
-		 * 
-		 * @par Example
-		 * from mono to stereo would look like stereo-(mono-function) where function would do the conversion.
-		 *
-		 */
-		typedef std::unordered_map<
-			AudioChannelLayout,
-			std::unordered_map<AudioChannelLayout, std::function<void(heph_audio_sample_t*, heph_audio_sample_t*)>, AudioChannelLayoutHasher>,
-			AudioChannelLayoutHasher> ChannelMapperMap;
+protected:
+	/**
+	 * contains the functions to map the channel layouts.
+	 *
+	 */
+	static ChannelMapperMap map;
 
-	protected:
-		/**
-		 * contains the functions to map the channel layouts.
-		 *
-		 */
-		static ChannelMapperMap map;
+protected:
+	/**
+	 * channel layout the input buffer will be remapped to.
+	 *
+	 */
+	AudioChannelLayout targetLayout;
 
-	protected:
-		/**
-		 * channel layout the input buffer will be remapped to.
-		 *
-		 */
-		AudioChannelLayout targetLayout;
+public:
+	/** @copydoc default_constructor */
+	ChannelMapper();
 
-	public:
-		/** @copydoc default_constructor */
-		ChannelMapper();
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param targetLayout @copydetails targetLayout
+	 *
+	 */
+	explicit ChannelMapper(const AudioChannelLayout& targetLayout);
 
-		/**
-		 * @copydoc constructor
-		 *
-		 * @param targetLayout @copydetails targetLayout
-		 *
-		 */
-		explicit ChannelMapper(const AudioChannelLayout& targetLayout);
+	/** @copydoc destructor */
+	virtual ~ChannelMapper() = default;
 
-		/** @copydoc destructor */
-		virtual ~ChannelMapper() = default;
+	virtual std::string Name() const override;
 
-		virtual std::string Name() const override;
+	/**
+	 * gets the target channel layout.
+	 *
+	 */
+	virtual const AudioChannelLayout& GetTargetLayout() const;
 
-		/**
-		 * gets the target channel layout.
-		 *
-		 */
-		virtual const AudioChannelLayout& GetTargetLayout() const;
+	/**
+	 * sets the target channel layout.
+	 *
+	 * @param targetLayout @copydetails targetLayout
+	 *
+	 */
+	virtual void SetTargetLayout(const AudioChannelLayout& targetLayout);
 
-		/**
-		 * sets the target channel layout.
-		 *
-		 * @param targetLayout @copydetails targetLayout
-		 *
-		 */
-		virtual void SetTargetLayout(const AudioChannelLayout& targetLayout);
+protected:
+	virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
+			size_t startIndex, size_t frameCount) override;
+	virtual AudioBuffer CreateOutputBuffer(
+			const AudioBuffer& inputBuffer, size_t startIndex, size_t frameCount) const override;
+	virtual void InitializeOutputBuffer(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
+			size_t startIndex, size_t frameCount) const override;
 
-	protected:
-		virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer, size_t startIndex, size_t frameCount) override;
-		virtual AudioBuffer CreateOutputBuffer(const AudioBuffer& inputBuffer, size_t startIndex, size_t frameCount) const override;
-		virtual void InitializeOutputBuffer(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer, size_t startIndex, size_t frameCount) const override;
+public:
+	/**
+	 * sets mapping from targetLayout to inputLayout.
+	 *
+	 * @param targetLayout target (output) channel layout.
+	 * @param inputLayout input channel layout.
+	 * @param f function that maps the channels.
+	 *
+	 */
+	static void SetMapping(const AudioChannelLayout& targetLayout,
+			const AudioChannelLayout& inputLayout,
+			const std::function<void(heph_audio_sample_t*, heph_audio_sample_t*)>& f);
 
-	public:
-		/**
-		 * sets mapping from targetLayout to inputLayout.
-		 * 
-		 * @param targetLayout target (output) channel layout.
-		 * @param inputLayout input channel layout.
-		 * @param f function that maps the channels.
-		 * 
-		 */
-		static void SetMapping(const AudioChannelLayout& targetLayout, const AudioChannelLayout& inputLayout, const std::function<void(heph_audio_sample_t*, heph_audio_sample_t*)>& f);
-
-	protected:
-		/**
-		 * creates the ChannelMapper::map.
-		 *
-		 */
-		static ChannelMapperMap CreateMap();
-	};
+protected:
+	/**
+	 * creates the ChannelMapper::map.
+	 *
+	 */
+	static ChannelMapperMap CreateMap();
+};
 }

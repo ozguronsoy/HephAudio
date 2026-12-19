@@ -4,58 +4,56 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief base class for windows.
+ *
+ */
+class HEPH_API Window {
+protected:
 	/**
-	 * @brief base class for windows.
-	 * 
+	 * size of the window
+	 *
 	 */
-	class HEPH_API Window
-	{
-	protected:
-		/**
-		 * size of the window
-		 * 
-		 */
-		size_t size;
+	size_t size;
 
-	protected:
-		/** @copydoc default_constructor */
-		Window();
+protected:
+	/** @copydoc default_constructor */
+	Window();
 
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param size @copydetails size
-		 */
-		explicit Window(size_t size);
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param size @copydetails size
+	 */
+	explicit Window(size_t size);
 
-	public:
-		/** @copydoc destructor */
-		virtual ~Window() = default;
+public:
+	/** @copydoc destructor */
+	virtual ~Window() = default;
 
-		/**
-		 * calculates the sample at index n.
-		 * 
-		 */
-		virtual double operator[](size_t n) const = 0;
+	/**
+	 * calculates the sample at index n.
+	 *
+	 */
+	virtual double operator[](size_t n) const = 0;
 
-		/**
-		 * generates a buffer.
-		 * 
-		 */
-		Heph::DoubleBuffer GenerateBuffer() const;
+	/**
+	 * generates a buffer.
+	 *
+	 */
+	Heph::DoubleBuffer GenerateBuffer() const;
 
-		/**
-		 * gets the size of the window.
-		 * 
-		 */
-		size_t GetSize() const;
+	/**
+	 * gets the size of the window.
+	 *
+	 */
+	size_t GetSize() const;
 
-		/**
-		 * sets the size of the window.
-		 * 
-		 */
-		virtual void SetSize(size_t newSize);
-	};
+	/**
+	 * sets the size of the window.
+	 *
+	 */
+	virtual void SetSize(size_t newSize);
+};
 }

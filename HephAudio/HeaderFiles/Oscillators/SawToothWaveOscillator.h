@@ -4,28 +4,27 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief generates sawtooth wave signals.
+ *
+ */
+class HEPH_API SawToothWaveOscillator final : public Oscillator {
+public:
+	/** @copydoc default_constructor */
+	SawToothWaveOscillator();
+
 	/**
-	 * @brief generates sawtooth wave signals.
-	 * 
+	 * @copydoc constructor
+	 *
+	 * @param sampleRate @copydetails sampleRate
 	 */
-	class HEPH_API SawToothWaveOscillator final : public Oscillator
-	{
-	public:
-		/** @copydoc default_constructor */
-		SawToothWaveOscillator();
+	explicit SawToothWaveOscillator(uint32_t sampleRate);
 
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param sampleRate @copydetails sampleRate
-		 */
-		explicit SawToothWaveOscillator(uint32_t sampleRate);
+	/** @copydoc Oscillator(double,double,uint32_t,double) */
+	SawToothWaveOscillator(
+			double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad);
 
-		/** @copydoc Oscillator(double,double,uint32_t,double) */
-		SawToothWaveOscillator(double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad);
-		
-		double operator[](size_t n) const override;
-	};
+	double operator[](size_t n) const override;
+};
 }

@@ -12,119 +12,118 @@
  * default handler for the \link Exception::OnException OnException \endlink event.
  *
  */
-#define HEPH_EXCEPTION_DEFAULT_HANDLER	&Heph::Exception::DefaultHandler
+#define HEPH_EXCEPTION_DEFAULT_HANDLER &Heph::Exception::DefaultHandler
 
- /**
-  * raises the \a ex but does not throw it.
-  *
-  */
+/**
+ * raises the \a ex but does not throw it.
+ *
+ */
 #define HEPH_RAISE_EXCEPTION(pSender, ex) (ex).Raise((const void*)(pSender))
 
-  /**
-   * raises and throws the \a ex.
-   *
-   */
-#define HEPH_RAISE_AND_THROW_EXCEPTION(pSender, ex)	{															\
-														(ex).Raise((const void*)(pSender));						\
-														throw (ex);												\
-													}
+/**
+ * raises and throws the \a ex.
+ *
+ */
+#define HEPH_RAISE_AND_THROW_EXCEPTION(pSender, ex) \
+	{ \
+		(ex).Raise((const void*)(pSender)); \
+		throw(ex); \
+	}
 
-namespace Heph
-{
+namespace Heph {
+/**
+ * @brief stores exception information.
+ * Base class for exceptions.
+ *
+ */
+class HEPH_API Exception : public std::exception {
+public:
 	/**
-	 * @brief stores exception information.
-	 * Base class for exceptions.
+	 * raised when an exception occurs.
 	 *
 	 */
-	class HEPH_API Exception : public std::exception
-	{
-	public:
-		/**
-		 * raised when an exception occurs.
-		 *
-		 */
-		static inline Event OnException = Event();
+	static inline Event OnException = Event();
 
-	protected:
-		/**
-		 * name of the method where the exception occurred.
-		 *
-		 */
-		std::string method;
+protected:
+	/**
+	 * name of the method where the exception occurred.
+	 *
+	 */
+	std::string method;
 
-		/**
-		 * description of the exception.
-		 *
-		 */
-		std::string message;
+	/**
+	 * description of the exception.
+	 *
+	 */
+	std::string message;
 
-	public:
-		/** @copydoc default_constructor */
-		Exception();
+public:
+	/** @copydoc default_constructor */
+	Exception();
 
-		/**
-		 * @copydoc constructor
-		 *
-		 * @param method @copydetails method
-		 * @param message @copydetails message
-		 */
-		Exception(const std::string& method, const std::string& message);
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param method @copydetails method
+	 * @param message @copydetails message
+	 */
+	Exception(const std::string& method, const std::string& message);
 
-		/** @copydoc destructor */
-		virtual ~Exception() = default;
+	/** @copydoc destructor */
+	virtual ~Exception() = default;
 
-		virtual const char* what() const noexcept override;
+	virtual const char* what() const noexcept override;
 
-		/**
-		 * gets the human readable name of the exception.
-		 *
-		 */
-		virtual std::string GetName() const;
+	/**
+	 * gets the human readable name of the exception.
+	 *
+	 */
+	virtual std::string GetName() const;
 
-		/**
-		 * gets the method.
-		 *
-		 */
-		virtual const std::string& GetMethod() const;
+	/**
+	 * gets the method.
+	 *
+	 */
+	virtual const std::string& GetMethod() const;
 
-		/**
-		 * gets the message. 
-		 * 
-		 */
-		virtual const std::string& GetMessage() const;
+	/**
+	 * gets the message.
+	 *
+	 */
+	virtual const std::string& GetMessage() const;
 
-		/**
-		 * raises the \link Heph::Exception::OnException OnException \endlink event.
-		 *
-		 * @param pSender pointer to the object instance that caused the exception.
-		 */
-		virtual void Raise(const void* pSender) const;
+	/**
+	 * raises the \link Heph::Exception::OnException OnException \endlink event.
+	 *
+	 * @param pSender pointer to the object instance that caused the exception.
+	 */
+	virtual void Raise(const void* pSender) const;
 
-	protected:
-		/**
-		 * adds the exception to the thread local exceptions vector.
-		 *
-		 */
-		virtual void AddToExceptions() const;
+protected:
+	/**
+	 * adds the exception to the thread local exceptions vector.
+	 *
+	 */
+	virtual void AddToExceptions() const;
 
-	public:
-		/**
-		* gets the last exception, or nullptr if no exception raised.
-		* 
-		*/
-		static std::shared_ptr<Exception> GetLastException() noexcept;
+public:
+	/**
+	 * gets the last exception, or nullptr if no exception raised.
+	 *
+	 */
+	static std::shared_ptr<Exception> GetLastException() noexcept;
 
-		/**
-		 * gets the exceptions that occurred in the current thread.
-		 *
-		 */
-		static std::vector<std::shared_ptr<Exception>>& GetExceptions() noexcept;
+	/**
+	 * gets the exceptions that occurred in the current thread.
+	 *
+	 */
+	static std::vector<std::shared_ptr<Exception>>& GetExceptions() noexcept;
 
-		/**
-		 * the default handler for the \link Heph::Exception::OnException OnException \endlink event.
-		 *
-		 *
-		 */
-		static void DefaultHandler(const EventParams& params);
-	};
+	/**
+	 * the default handler for the \link Heph::Exception::OnException OnException \endlink event.
+	 *
+	 *
+	 */
+	static void DefaultHandler(const EventParams& params);
+};
 }

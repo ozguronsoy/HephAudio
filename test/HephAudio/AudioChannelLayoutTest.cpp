@@ -4,9 +4,9 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(AudioChannelLayoutTest, MaskOperators)
-{
-	const uint32_t expectedStereo = ((uint32_t)AudioChannelMask::FrontLeft) | ((uint32_t)AudioChannelMask::FrontRight);
+TEST(AudioChannelLayoutTest, MaskOperators) {
+	const uint32_t expectedStereo =
+			((uint32_t)AudioChannelMask::FrontLeft) | ((uint32_t)AudioChannelMask::FrontRight);
 	const uint32_t expected2point1 = expectedStereo | ((uint32_t)AudioChannelMask::LowFrequency);
 
 	AudioChannelMask mask = AudioChannelMask::FrontLeft | AudioChannelMask::FrontRight;
@@ -20,8 +20,7 @@ TEST(AudioChannelLayoutTest, MaskOperators)
 	EXPECT_EQ(mask, AudioChannelMask::FrontRight);
 }
 
-TEST(AudioChannelLayoutTest, Constructors)
-{
+TEST(AudioChannelLayoutTest, Constructors) {
 	{
 		const AudioChannelLayout empty;
 		EXPECT_EQ(empty.count, 0);
@@ -35,8 +34,7 @@ TEST(AudioChannelLayoutTest, Constructors)
 	}
 }
 
-TEST(AudioChannelLayoutTest, Compare)
-{
+TEST(AudioChannelLayoutTest, Compare) {
 	{
 		const AudioChannelLayout stereo = HEPHAUDIO_CH_LAYOUT_STEREO;
 
@@ -46,8 +44,7 @@ TEST(AudioChannelLayoutTest, Compare)
 	}
 }
 
-TEST(AudioChannelLayoutTest, GetChannelCount)
-{
+TEST(AudioChannelLayoutTest, GetChannelCount) {
 	EXPECT_EQ(AudioChannelLayout::GetChannelCount(HEPHAUDIO_CH_MASK_MONO), 1);
 	EXPECT_EQ(AudioChannelLayout::GetChannelCount(HEPHAUDIO_CH_MASK_STEREO), 2);
 	EXPECT_EQ(AudioChannelLayout::GetChannelCount(HEPHAUDIO_CH_MASK_4_POINT_0), 4);

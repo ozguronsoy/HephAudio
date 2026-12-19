@@ -4,53 +4,52 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief applies cubic distortion.
+ *
+ */
+class HEPH_API CubicDistortion : public AudioEffect {
+protected:
 	/**
-	 * @brief applies cubic distortion.
-	 * 
+	 * controls the amount of distortion.
+	 * In the range of [0, 10].
+	 *
 	 */
-	class HEPH_API CubicDistortion : public AudioEffect
-	{
-	protected:
-		/**
-		 * controls the amount of distortion.
-		 * In the range of [0, 10].
-		 *
-		 */
-		double factor;
+	double factor;
 
-	public:
-		/** @copydoc default_constructor */
-		CubicDistortion();
+public:
+	/** @copydoc default_constructor */
+	CubicDistortion();
 
-		/**
-		 * @copydoc constructor
-		 *
-		 * @param factor @copydetails factor
-		 *
-		 */
-		explicit CubicDistortion(double factor);
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param factor @copydetails factor
+	 *
+	 */
+	explicit CubicDistortion(double factor);
 
-		/** @copydoc destructor */
-		virtual ~CubicDistortion() = default;
+	/** @copydoc destructor */
+	virtual ~CubicDistortion() = default;
 
-		virtual std::string Name() const override;
+	virtual std::string Name() const override;
 
-		/**
-		 * gets the factor.
-		 *
-		 */
-		virtual double GetFactor() const;
+	/**
+	 * gets the factor.
+	 *
+	 */
+	virtual double GetFactor() const;
 
-		/**
-		 * sets the facotr.
-		 *
-		 * @param factor @copydetails factor
-		 */
-		virtual void SetFactor(double factor);
+	/**
+	 * sets the facotr.
+	 *
+	 * @param factor @copydetails factor
+	 */
+	virtual void SetFactor(double factor);
 
-	protected:
-		virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer, size_t startIndex, size_t frameCount) override;
-	};
+protected:
+	virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
+			size_t startIndex, size_t frameCount) override;
+};
 }

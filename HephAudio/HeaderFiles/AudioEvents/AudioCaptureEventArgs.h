@@ -5,26 +5,24 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief struct for storing the arguments for the audio capture events.
+ *
+ */
+struct HEPH_API AudioCaptureEventArgs : public AudioEventArgs {
 	/**
-	 * @brief struct for storing the arguments for the audio capture events.
-	 * 
+	 * captured audio data.
+	 *
 	 */
-	struct HEPH_API AudioCaptureEventArgs : public AudioEventArgs
-	{
-		/**
-		 * captured audio data.
-		 * 
-		 */
-		AudioBuffer captureBuffer;
+	AudioBuffer captureBuffer;
 
-		/** 
-		 * @copydoc constructor
-		 * 
-		 * @param pNativeAudio @copydetails AudioEventArgs::pNativeAudio
-		 * @param captureBuffer @copydetails captureBuffer
-		 */
-		AudioCaptureEventArgs(Native::NativeAudio* pNativeAudio, AudioBuffer& captureBuffer);
-	};
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param pNativeAudio @copydetails AudioEventArgs::pNativeAudio
+	 * @param captureBuffer @copydetails captureBuffer
+	 */
+	AudioCaptureEventArgs(Native::NativeAudio* pNativeAudio, AudioBuffer& captureBuffer);
+};
 }

@@ -3,8 +3,7 @@
 
 using namespace Heph;
 
-TEST(UserEventArgsTest, TestAll)
-{
+TEST(UserEventArgsTest, TestAll) {
 	UserEventArgs args;
 
 	int data1 = 30;
@@ -39,6 +38,6 @@ TEST(UserEventArgsTest, TestAll)
 	EXPECT_TRUE(args.Exists(key3));
 
 	args.Clear();
-	
+
 	EXPECT_EQ(args.Size(), 0);
 }

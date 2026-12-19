@@ -5,28 +5,26 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief base class for audio event arguments.
+ *
+ */
+struct HEPH_API AudioEventArgs : public Heph::EventArgs {
 	/**
-	 * @brief base class for audio event arguments.
-	 * 
+	 * pointer to the native audio instance that raised the event.
+	 *
 	 */
-	struct HEPH_API AudioEventArgs : public Heph::EventArgs
-	{
-		/**
-		 * pointer to the native audio instance that raised the event.
-		 * 
-		 */
-		Native::NativeAudio* pNativeAudio;
+	Native::NativeAudio* pNativeAudio;
 
-		/** 
-		 * @copydoc constructor
-		 * 
-		 * @param pNativeAudio @copydetails pNativeAudio
-		 */
-		AudioEventArgs(Native::NativeAudio* pNativeAudio);
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param pNativeAudio @copydetails pNativeAudio
+	 */
+	AudioEventArgs(Native::NativeAudio* pNativeAudio);
 
-		/** @copydoc destructor */
-		virtual ~AudioEventArgs() = default;
-	};
+	/** @copydoc destructor */
+	virtual ~AudioEventArgs() = default;
+};
 }

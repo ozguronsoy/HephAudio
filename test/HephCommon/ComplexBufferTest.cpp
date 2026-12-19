@@ -3,18 +3,13 @@
 
 using namespace Heph;
 
-void PrintTo(const ComplexBuffer& b, std::ostream* os)
-{
+void PrintTo(const ComplexBuffer& b, std::ostream* os) {
 	*os << "{";
 
-	for (size_t i = 0; i < b.Size(); ++i)
-	{
-		*os << "(" << b[i].real
-			<< ((b[i].imag < 0) ? (" - ") : (" + "))
-			<< b[i].imag << "j)";
+	for (size_t i = 0; i < b.Size(); ++i) {
+		*os << "(" << b[i].real << ((b[i].imag < 0) ? (" - ") : (" + ")) << b[i].imag << "j)";
 
-		if (i != b.Size() - 1)
-		{
+		if (i != b.Size() - 1) {
 			*os << ", ";
 		}
 	}
@@ -22,8 +17,7 @@ void PrintTo(const ComplexBuffer& b, std::ostream* os)
 	*os << "}";
 }
 
-TEST(ComplexBufferTest, Constructors)
-{
+TEST(ComplexBufferTest, Constructors) {
 	{
 		ComplexBuffer b;
 		EXPECT_EQ(b.Size(), 0);
@@ -46,26 +40,29 @@ TEST(ComplexBufferTest, Constructors)
 
 	{
 		ComplexBuffer b = { 1, 5, 3, 4, 7 };
-		Complex expected[5] = { Complex(1, 0), Complex(5, 0), Complex(3, 0), Complex(4, 0), Complex(7, 0) };
+		Complex expected[5] = { Complex(1, 0), Complex(5, 0), Complex(3, 0), Complex(4, 0),
+			Complex(7, 0) };
 
 		for (size_t i = 0; i < 5; ++i)
 			EXPECT_EQ(b[i], expected[i]);
 	}
 
 	{
-		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
-		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
+		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 
 		for (size_t i = 0; i < 5; ++i)
 			EXPECT_EQ(b[i], expected[i]);
 	}
 }
 
-TEST(ComplexBufferTest, Copy)
-{
+TEST(ComplexBufferTest, Copy) {
 	{
 		ComplexBuffer b = ComplexBuffer();
-		Complex expected[5] = { Complex(1, 0), Complex(2, 0), Complex(3, 0), Complex(4, 0), Complex(5, 0) };
+		Complex expected[5] = { Complex(1, 0), Complex(2, 0), Complex(3, 0), Complex(4, 0),
+			Complex(5, 0) };
 
 		b = { 1, 2, 3, 4, 5 };
 
@@ -78,7 +75,8 @@ TEST(ComplexBufferTest, Copy)
 
 	{
 		ComplexBuffer b = ComplexBuffer();
-		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 
 		b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
 
@@ -90,17 +88,21 @@ TEST(ComplexBufferTest, Copy)
 	}
 
 	{
-		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 		ComplexBuffer b2(b1);
-		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 
 		EXPECT_EQ(b1, b2);
 	}
 
 	{
-		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 		ComplexBuffer b2 = ComplexBuffer();
-		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 
 		b2 = b1;
 
@@ -108,8 +110,10 @@ TEST(ComplexBufferTest, Copy)
 	}
 
 	{
-		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
-		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
+		Complex expected[5] = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 
 		EXPECT_NO_THROW(b = b);
 
@@ -118,14 +122,14 @@ TEST(ComplexBufferTest, Copy)
 	}
 }
 
-TEST(ComplexBufferTest, Move)
-{
+TEST(ComplexBufferTest, Move) {
 	{
-		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
-		
+		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
+
 		const size_t b2_expectedSize = b1.Size();
 		const Complex* b2_expectedBegin = b1.begin();
-		
+
 		ComplexBuffer b2(std::move(b1));
 
 		EXPECT_TRUE(b1.begin() == nullptr);
@@ -135,7 +139,8 @@ TEST(ComplexBufferTest, Move)
 	}
 
 	{
-		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
+		ComplexBuffer b1 = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
 		ComplexBuffer b2 = ComplexBuffer();
 
 		const size_t b2_expectedSize = b1.Size();
@@ -150,11 +155,12 @@ TEST(ComplexBufferTest, Move)
 	}
 
 	{
-		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
-		
+		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
+
 		const size_t expectedSize = b.Size();
 		const Complex* expectedBegin = b.begin();
-		
+
 		b = std::move(b);
 
 		EXPECT_EQ(b.Size(), expectedSize);
@@ -162,11 +168,12 @@ TEST(ComplexBufferTest, Move)
 	}
 }
 
-TEST(ComplexBufferTest, Invert)
-{
+TEST(ComplexBufferTest, Invert) {
 	{
-		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12), Complex(7, -15) };
-		Complex expected[5] = { Complex(-1, 3), Complex(-5, -6), Complex(-3, 9), Complex(-4, -12), Complex(-7, 15) };
+		ComplexBuffer b = { Complex(1, -3), Complex(5, 6), Complex(3, -9), Complex(4, 12),
+			Complex(7, -15) };
+		Complex expected[5] = { Complex(-1, 3), Complex(-5, -6), Complex(-3, 9), Complex(-4, -12),
+			Complex(-7, 15) };
 
 		b.Invert();
 

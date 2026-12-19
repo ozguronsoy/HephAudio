@@ -4,28 +4,27 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief generates square wave signals.
+ *
+ */
+class HEPH_API SquareWaveOscillator final : public Oscillator {
+public:
+	/** @copydoc default_constructor */
+	SquareWaveOscillator();
+
 	/**
-	 * @brief generates square wave signals.
-	 * 
+	 * @copydoc constructor
+	 *
+	 * @param sampleRate @copydetails sampleRate
 	 */
-	class HEPH_API SquareWaveOscillator final : public Oscillator
-	{
-	public:
-		/** @copydoc default_constructor */
-		SquareWaveOscillator();
+	explicit SquareWaveOscillator(uint32_t sampleRate);
 
-		/** 
-		 * @copydoc constructor 
-		 * 
-		 * @param sampleRate @copydetails sampleRate
-		 */
-		explicit SquareWaveOscillator(uint32_t sampleRate);
+	/** @copydoc Oscillator(double,double,uint32_t,double) */
+	SquareWaveOscillator(
+			double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad);
 
-		/** @copydoc Oscillator(double,double,uint32_t,double) */
-		SquareWaveOscillator(double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad);
-
-		double operator[](size_t n) const override;
-	};
+	double operator[](size_t n) const override;
+};
 }

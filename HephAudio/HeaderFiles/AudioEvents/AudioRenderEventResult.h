@@ -5,27 +5,25 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief struct for storing the results of the audio render events.
+ *
+ */
+struct HEPH_API AudioRenderEventResult : public Heph::EventResult {
 	/**
-	 * @brief struct for storing the results of the audio render events.
-	 * 
+	 * contains the audio data that will be rendered.
+	 *
 	 */
-	struct HEPH_API AudioRenderEventResult : public Heph::EventResult
-	{
-		/**
-		 * contains the audio data that will be rendered.
-		 * 
-		 */
-		AudioBuffer renderBuffer;
+	AudioBuffer renderBuffer;
 
-		/**
-		 * indicates whether this is the last audio data to be rendered.
-		 * 
-		 */
-		bool isFinishedPlaying;
+	/**
+	 * indicates whether this is the last audio data to be rendered.
+	 *
+	 */
+	bool isFinishedPlaying;
 
-		/** @copydoc default_constructor */
-		AudioRenderEventResult();
-	};
+	/** @copydoc default_constructor */
+	AudioRenderEventResult();
+};
 }

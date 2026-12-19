@@ -5,8 +5,7 @@
 using namespace Heph;
 using test_data_t = uint32_t;
 
-class TestBuffer : public BufferBase<TestBuffer, test_data_t>
-{
+class TestBuffer : public BufferBase<TestBuffer, test_data_t> {
 public:
 	TestBuffer() : BufferBase() {}
 
@@ -20,31 +19,25 @@ public:
 
 	TestBuffer(TestBuffer&& rhs) noexcept : BufferBase(std::move(rhs)) {}
 
-	TestBuffer& operator=(const std::initializer_list<test_data_t>& rhs)
-	{
+	TestBuffer& operator=(const std::initializer_list<test_data_t>& rhs) {
 		return BufferBase::operator=(rhs);
 	}
 
-	TestBuffer& operator=(const TestBuffer& rhs)
-	{
+	TestBuffer& operator=(const TestBuffer& rhs) {
 		return BufferBase::operator=(rhs);
 	}
 
-	TestBuffer& operator=(TestBuffer&& rhs) noexcept
-	{
+	TestBuffer& operator=(TestBuffer&& rhs) noexcept {
 		return BufferBase::operator=(std::move(rhs));
 	}
 };
 
-void PrintTo(const TestBuffer& b, std::ostream* os)
-{
+void PrintTo(const TestBuffer& b, std::ostream* os) {
 	*os << "{";
 
-	for (size_t i = 0; i < b.Size(); ++i)
-	{
+	for (size_t i = 0; i < b.Size(); ++i) {
 		*os << b[i];
-		if (i != b.Size() - 1)
-		{
+		if (i != b.Size() - 1) {
 			*os << ", ";
 		}
 	}
@@ -52,8 +45,7 @@ void PrintTo(const TestBuffer& b, std::ostream* os)
 	*os << "}";
 }
 
-TEST(BufferBaseTest, Constructors)
-{
+TEST(BufferBaseTest, Constructors) {
 	{
 		TestBuffer b;
 		EXPECT_EQ(b.Size(), 0);
@@ -83,8 +75,7 @@ TEST(BufferBaseTest, Constructors)
 	}
 }
 
-TEST(BufferBaseTest, Copy)
-{
+TEST(BufferBaseTest, Copy) {
 	{
 		TestBuffer b1 = { 1, 2, 3, 4, 5 };
 		TestBuffer b2(b1);
@@ -169,8 +160,7 @@ TEST(BufferBaseTest, Copy)
 	}
 }
 
-TEST(BufferBaseTest, Move)
-{
+TEST(BufferBaseTest, Move) {
 	{
 		TestBuffer b1 = { 1, 2, 3, 4, 5 };
 
@@ -247,8 +237,7 @@ TEST(BufferBaseTest, Move)
 	}
 }
 
-TEST(BufferBaseTest, LeftShift)
-{
+TEST(BufferBaseTest, LeftShift) {
 	TestBuffer b1 = { 1, 2, 3, 4, 5 };
 
 	{
@@ -303,8 +292,7 @@ TEST(BufferBaseTest, LeftShift)
 	}
 }
 
-TEST(BufferBaseTest, RightShift)
-{
+TEST(BufferBaseTest, RightShift) {
 	TestBuffer b1 = { 1, 2, 3, 4, 5 };
 
 	{
@@ -359,8 +347,7 @@ TEST(BufferBaseTest, RightShift)
 	}
 }
 
-TEST(BufferBaseTest, Compare)
-{
+TEST(BufferBaseTest, Compare) {
 	{
 		TestBuffer b1 = { 1, 2, 3, 4, 5 };
 		TestBuffer b2 = { 1, 2, 3, 4, 5 };
@@ -397,8 +384,7 @@ TEST(BufferBaseTest, Compare)
 	}
 }
 
-TEST(BufferBaseTest, SubscriptOperator)
-{
+TEST(BufferBaseTest, SubscriptOperator) {
 	TestBuffer b = { 1, 2, 3, 4, 5, 6, 7 };
 
 	EXPECT_EQ(b[0], 1);
@@ -407,8 +393,7 @@ TEST(BufferBaseTest, SubscriptOperator)
 	EXPECT_EQ(b[6], 7);
 }
 
-TEST(BufferBaseTest, Size)
-{
+TEST(BufferBaseTest, Size) {
 	TestBuffer b;
 
 	EXPECT_EQ(b.Size(), 0);
@@ -418,8 +403,7 @@ TEST(BufferBaseTest, Size)
 	EXPECT_EQ(b.Size(), 8);
 }
 
-TEST(BufferBaseTest, SizeAsByte)
-{
+TEST(BufferBaseTest, SizeAsByte) {
 	TestBuffer b;
 
 	EXPECT_EQ(b.Size(), 0);
@@ -431,8 +415,7 @@ TEST(BufferBaseTest, SizeAsByte)
 	EXPECT_EQ(b.SizeAsByte(), 8 * sizeof(test_data_t));
 }
 
-TEST(BufferBaseTest, At)
-{
+TEST(BufferBaseTest, At) {
 	TestBuffer b = { 1, 2, 3, 4, 5, 6, 7 };
 
 	EXPECT_EQ(b.At(0), 1);
@@ -443,8 +426,7 @@ TEST(BufferBaseTest, At)
 	EXPECT_THROW(b.At(b.Size() + 1), InvalidArgumentException);
 }
 
-TEST(BufferBaseTest, IsEmpty)
-{
+TEST(BufferBaseTest, IsEmpty) {
 	TestBuffer b;
 
 	EXPECT_TRUE(b.IsEmpty());
@@ -454,8 +436,7 @@ TEST(BufferBaseTest, IsEmpty)
 	EXPECT_FALSE(b.IsEmpty());
 }
 
-TEST(BufferBaseTest, Reset)
-{
+TEST(BufferBaseTest, Reset) {
 	TestBuffer b = { 1, 2, 3, 4, 5, 6, 7 };
 
 	b.Reset();
@@ -464,8 +445,7 @@ TEST(BufferBaseTest, Reset)
 		EXPECT_EQ(b[i], 0);
 }
 
-TEST(BufferBaseTest, Release)
-{
+TEST(BufferBaseTest, Release) {
 	TestBuffer b = { 1, 2, 3, 4, 5, 6, 7 };
 
 	b.Release();
@@ -476,8 +456,7 @@ TEST(BufferBaseTest, Release)
 	// test if actually freed?
 }
 
-TEST(BufferBaseTest, Subbuffer)
-{
+TEST(BufferBaseTest, Subbuffer) {
 	{
 		TestBuffer b = { 1, 2, 3, 4, 5 };
 
@@ -509,15 +488,13 @@ TEST(BufferBaseTest, Subbuffer)
 		}
 	}
 
-
 	{
 		TestBuffer b;
 		EXPECT_THROW(b.SubBuffer(0, 3), InvalidArgumentException);
 	}
 }
 
-TEST(BufferBaseTest, Prepend)
-{
+TEST(BufferBaseTest, Prepend) {
 	{
 		TestBuffer b1 = { 4, 5, 6 };
 		TestBuffer b2 = { 1, 2, 3 };
@@ -582,8 +559,7 @@ TEST(BufferBaseTest, Prepend)
 	}
 }
 
-TEST(BufferBaseTest, Append)
-{
+TEST(BufferBaseTest, Append) {
 	{
 		TestBuffer b1 = { 4, 5, 6 };
 		TestBuffer b2 = { 1, 2, 3 };
@@ -648,8 +624,7 @@ TEST(BufferBaseTest, Append)
 	}
 }
 
-TEST(BufferBaseTest, Insert)
-{
+TEST(BufferBaseTest, Insert) {
 	{
 		TestBuffer b1 = { 1, 2, 3, 4 };
 		TestBuffer b2 = { 5, 6, 7, 8 };
@@ -750,8 +725,7 @@ TEST(BufferBaseTest, Insert)
 	}
 }
 
-TEST(BufferBaseTest, Cut)
-{
+TEST(BufferBaseTest, Cut) {
 	{
 		TestBuffer b = { 1, 2, 3, 4, 5 };
 		test_data_t expected[] = { 1, 2, 5 };
@@ -824,8 +798,7 @@ TEST(BufferBaseTest, Cut)
 	}
 }
 
-TEST(BufferBaseTest, Replace)
-{
+TEST(BufferBaseTest, Replace) {
 	{
 		TestBuffer b1 = { 1, 2, 3, 4, 5 };
 		TestBuffer b2 = { 6, 7, 8 };
@@ -898,8 +871,7 @@ TEST(BufferBaseTest, Replace)
 	}
 }
 
-TEST(BufferBaseTest, Resize)
-{
+TEST(BufferBaseTest, Resize) {
 	{
 		TestBuffer b = { 1, 2, 3, 4, 5 };
 		test_data_t expected[] = { 1, 2, 3, 4, 5, 0, 0, 0 };
@@ -949,8 +921,7 @@ TEST(BufferBaseTest, Resize)
 	}
 }
 
-TEST(BufferBaseTest, Reverse)
-{
+TEST(BufferBaseTest, Reverse) {
 	{
 		TestBuffer b = { 1, 2, 3, 4, 5 };
 		test_data_t expected[] = { 5, 4, 3, 2, 1 };
@@ -972,8 +943,7 @@ TEST(BufferBaseTest, Reverse)
 	}
 }
 
-TEST(BufferBaseTest, begin)
-{
+TEST(BufferBaseTest, begin) {
 	{
 		TestBuffer b;
 		EXPECT_TRUE(b.begin() == nullptr);
@@ -985,8 +955,7 @@ TEST(BufferBaseTest, begin)
 	}
 }
 
-TEST(BufferBaseTest, end)
-{
+TEST(BufferBaseTest, end) {
 	{
 		TestBuffer b;
 		EXPECT_TRUE(b.end() == nullptr);

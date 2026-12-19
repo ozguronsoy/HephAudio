@@ -12,51 +12,48 @@
 
 /** @file */
 
-namespace HephAudio
-{
-	namespace Native
-	{
-		/**
-		 * @brief base class for classes that interact with the Windows audio APIs.
-		 * 
-		 */
-		class HEPH_API WinAudioBase : public NativeAudio
-		{
-		public:
-			/** @copydoc default_constructor */
-			WinAudioBase();
+namespace HephAudio {
+namespace Native {
+/**
+ * @brief base class for classes that interact with the Windows audio APIs.
+ *
+ */
+class HEPH_API WinAudioBase : public NativeAudio {
+public:
+	/** @copydoc default_constructor */
+	WinAudioBase();
 
-			WinAudioBase(const WinAudioBase&) = delete;
-			WinAudioBase& operator=(const WinAudioBase&) = delete;
+	WinAudioBase(const WinAudioBase&) = delete;
+	WinAudioBase& operator=(const WinAudioBase&) = delete;
 
-			/** @copydoc destructor */
-			virtual ~WinAudioBase() = default;
+	/** @copydoc destructor */
+	virtual ~WinAudioBase() = default;
 
-		protected:
-			/**
-			 * initializes COM.
-			 * 
-			 */
-			void InitializeCOM() const;
+protected:
+	/**
+	 * initializes COM.
+	 *
+	 */
+	void InitializeCOM() const;
 
-			/**
-			 * converts WAVEFORMATEXTENSIBLE to AudioFormatInfo.
-			 * 
-			 */
-			static AudioFormatInfo WFX2AFI(const WAVEFORMATEXTENSIBLE& wfx);
+	/**
+	 * converts WAVEFORMATEXTENSIBLE to AudioFormatInfo.
+	 *
+	 */
+	static AudioFormatInfo WFX2AFI(const WAVEFORMATEXTENSIBLE& wfx);
 
-			/**
-			 * converts AudioFormatInfo to WAVEFORMATEXTENSIBLE.
-			 * 
-			 */
-			static WAVEFORMATEXTENSIBLE AFI2WFX(const AudioFormatInfo& afi);
+	/**
+	 * converts AudioFormatInfo to WAVEFORMATEXTENSIBLE.
+	 *
+	 */
+	static WAVEFORMATEXTENSIBLE AFI2WFX(const AudioFormatInfo& afi);
 
-			/**
-			 * gets the COM error message that corresponds to the HRESULT.
-			 * 
-			 */
-			static std::string GetComErrorMessage(HRESULT hr);
-		};
-	}
+	/**
+	 * gets the COM error message that corresponds to the HRESULT.
+	 *
+	 */
+	static std::string GetComErrorMessage(HRESULT hr);
+};
+}
 }
 #endif

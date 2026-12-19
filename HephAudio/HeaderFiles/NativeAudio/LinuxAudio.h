@@ -9,54 +9,51 @@
 
 /** @file */
 
-namespace HephAudio
-{
-	namespace Native
-	{
-		/**
-		 * @brief uses ALSA
-		 * 
-		 */
-		class HEPH_API LinuxAudio final : public NativeAudio
-		{
-		public:
-			using NativeAudio::InitializeRender;
-			using NativeAudio::InitializeCapture;
+namespace HephAudio {
+namespace Native {
+/**
+ * @brief uses ALSA
+ *
+ */
+class HEPH_API LinuxAudio final : public NativeAudio {
+public:
+	using NativeAudio::InitializeRender;
+	using NativeAudio::InitializeCapture;
 
-		private:
-			static constexpr long volume_max = INT32_MAX;
+private:
+	static constexpr long volume_max = INT32_MAX;
 
-		private:
-			AlsaParams params;
-			snd_pcm_t* renderPcm;
-			snd_pcm_t* capturePcm;
+private:
+	AlsaParams params;
+	snd_pcm_t* renderPcm;
+	snd_pcm_t* capturePcm;
 
-		public:
-			/** @copydoc default_constructor */
-			LinuxAudio();
+public:
+	/** @copydoc default_constructor */
+	LinuxAudio();
 
-			LinuxAudio(const LinuxAudio&) = delete;
-			LinuxAudio& operator=(const LinuxAudio&) = delete;
+	LinuxAudio(const LinuxAudio&) = delete;
+	LinuxAudio& operator=(const LinuxAudio&) = delete;
 
-			/** @copydoc destructor */
-			~LinuxAudio();
+	/** @copydoc destructor */
+	~LinuxAudio();
 
-			void SetMasterVolume(double volume) override;
-			double GetMasterVolume() const override;
-			void InitializeRender(AudioDevice* device, AudioFormatInfo format) override;
-			void StopRendering() override;
-			void InitializeCapture(AudioDevice* device, AudioFormatInfo format) override;
-			void StopCapturing() override;
-			void GetNativeParams(NativeAudioParams& nativeParams) const override;
-			void SetNativeParams(const NativeAudioParams& nativeParams) override;
+	void SetMasterVolume(double volume) override;
+	double GetMasterVolume() const override;
+	void InitializeRender(AudioDevice* device, AudioFormatInfo format) override;
+	void StopRendering() override;
+	void InitializeCapture(AudioDevice* device, AudioFormatInfo format) override;
+	void StopCapturing() override;
+	void GetNativeParams(NativeAudioParams& nativeParams) const override;
+	void SetNativeParams(const NativeAudioParams& nativeParams) override;
 
-		private:
-			bool EnumerateAudioDevices() override;
-			void RenderData(useconds_t bufferDuration_us);
-			void CaptureData(useconds_t bufferDuration_us);
-			snd_pcm_format_t ToPcmFormat(const AudioFormatInfo& format) const;
-			snd_pcm_chmap* ToPcmChmap(const AudioFormatInfo& format) const;
-		};
-	}
+private:
+	bool EnumerateAudioDevices() override;
+	void RenderData(useconds_t bufferDuration_us);
+	void CaptureData(useconds_t bufferDuration_us);
+	snd_pcm_format_t ToPcmFormat(const AudioFormatInfo& format) const;
+	snd_pcm_chmap* ToPcmChmap(const AudioFormatInfo& format) const;
+};
+}
 }
 #endif

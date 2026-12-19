@@ -3,24 +3,22 @@
 
 /** @file */
 
-namespace Heph
-{
+namespace Heph {
+/**
+ * @brief base class for storing the results of an \link Heph::Event event \endlink.
+ *
+ */
+struct HEPH_API EventResult {
 	/**
-	 * @brief base class for storing the results of an \link Heph::Event event \endlink.
-	 * 
+	 * indicates the event is handled and no further handlers will be invoked.<br>
+	 * set by the user.
 	 */
-	struct HEPH_API EventResult
-	{
-		/**
-		 * indicates the event is handled and no further handlers will be invoked.<br>
-		 * set by the user.
-		 */
-		bool isHandled;
+	bool isHandled;
 
-		/** @copydoc default_constructor */
-		EventResult();
+	/** @copydoc default_constructor */
+	EventResult();
 
-		/** @copydoc destructor */
-		virtual ~EventResult() = default;
-	};
+	/** @copydoc destructor */
+	virtual ~EventResult() = default;
+};
 }

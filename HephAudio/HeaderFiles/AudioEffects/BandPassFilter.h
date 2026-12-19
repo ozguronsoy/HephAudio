@@ -4,67 +4,65 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief removes the frequencies that are not in the provided frequency band.
+ *
+ */
+class HEPH_API BandPassFilter : public Equalizer {
+protected:
+	using Equalizer::FrequencyRange;
+	using Equalizer::GetFrequencyRanges;
+	using Equalizer::AddFrequencyRange;
+	using Equalizer::ModifyFrequencyRange;
+	using Equalizer::RemoveFrequencyRange;
+
+public:
+	/** @copydoc default_constructor */
+	BandPassFilter();
+
 	/**
-	 * @brief removes the frequencies that are not in the provided frequency band.
+	 * @copydoc constructor
+	 *
+	 * @param f1 first frequency.
+	 * @param f2 second frequency.
+	 * @param hopSize @copydetails hopSize
+	 * @param wnd @copydetails wnd
 	 *
 	 */
-	class HEPH_API BandPassFilter : public Equalizer
-	{
-	protected:
-		using Equalizer::FrequencyRange;
-		using Equalizer::GetFrequencyRanges;
-		using Equalizer::AddFrequencyRange;
-		using Equalizer::ModifyFrequencyRange;
-		using Equalizer::RemoveFrequencyRange;
+	BandPassFilter(double f1, double f2, size_t hopSize, const Window& wnd);
 
-	public:
-		/** @copydoc default_constructor */
-		BandPassFilter();
+	/** @copydoc destructor */
+	virtual ~BandPassFilter() = default;
 
-		/**
-		 * @copydoc constructor
-		 *
-		 * @param f1 first frequency.
-		 * @param f2 second frequency.
-		 * @param hopSize @copydetails hopSize
-		 * @param wnd @copydetails wnd
-		 *
-		 */
-		BandPassFilter(double f1, double f2, size_t hopSize, const Window& wnd);
+	virtual std::string Name() const override;
 
-		/** @copydoc destructor */
-		virtual ~BandPassFilter() = default;
+	/**
+	 * gets the first frequency.
+	 *
+	 */
+	virtual double GetF1() const;
 
-		virtual std::string Name() const override;
+	/**
+	 * sets the first frequency.
+	 *
+	 * @param f1 first frequency.
+	 *
+	 */
+	virtual void SetF1(double f1);
 
-		/**
-		 * gets the first frequency.
-		 *
-		 */
-		virtual double GetF1() const;
+	/**
+	 * gets the second frequency.
+	 *
+	 */
+	virtual double GetF2() const;
 
-		/**
-		 * sets the first frequency.
-		 *
-		 * @param f1 first frequency.
-		 *
-		 */
-		virtual void SetF1(double f1);
-
-		/**
-		 * gets the second frequency.
-		 *
-		 */
-		virtual double GetF2() const;
-
-		/**
-		 * sets the second frequency.
-		 *
-		 * @param f2 second frequency.
-		 *
-		 */
-		virtual void SetF2(double f2);
-	};
+	/**
+	 * sets the second frequency.
+	 *
+	 * @param f2 second frequency.
+	 *
+	 */
+	virtual void SetF2(double f2);
+};
 }

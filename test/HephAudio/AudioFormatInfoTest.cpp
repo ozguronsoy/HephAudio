@@ -4,8 +4,7 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(AudioFormatInfoTest, Constructors)
-{
+TEST(AudioFormatInfoTest, Constructors) {
 	const uint16_t tag = HEPHAUDIO_FORMAT_TAG_MP3;
 	const uint16_t bitsPerSample = 32;
 	const AudioChannelLayout channelLayout = HEPHAUDIO_CH_LAYOUT_STEREO;
@@ -42,7 +41,8 @@ TEST(AudioFormatInfoTest, Constructors)
 	}
 
 	{
-		const AudioFormatInfo format(tag, bitsPerSample, channelLayout, sampleRate, bitRate, endian);
+		const AudioFormatInfo format(
+				tag, bitsPerSample, channelLayout, sampleRate, bitRate, endian);
 		EXPECT_EQ(format.formatTag, tag);
 		EXPECT_EQ(format.bitsPerSample, bitsPerSample);
 		EXPECT_EQ(format.channelLayout, channelLayout);
@@ -52,16 +52,21 @@ TEST(AudioFormatInfoTest, Constructors)
 	}
 }
 
-TEST(AudioFormatInfoTest, Compare)
-{
+TEST(AudioFormatInfoTest, Compare) {
 	const AudioFormatInfo s16(HEPHAUDIO_FORMAT_TAG_PCM, 16, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 	const AudioFormatInfo s32(HEPHAUDIO_FORMAT_TAG_PCM, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
-	const AudioFormatInfo f32_m(HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_MONO, 48000);
-	const AudioFormatInfo f32_s(HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
-	const AudioFormatInfo f32_48k(HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
-	const AudioFormatInfo f32_96k(HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 96000);
-	const AudioFormatInfo s16be(HEPHAUDIO_FORMAT_TAG_PCM, 16, HEPHAUDIO_CH_LAYOUT_STEREO, 48000, Endian::Big);
-	const AudioFormatInfo s16le(HEPHAUDIO_FORMAT_TAG_PCM, 16, HEPHAUDIO_CH_LAYOUT_STEREO, 48000, Endian::Little);
+	const AudioFormatInfo f32_m(
+			HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_MONO, 48000);
+	const AudioFormatInfo f32_s(
+			HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+	const AudioFormatInfo f32_48k(
+			HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
+	const AudioFormatInfo f32_96k(
+			HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_STEREO, 96000);
+	const AudioFormatInfo s16be(
+			HEPHAUDIO_FORMAT_TAG_PCM, 16, HEPHAUDIO_CH_LAYOUT_STEREO, 48000, Endian::Big);
+	const AudioFormatInfo s16le(
+			HEPHAUDIO_FORMAT_TAG_PCM, 16, HEPHAUDIO_CH_LAYOUT_STEREO, 48000, Endian::Little);
 
 	EXPECT_NE(s16, s32);
 	EXPECT_NE(s32, f32_s);
@@ -80,22 +85,24 @@ TEST(AudioFormatInfoTest, Compare)
 	EXPECT_EQ(s16le, s16le);
 }
 
-TEST(AudioFormatInfoTest, MemberMethods)
-{
-	AudioFormatInfo format(HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_7_POINT_1, 48000);
+TEST(AudioFormatInfoTest, MemberMethods) {
+	AudioFormatInfo format(
+			HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT, 32, HEPHAUDIO_CH_LAYOUT_7_POINT_1, 48000);
 
 	{
 		const size_t expectedFrameSize = (format.bitsPerSample / 8) * format.channelLayout.count;
 		EXPECT_EQ(format.FrameSize(), expectedFrameSize);
 	}
-	
+
 	{
-		const size_t expectedByteRate = (format.bitsPerSample / 8) * format.channelLayout.count * format.sampleRate;
+		const size_t expectedByteRate =
+				(format.bitsPerSample / 8) * format.channelLayout.count * format.sampleRate;
 		EXPECT_EQ(format.ByteRate(), expectedByteRate);
 	}
 
 	{
-		const size_t expectedBitRate = format.bitsPerSample * format.channelLayout.count * format.sampleRate;
+		const size_t expectedBitRate =
+				format.bitsPerSample * format.channelLayout.count * format.sampleRate;
 		EXPECT_EQ(AudioFormatInfo::CalculateBitrate(format), expectedBitRate);
 	}
 }

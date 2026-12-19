@@ -4,53 +4,52 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief applies overdrive distortion.
+ *
+ */
+class HEPH_API Overdrive : public AudioEffect {
+protected:
 	/**
-	 * @brief applies overdrive distortion.
+	 * controls the amount of distortion.
+	 * In the range of [0, 100]
 	 *
 	 */
-	class HEPH_API Overdrive : public AudioEffect
-	{
-	protected:
-		/**
-		 * controls the amount of distortion.
-		 * In the range of [0, 100]
-		 * 
-		 */
-		double drive;
+	double drive;
 
-	public:
-		/** @copydoc default_constructor */
-		Overdrive();
+public:
+	/** @copydoc default_constructor */
+	Overdrive();
 
-		/**
-		 * @copydoc constructor
-		 *
-		 * @param drive @copydetails drive
-		 *
-		 */
-		explicit Overdrive(double drive);
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param drive @copydetails drive
+	 *
+	 */
+	explicit Overdrive(double drive);
 
-		/** @copydoc destructor */
-		virtual ~Overdrive() = default;
+	/** @copydoc destructor */
+	virtual ~Overdrive() = default;
 
-		virtual std::string Name() const override;
+	virtual std::string Name() const override;
 
-		/**
-		 * gets the drive.
-		 *
-		 */
-		virtual double GetDrive() const;
+	/**
+	 * gets the drive.
+	 *
+	 */
+	virtual double GetDrive() const;
 
-		/**
-		 * sets the drive.
-		 *
-		 * @param drive @copydetails drive
-		 */
-		virtual void SetDrive(double drive);
+	/**
+	 * sets the drive.
+	 *
+	 * @param drive @copydetails drive
+	 */
+	virtual void SetDrive(double drive);
 
-	protected:
-		virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer, size_t startIndex, size_t frameCount) override;
-	};
+protected:
+	virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
+			size_t startIndex, size_t frameCount) override;
+};
 }

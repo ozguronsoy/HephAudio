@@ -6,15 +6,10 @@
 using namespace Heph;
 using namespace HephAudio;
 
-TEST(HephAudioSharedTest, Versions)
-{
-	const std::string expectedVersion =
-		"v" +
-		StringHelpers::ToString(HEPHAUDIO_VERSION_MAJOR) +
-		"." +
-		StringHelpers::ToString(HEPHAUDIO_VERSION_MINOR) +
-		"." +
-		StringHelpers::ToString(HEPHAUDIO_VERSION_PATCH);
+TEST(HephAudioSharedTest, Versions) {
+	const std::string expectedVersion = "v" + StringHelpers::ToString(HEPHAUDIO_VERSION_MAJOR) +
+			"." + StringHelpers::ToString(HEPHAUDIO_VERSION_MINOR) + "." +
+			StringHelpers::ToString(HEPHAUDIO_VERSION_PATCH);
 
 	EXPECT_EQ(HEPHAUDIO_VERSION, expectedVersion);
 	EXPECT_EQ(HephAudio::GetVersion(), expectedVersion);
@@ -23,14 +18,12 @@ TEST(HephAudioSharedTest, Versions)
 	EXPECT_EQ(HEPHAUDIO_VERSION_PATCH, HephAudio::GetVersionPatch());
 }
 
-TEST(HephAudioSharedTest, S2F)
-{
+TEST(HephAudioSharedTest, S2F) {
 	EXPECT_EQ(HEPH_AUDIO_SAMPLE_TO_IEEE_FLT(HEPH_AUDIO_SAMPLE_MAX), 1.0);
 	EXPECT_EQ(HEPH_AUDIO_SAMPLE_FROM_IEEE_FLT(1.0), HEPH_AUDIO_SAMPLE_MAX);
 }
 
-TEST(HephAudioSharedTest, UnitConversions)
-{
+TEST(HephAudioSharedTest, UnitConversions) {
 	constexpr double absError = 0.01;
 
 	{

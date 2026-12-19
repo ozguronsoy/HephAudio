@@ -6,72 +6,70 @@
 
 /** @file */
 
-namespace HephAudio
-{
+namespace HephAudio {
+/**
+ * @brief base class for effects that use LFOs.
+ */
+class HEPH_API ModulationEffect : public DoubleBufferedAudioEffect {
+public:
+	using DoubleBufferedAudioEffect::Process;
+
+protected:
 	/**
-	 * @brief base class for effects that use LFOs.
+	 * contains one period long data.
 	 */
-	class HEPH_API ModulationEffect : public DoubleBufferedAudioEffect
-	{
-	public:
-		using DoubleBufferedAudioEffect::Process;
+	Heph::DoubleBuffer lfoBuffer;
 
-	protected:
-		/**
-		 * contains one period long data.
-		 */
-		Heph::DoubleBuffer lfoBuffer;
+	/**
+	 * controls the dry/wet mix ratio.
+	 * Ranges between 0 and 1.
+	 *
+	 */
+	double depth;
 
-		/**
-		 * controls the dry/wet mix ratio.
-		 * Ranges between 0 and 1.
-		 *
-		 */
-		double depth;
+	/**
+	 * index of the last accessed sample.
+	 */
+	size_t lfoIndex;
 
-		/**
-		 * index of the last accessed sample.
-		 */
-		size_t lfoIndex;
+protected:
+	/** @copydoc default_constructor */
+	ModulationEffect();
 
-	protected:
-		/** @copydoc default_constructor */
-		ModulationEffect();
+	/**
+	 * @copydoc constructor
+	 *
+	 * @param depth @copydetails depth
+	 * @param lfo low-frequency oscillator.
+	 *
+	 */
+	ModulationEffect(double depth, const Oscillator& lfo);
 
-		/**
-		 * @copydoc constructor
-		 * 
-		 * @param depth @copydetails depth
-		 * @param lfo low-frequency oscillator.
-		 * 
-		 */
-		ModulationEffect(double depth, const Oscillator& lfo);
-		
-	public:
-		/** @copydoc destructor */
-		virtual ~ModulationEffect() = default;
+public:
+	/** @copydoc destructor */
+	virtual ~ModulationEffect() = default;
 
-		virtual void ResetInternalState() override;
-		virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
+	virtual void ResetInternalState() override;
+	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
-		/**
-		 * sets the lfo.
-		 * 
-		 * @param lfo low-frequency oscillator.
-		 */
-		virtual void SetOscillator(const Oscillator& lfo);
+	/**
+	 * sets the lfo.
+	 *
+	 * @param lfo low-frequency oscillator.
+	 */
+	virtual void SetOscillator(const Oscillator& lfo);
 
-		/**
-		 * gets the depth.
-		 *
-		 */
-		virtual double GetDepth() const;
+	/**
+	 * gets the depth.
+	 *
+	 */
+	virtual double GetDepth() const;
 
-		/**
-		 * sets the depth.
-		 * 
-		 * @param depth @copydetails depth
-		 */
-		virtual void SetDepth(double depth);
-	};
+	/**
+	 * sets the depth.
+	 *
+	 * @param depth @copydetails depth
+	 */
+	virtual void SetDepth(double depth);
+};
 }
