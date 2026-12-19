@@ -52,7 +52,7 @@ FetchContent_MakeAvailable(
 )
 
 add_library(
-    mysofa
+    hephaudio_mysofa
     STATIC
     ${libmysofa_SOURCE_DIR}/src/hdf/btree.c
     ${libmysofa_SOURCE_DIR}/src/hdf/dataobject.c
@@ -78,7 +78,11 @@ add_library(
 
 set(LIBMYSOFA_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 configure_file(${libmysofa_SOURCE_DIR}/src/hrtf/mysofa.h ${LIBMYSOFA_INCLUDE_DIR}/mysofa.h COPYONLY)
-generate_export_header(mysofa EXPORT_FILE_NAME ${LIBMYSOFA_INCLUDE_DIR}/mysofa_export.h)
+generate_export_header(
+    hephaudio_mysofa
+    BASE_NAME mysofa
+    EXPORT_FILE_NAME ${LIBMYSOFA_INCLUDE_DIR}/mysofa_export.h
+)
 
 # used by config.h.in
 set(CPACK_PACKAGE_VERSION_MAJOR ${LIBMYSOFA_VERSION_MAJOR})
@@ -87,25 +91,27 @@ set(CPACK_PACKAGE_VERSION_PATCH ${LIBMYSOFA_VERSION_PATCH})
 configure_file(${libmysofa_SOURCE_DIR}/src/config.h.in ${CMAKE_CURRENT_BINARY_DIR}/private/config.h)
 
 target_include_directories(
-    mysofa
+    hephaudio_mysofa
     PUBLIC
         ${LIBMYSOFA_INCLUDE_DIR}
     PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}/private
 )
 set_target_properties(
-    mysofa
+    hephaudio_mysofa
     PROPERTIES
+        OUTPUT_NAME
+            mysofa
         C_STANDARD
             99
 )
 
-target_link_libraries(mysofa PRIVATE ZLIB::ZLIBSTATIC)
+target_link_libraries(hephaudio_mysofa PRIVATE ZLIB::ZLIBSTATIC)
 if(UNIX)
-    target_link_libraries(mysofa PRIVATE m)
+    target_link_libraries(hephaudio_mysofa PRIVATE m)
 endif()
 
-if(ENABLE_STATIC OR ENABLE_SHARED)
+if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
     install(FILES ${CMAKE_CURRENT_LIST_DIR}/default.sofa DESTINATION ${HEPHAUDIO_BUILD_DIR})
     install(
         DIRECTORY
@@ -119,10 +125,10 @@ if(ENABLE_STATIC OR ENABLE_SHARED)
     )
 
     # The shared library already contains libmysofa and zlib.
-    if(NOT ENABLE_SHARED)
+    if(NOT HEPHAUDIO_ENABLE_SHARED)
         install(
             FILES
-                $<TARGET_FILE:mysofa>
+                $<TARGET_FILE:hephaudio_mysofa>
                 $<TARGET_FILE:zlibstatic>
             DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
         )

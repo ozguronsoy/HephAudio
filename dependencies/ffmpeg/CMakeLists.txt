@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 3.28)
 
-option(ENABLE_SYSTEM_FFMPEG "Use the FFmpeg installed in the system if there is one." On)
-option(BUILD_FFMPEG "Build FFmpeg if it is not found, and there is no prebuilt one." Off)
+option(HEPHAUDIO_ENABLE_SYSTEM_FFMPEG "Use the FFmpeg installed in the system if there is one." On)
+option(HEPHAUDIO_BUILD_FFMPEG "Build FFmpeg if it is not found, and there is no prebuilt one." Off)
 
 set(FFMPEG_LIBS
     avformat
@@ -10,9 +10,9 @@ set(FFMPEG_LIBS
     avutil
 )
 
-add_library(ffmpeg INTERFACE)
+add_library(hephaudio_ffmpeg INTERFACE)
 
-if(ENABLE_SYSTEM_FFMPEG)
+if(HEPHAUDIO_ENABLE_SYSTEM_FFMPEG)
     include(CheckCXXSourceCompiles)
 
     set(FFMPEG_HINTS
@@ -72,8 +72,8 @@ if(ENABLE_SYSTEM_FFMPEG)
 
         if(FFMPEG_USABLE)
             message(STATUS "Using the FFmpeg installed in the system: ${FFMPEG_LIBRARIES}")
-            target_include_directories(ffmpeg SYSTEM INTERFACE ${FFMPEG_INCLUDE_DIR})
-            target_link_libraries(ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
+            target_include_directories(hephaudio_ffmpeg SYSTEM INTERFACE ${FFMPEG_INCLUDE_DIR})
+            target_link_libraries(hephaudio_ffmpeg INTERFACE ${FFMPEG_LIBRARIES})
             return()
         endif()
 
@@ -146,7 +146,7 @@ elseif(DEFINED FFMPEG_ARCHIVE)
 
     set(FFMPEG_DIR ${ffmpeg_SOURCE_DIR})
     message(STATUS "Using the prebuilt FFmpeg ${FFMPEG_VERSION}: ${FFMPEG_DIR}")
-elseif(BUILD_FFMPEG)
+elseif(HEPHAUDIO_BUILD_FFMPEG)
     message(STATUS "Building FFmpeg, this may take a while.")
     find_package(Python3 3.10 REQUIRED COMPONENTS Interpreter)
     execute_process(
@@ -163,15 +163,15 @@ else()
         "You can do one of these:\n"
         "  1. Install FFmpeg (\"brew install ffmpeg\" on macOS), "
         "or get a prebuilt one and set FFMPEG_ROOT to its folder.\n"
-        "  2. Configure again with -DBUILD_FFMPEG=On to build it.\n"
+        "  2. Configure again with -DHEPHAUDIO_BUILD_FFMPEG=On to build it.\n"
         "  3. Build it yourself with scripts/build_ffmpeg.py, and configure again.\n"
     )
 endif()
 
-target_include_directories(ffmpeg SYSTEM INTERFACE ${FFMPEG_DIR}/include)
+target_include_directories(hephaudio_ffmpeg SYSTEM INTERFACE ${FFMPEG_DIR}/include)
 foreach(LIB ${FFMPEG_LIBS})
     if(CMAKE_SYSTEM_NAME STREQUAL "Windows")
-        target_link_libraries(ffmpeg INTERFACE ${FFMPEG_DIR}/lib/${LIB}.lib)
+        target_link_libraries(hephaudio_ffmpeg INTERFACE ${FFMPEG_DIR}/lib/${LIB}.lib)
         install(
             DIRECTORY
                 ${FFMPEG_DIR}/bin/
@@ -181,13 +181,13 @@ foreach(LIB ${FFMPEG_LIBS})
         )
     else()
         target_link_libraries(
-            ffmpeg
+            hephaudio_ffmpeg
             INTERFACE
                 ${FFMPEG_DIR}/lib/lib${LIB}${CMAKE_SHARED_LIBRARY_SUFFIX}
         )
     endif()
 
-    if(ENABLE_STATIC OR ENABLE_SHARED)
+    if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
         install(
             DIRECTORY
                 ${FFMPEG_DIR}/lib/
@@ -207,6 +207,6 @@ foreach(LIB ${FFMPEG_LIBS})
     endif()
 endforeach()
 
-if(ENABLE_STATIC OR ENABLE_SHARED)
+if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
     install(FILES ${FFMPEG_DIR}/LICENSE.txt DESTINATION ${HEPHAUDIO_BUILD_DIR}/licenses/ffmpeg)
 endif()

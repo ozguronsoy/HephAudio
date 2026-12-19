@@ -22,19 +22,19 @@ jobs:
           - name: Linux (GCC)
             os: ubuntu-latest
             setup: sudo apt-get update && sudo apt-get install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev
-            cmake_args: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
+            cmake_args: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Linux (Clang)
             os: ubuntu-latest
             setup: sudo apt-get update && sudo apt-get install -y libasound2-dev
-            cmake_args: -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
+            cmake_args: -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Windows (MSVC)
             os: windows-latest
             cmake_args: >-
-              -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DENABLE_TESTS=On
+              -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DHEPHAUDIO_ENABLE_TESTS=On
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${{ github.workspace }}"
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG=${{ github.workspace }}"
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=${{ github.workspace }}"
@@ -48,7 +48,7 @@ jobs:
               unzip -q "$RUNNER_TEMP/ndk.zip" -d "$RUNNER_TEMP"
             cmake_args: >-
               -DCMAKE_TOOLCHAIN_FILE=$RUNNER_TEMP/android-ndk-r30/build/cmake/android.toolchain.cmake
-              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DENABLE_SHARED=On -DBUILD_FFMPEG=On
+              -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DHEPHAUDIO_ENABLE_SHARED=On -DHEPHAUDIO_BUILD_FFMPEG=On
               "-DCMAKE_CXX_FLAGS=-w"
 
     steps:
