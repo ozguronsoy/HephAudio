@@ -9,18 +9,18 @@
 
 namespace HephAudio {
 /**
- * @brief struct for storing the arguments for the audio render events.
+ * @brief Struct for storing the arguments for the audio render events.
  *
  */
 struct HEPH_API AudioRenderEventArgs : public AudioEventArgs {
 	/**
-	 * pointer to the audio object instance that's being rendered.
+	 * Pointer to the audio object instance that's being rendered.
 	 *
 	 */
 	AudioObject* pAudioObject;
 
 	/**
-	 * number of audio frames to  render.
+	 * Number of audio frames to  render.
 	 *
 	 */
 	size_t renderFrameCount;

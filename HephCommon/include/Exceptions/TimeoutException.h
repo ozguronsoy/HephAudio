@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when an operation takes too long to complete and reaches timeout.
+ * @brief Raised when an operation takes too long to complete and reaches timeout.
  *
  */
 class HEPH_API TimeoutException : public Exception {

@@ -72,7 +72,7 @@ WinAudio::WinAudio() : WinAudioBase(), pEnumerator(nullptr) {
 	size_t i = 0;
 	while (this->pEnumerator == nullptr) {
 		std::this_thread::sleep_for(
-				std::chrono::milliseconds(100)); // wait for device thread to create the pEnumerator
+				std::chrono::milliseconds(100)); // Wait for pEnumerator to be created.
 		i++;
 		if (i == 20) {
 			HEPH_RAISE_AND_THROW_EXCEPTION(this,
@@ -81,7 +81,7 @@ WinAudio::WinAudio() : WinAudioBase(), pEnumerator(nullptr) {
 		}
 	}
 	std::this_thread::sleep_for(std::chrono::milliseconds(
-			this->deviceEnumerationPeriod_ms + 100)); // wait for the first device enumeration
+			this->deviceEnumerationPeriod_ms + 100)); // Wait for the first device enumeration.
 }
 WinAudio::~WinAudio() {
 	HEPH_SW_RESET;
@@ -141,7 +141,7 @@ void WinAudio::InitializeRender(AudioDevice* device, AudioFormatInfo format) {
 
 	this->renderThread = std::thread(&WinAudio::RenderData, this, device, format);
 	size_t i = 0;
-	while (!this->isRenderInitialized && i < 20) // wait for initialization to complete
+	while (!this->isRenderInitialized && i < 20) // Wait for the initialization to complete.
 	{
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		i++;
@@ -168,7 +168,7 @@ void WinAudio::InitializeCapture(AudioDevice* device, AudioFormatInfo format) {
 
 	this->captureThread = std::thread(&WinAudio::CaptureData, this, device, format);
 	size_t i = 0;
-	while (!this->isCaptureInitialized && i < 20) // wait for initialization to complete
+	while (!this->isCaptureInitialized && i < 20) // Wait for the initialization to complete.
 	{
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		i++;
@@ -235,7 +235,7 @@ bool WinAudio::EnumerateAudioDevices() {
 			this->pEnumerator->EnumAudioEndpoints(dataFlow, DEVICE_STATE_ACTIVE, &pCollection),
 			HEPH_FUNC, "An error occurred while enumerating the devices.");
 
-	// Get default render devices id, we will use it later to identify the default render device.
+	// Get the default render device's id, it's used later to identify the default device.
 	hres = this->pEnumerator->GetDefaultAudioEndpoint(eRender, eConsole, &pDefaultRender);
 	if (hres != HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) {
 		WINAUDIO_ENUMERATE_DEVICE_EXCPT(
@@ -246,7 +246,7 @@ bool WinAudio::EnumerateAudioDevices() {
 	std::string defaultRenderIdStr =
 			StringHelpers::WideToStr(defaultRenderId != nullptr ? defaultRenderId : L"");
 
-	// Get default capture devices id, we will use it later to identify the default capture device.
+	// Get the default capture device's id, it's used later to identify the default device.
 	hres = this->pEnumerator->GetDefaultAudioEndpoint(eCapture, eConsole, &pDefaultCapture);
 	if (hres != HRESULT_FROM_WIN32(ERROR_NOT_FOUND)) {
 		WINAUDIO_ENUMERATE_DEVICE_EXCPT(
@@ -331,7 +331,7 @@ void WinAudio::CheckAudioDevices() {
 
 	NativeAudio::CheckAudioDevices();
 
-	while (!this->disposing) // if device enumeration fails prevent from destroying the pEnumerator
+	while (!this->disposing) // If the device enumeration fails, don't destroy pEnumerator.
 	{
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 	}
@@ -391,7 +391,7 @@ void WinAudio::RenderData(AudioDevice* device, AudioFormatInfo format) {
 	WINAUDIO_RENDER_THREAD_EXCPT(
 			pAudioClient->Initialize(this->params.renderShareMode,
 					this->params.renderStreamFlags |
-							AUDCLNT_STREAMFLAGS_EVENTCALLBACK, // always use event callback
+							AUDCLNT_STREAMFLAGS_EVENTCALLBACK, // Always use the event callback.
 					WINAUDIO_MS_TO_REF_TIME(this->params.renderBufferDuration_ms),
 					WINAUDIO_MS_TO_REF_TIME(this->params.renderPeriodicity_ms),
 					(const WAVEFORMATEX*)&wfx, nullptr),
@@ -460,7 +460,7 @@ void WinAudio::RenderData(AudioDevice* device, AudioFormatInfo format) {
 		}
 	}
 
-	// wait for last samples to render
+	// Wait for the last samples to render.
 	std::this_thread::sleep_for(std::chrono::milliseconds(100));
 
 	WINAUDIO_RENDER_THREAD_EXCPT(
@@ -537,7 +537,7 @@ void WinAudio::CaptureData(AudioDevice* device, AudioFormatInfo format) {
 	WINAUDIO_CAPTURE_THREAD_EXCPT(
 			pAudioClient->Initialize(this->params.captureShareMode,
 					this->params.captureStreamFlags &
-							~AUDCLNT_STREAMFLAGS_EVENTCALLBACK, // never use event callback
+							~AUDCLNT_STREAMFLAGS_EVENTCALLBACK, // Never use the event callback.
 					WINAUDIO_MS_TO_REF_TIME(this->params.captureBufferDuration_ms),
 					WINAUDIO_MS_TO_REF_TIME(this->params.capturePeriodicity_ms),
 					(const WAVEFORMATEX*)&wfx, nullptr),

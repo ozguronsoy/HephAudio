@@ -8,12 +8,12 @@
 
 namespace HephAudio {
 /**
- * @brief struct for storing the arguments for the audio finished playing events.
+ * @brief Struct for storing the arguments for the audio finished playing events.
  *
  */
 struct HEPH_API AudioFinishedPlayingEventArgs : public AudioEventArgs {
 	/**
-	 * pointer to the audio object instance that's being rendered.
+	 * Pointer to the audio object instance that's being rendered.
 	 *
 	 */
 	AudioObject* pAudioObject;

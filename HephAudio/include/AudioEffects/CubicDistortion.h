@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief applies cubic distortion.
+ * @brief Applies cubic distortion.
  *
  */
 class HEPH_API CubicDistortion : public AudioEffect {
 protected:
 	/**
-	 * controls the amount of distortion.
+	 * Controls the amount of distortion.
 	 * In the range of [0, 10].
 	 *
 	 */
@@ -37,13 +37,13 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the factor.
+	 * Gets the factor.
 	 *
 	 */
 	virtual double GetFactor() const;
 
 	/**
-	 * sets the facotr.
+	 * Sets the facotr.
 	 *
 	 * @param factor @copydetails factor
 	 */

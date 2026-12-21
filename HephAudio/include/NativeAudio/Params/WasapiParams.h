@@ -10,7 +10,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief struct for storing the WASAPI specific parameters.
+ * @brief Struct for storing the WASAPI specific parameters.
  *
  */
 struct HEPH_API WasapiParams final : public NativeAudioParams {
@@ -53,26 +53,26 @@ struct HEPH_API WasapiParams final : public NativeAudioParams {
 	DWORD captureStreamFlags;
 
 	/**
-	 * duration of the render buffer in milliseconds.
+	 * Duration of the render buffer in milliseconds.
 	 *
 	 */
 	double renderBufferDuration_ms;
 
 	/**
-	 * duration of the capture buffer in milliseconds.
+	 * Duration of the capture buffer in milliseconds.
 	 *
 	 */
 	double captureBufferDuration_ms;
 
 	/**
-	 * periodicity of the render device in milliseconds.
+	 * Periodicity of the render device in milliseconds.
 	 * This must be equal to the render buffer duration for exclusive streams.
 	 *
 	 */
 	double renderPeriodicity_ms;
 
 	/**
-	 * periodicity of the capture device in milliseconds.
+	 * Periodicity of the capture device in milliseconds.
 	 * This must be equal to the capture buffer duration for exclusive streams.
 	 *
 	 */

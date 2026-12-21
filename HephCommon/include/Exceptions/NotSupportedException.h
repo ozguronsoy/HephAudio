@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when a feature is not supported on the current platform, environment, class, or
+ * @brief Raised when a feature is not supported on the current platform, environment, class, or
  * method.
  *
  */

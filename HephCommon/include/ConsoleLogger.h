@@ -13,8 +13,8 @@
 
 namespace Heph {
 /**
- * @brief class for printing formatted messages to the console.
- * @note this is a static class and cannot be instantiated.
+ * @brief Class for printing formatted messages to the console.
+ * @note This is a static class and cannot be instantiated.
  */
 class HEPH_API ConsoleLogger final {
 private:
@@ -31,117 +31,117 @@ public:
 
 public:
 	/**
-	 * prints the provided message to the console.
+	 * Prints the provided message to the console.
 	 *
-	 * @param message message that will be printed.
-	 * @param logLevel one of the <b>HEPH_CL_*</b> macros.
+	 * @param message Message that will be printed.
+	 * @param logLevel One of the <b>HEPH_CL_*</b> macros.
 	 *
 	 */
 	static void Log(const std::string& message, const char* logLevel);
 
 	/**
-	 * prints the provided message to the console.
+	 * Prints the provided message to the console.
 	 *
-	 * @param message message that will be printed.
-	 * @param logLevel one of the <b>HEPH_CL_*</b> macros.
-	 * @param libName name of the library thats printing. The default value is "HephLibs".
+	 * @param message Message that will be printed.
+	 * @param logLevel One of the <b>HEPH_CL_*</b> macros.
+	 * @param libName Name of the library that's printing. The default value is "HephLibs".
 	 *
 	 */
 	static void Log(const std::string& message, const char* logLevel, const std::string& libName);
 
 	/**
-	 * prints the provided message to the console as INFO.
+	 * Prints the provided message to the console as INFO.
 	 *
-	 * @param message message that will be printed.
+	 * @param message Message that will be printed.
 	 *
 	 */
 	static void LogInfo(const std::string& message);
 
 	/**
-	 * prints the provided message to the console as INFO.
+	 * Prints the provided message to the console as INFO.
 	 *
-	 * @param message message that will be printed.
-	 * @param libName name of the library thats printing. The default value is "HephLibs".
+	 * @param message Message that will be printed.
+	 * @param libName Name of the library that's printing. The default value is "HephLibs".
 	 *
 	 */
 	static void LogInfo(const std::string& message, const std::string& libName);
 
 	/**
-	 * prints the provided message to the console as WARNING.
+	 * Prints the provided message to the console as WARNING.
 	 *
-	 * @param message message that will be printed.
+	 * @param message Message that will be printed.
 	 *
 	 */
 	static void LogWarning(const std::string& message);
 
 	/**
-	 * prints the provided message to the console as WARNING.
+	 * Prints the provided message to the console as WARNING.
 	 *
-	 * @param message message that will be printed.
-	 * @param libName name of the library thats printing. The default value is "HephLibs".
+	 * @param message Message that will be printed.
+	 * @param libName Name of the library that's printing. The default value is "HephLibs".
 	 *
 	 */
 	static void LogWarning(const std::string& message, const std::string& libName);
 
 	/**
-	 * prints the provided message to the console as ERROR.
+	 * Prints the provided message to the console as ERROR.
 	 *
-	 * @param message message that will be printed.
+	 * @param message Message that will be printed.
 	 *
 	 */
 	static void LogError(const std::string& message);
 
 	/**
-	 * prints the provided message to the console as ERROR.
+	 * Prints the provided message to the console as ERROR.
 	 *
-	 * @param message message that will be printed.
-	 * @param libName name of the library thats printing. The default value is "HephLibs".
+	 * @param message Message that will be printed.
+	 * @param libName Name of the library that's printing. The default value is "HephLibs".
 	 *
 	 */
 	static void LogError(const std::string& message, const std::string& libName);
 
 	/**
-	 * prints the provided message to the console as SUCCESS.
+	 * Prints the provided message to the console as SUCCESS.
 	 *
-	 * @param message message that will be printed.
+	 * @param message Message that will be printed.
 	 *
 	 */
 	static void LogSuccess(const std::string& message);
 
 	/**
-	 * prints the provided message to the console as SUCCESS.
+	 * Prints the provided message to the console as SUCCESS.
 	 *
-	 * @param message message that will be printed.
-	 * @param libName name of the library thats printing. The default value is "HephLibs".
+	 * @param message Message that will be printed.
+	 * @param libName Name of the library that's printing. The default value is "HephLibs".
 	 *
 	 */
 	static void LogSuccess(const std::string& message, const std::string& libName);
 
 	/**
-	 * prints the provided message to the console as DEBUG.
+	 * Prints the provided message to the console as DEBUG.
 	 *
-	 * @param message message that will be printed.
+	 * @param message Message that will be printed.
 	 *
 	 */
 	static void LogDebug(const std::string& message);
 
 	/**
-	 * prints the provided message to the console as DEBUG.
+	 * Prints the provided message to the console as DEBUG.
 	 *
-	 * @param message message that will be printed.
-	 * @param libName name of the library thats printing. The default value is "HephLibs".
+	 * @param message Message that will be printed.
+	 * @param libName Name of the library that's printing. The default value is "HephLibs".
 	 *
 	 */
 	static void LogDebug(const std::string& message, const std::string& libName);
 
 	/**
-	 * enables the use of ASCII color codes.
+	 * Enables the use of ASCII color codes.
 	 *
 	 */
 	static void EnableColoredOutput();
 
 	/**
-	 * disables the use of ASCII color codes.
+	 * Disables the use of ASCII color codes.
 	 *
 	 */
 	static void DisableColoredOutput();

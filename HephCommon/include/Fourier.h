@@ -9,8 +9,8 @@
 
 namespace Heph {
 /**
- * @brief class for calculating FFT and Convolution.
- * @note this class cannot be instantiated.
+ * @brief Class for calculating FFT and Convolution.
+ * @note This class cannot be instantiated.
  */
 class HEPH_API Fourier final {
 private:
@@ -24,89 +24,89 @@ public:
 
 public:
 	/**
-	 * computes the forward Fast Fourier Transform.
+	 * Computes the forward Fast Fourier Transform.
 	 *
-	 * @param doubleBuffer real data in time domain.
-	 * @return complex data in frequency domain.
+	 * @param doubleBuffer Real data in time domain.
+	 * @return Complex data in frequency domain.
 	 */
 	static ComplexBuffer FFT(const DoubleBuffer& doubleBuffer);
 
 	/**
-	 * computes the forward Fast Fourier Transform.
+	 * Computes the forward Fast Fourier Transform.
 	 *
-	 * @param doubleBuffer real data in time domain.
-	 * @param fftSize size of the FFT. Must be a power of 2, if not the closest power of 2 will be
+	 * @param doubleBuffer Real data in time domain.
+	 * @param fftSize Size of the FFT. Must be a power of 2, if not the closest power of 2 will be
 	 * used.
-	 * @return complex data in frequency domain.
+	 * @return Complex data in frequency domain.
 	 */
 	static ComplexBuffer FFT(const DoubleBuffer& doubleBuffer, size_t fftSize);
 
 	/**
-	 * computes the forward Fast Fourier Transform.
+	 * Computes the forward Fast Fourier Transform.
 	 *
-	 * @param complexBuffer contains the time domain data in input, and frequency domain data in
+	 * @param complexBuffer Contains the time domain data in input, and frequency domain data in
 	 * output.
 	 */
 	static void FFT(ComplexBuffer& complexBuffer);
 
 	/**
-	 * computes the forward Fast Fourier Transform.
+	 * Computes the forward Fast Fourier Transform.
 	 *
-	 * @param complexBuffer contains the time domain data in input, and frequency domain data in
+	 * @param complexBuffer Contains the time domain data in input, and frequency domain data in
 	 * output.
-	 * @param fftSize size of the FFT. Must be a power of 2, if not the closest power of 2 will be
+	 * @param fftSize Size of the FFT. Must be a power of 2, if not the closest power of 2 will be
 	 * used.
 	 */
 	static void FFT(ComplexBuffer& complexBuffer, size_t fftSize);
 
 	/**
-	 * computes the inverse Fast Fourier Transform.
+	 * Computes the inverse Fast Fourier Transform.
 	 *
-	 * @param doubleBuffer real data in time domain.
-	 * @param complexBuffer complex data in frequency domain.
+	 * @param doubleBuffer Real data in time domain.
+	 * @param complexBuffer Complex data in frequency domain.
 	 */
 	static void IFFT(DoubleBuffer& doubleBuffer, ComplexBuffer& complexBuffer);
 
 	/**
-	 * computes the inverse Fast Fourier Transform.
+	 * Computes the inverse Fast Fourier Transform.
 	 *
-	 * @param complexBuffer contains the frequency domain data in input, and time domain data in
+	 * @param complexBuffer Contains the frequency domain data in input, and time domain data in
 	 * output.
-	 * @param scale indicates whether to divide the output by fftSize.
+	 * @param scale Indicates whether to divide the output by fftSize.
 	 */
 	static void IFFT(ComplexBuffer& complexBuffer, bool scale);
 
 	/**
-	 * computes the corresponding bin index to the provided frequency.
+	 * Computes the corresponding bin index to the provided frequency.
 	 *
-	 * @param sampleRate the sampling rate of the transformed signal.
+	 * @param sampleRate The sampling rate of the transformed signal.
 	 */
 	static double BinFrequencyToIndex(size_t sampleRate, size_t fftSize, double frequency);
 
 	/**
-	 * computes the corresponding frequency to the provided bin index.
+	 * Computes the corresponding frequency to the provided bin index.
 	 *
-	 * @param sampleRate the sampling rate of the transformed signal.
+	 * @param sampleRate The sampling rate of the transformed signal.
 	 */
 	static double IndexToBinFrequency(size_t sampleRate, size_t fftSize, size_t index);
 
 	/**
-	 * gets the closest power of 2 that is greater than or equal to the bufferSize.
+	 * Gets the closest power of 2 that is greater than or equal to the bufferSize.
 	 *
 	 */
 	static size_t CalculateFFTSize(size_t bufferSize);
 
 	/**
-	 * computes convolution in Full mode.
+	 * Computes convolution in Full mode.
 	 *
-	 * @return the convolution result.
+	 * @return The convolution result.
 	 */
 	static DoubleBuffer Convolve(const DoubleBuffer& source, const DoubleBuffer& kernel);
 
 	/**
-	 * computes convolution.
+	 * Computes convolution.
 	 *
-	 * @return the convolution result.
+	 * @return The convolution result.
 	 */
 	static DoubleBuffer Convolve(const DoubleBuffer& source, const DoubleBuffer& kernel,
 			ConvolutionMode convolutionMode);

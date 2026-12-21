@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Hann-Poisson window.
+ * @brief Generates Hann-Poisson window.
  *
  */
 class HEPH_API HannPoissonWindow final : public Window {
@@ -15,7 +15,7 @@ private:
 	double N;
 
 public:
-	/** controls the window shape. */
+	/** Controls the window shape. */
 	double alpha;
 
 public:

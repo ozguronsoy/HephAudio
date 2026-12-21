@@ -7,20 +7,20 @@
 
 namespace Heph {
 /**
- * @brief struct for storing globally unique identifiers.
+ * @brief Struct for storing globally unique identifiers.
  *
  */
 struct HEPH_API Guid {
-	/** first part of the GUID. */
+	/** First part of the GUID. */
 	uint32_t data1;
 
-	/** second part of the GUID. */
+	/** Second part of the GUID. */
 	uint16_t data2;
 
-	/** third part of the GUID. */
+	/** Third part of the GUID. */
 	uint16_t data3;
 
-	/** fourth part of the GUID. */
+	/** Fourth part of the GUID. */
 	uint8_t data4[8];
 
 	/** @copydoc default_constructor */
@@ -43,7 +43,7 @@ struct HEPH_API Guid {
 	}
 
 	/**
-	 * generates a new random GUID.
+	 * Generates a new random GUID.
 	 *
 	 */
 	static Guid GenerateNew();

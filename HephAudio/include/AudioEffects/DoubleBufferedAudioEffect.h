@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief base class for audio effects that use a temporary buffer while processing.
+ * @brief Base class for audio effects that use a temporary buffer while processing.
  */
 class HEPH_API DoubleBufferedAudioEffect : public AudioEffect {
 public:
@@ -25,23 +25,23 @@ public:
 
 protected:
 	/**
-	 * creates the output buffer but does not initialize it.
+	 * Creates the output buffer but does not initialize it.
 	 *
-	 * @param inputBuffer contains the audio data which will be processed.
-	 * @param startIndex index of the first sample to process.
-	 * @param frameCount number of frames to process.
+	 * @param inputBuffer Contains the audio data which will be processed.
+	 * @param startIndex Index of the first sample to process.
+	 * @param frameCount Number of frames to process.
 	 *
 	 */
 	virtual AudioBuffer CreateOutputBuffer(
 			const AudioBuffer& inputBuffer, size_t startIndex, size_t frameCount) const;
 
 	/**
-	 * initializes the output buffer.
+	 * Initializes the output buffer.
 	 *
-	 * @param inputBuffer contains the audio data which will be processed.
-	 * @param outputBuffer contains the processed audio data.
-	 * @param startIndex index of the first sample to process.
-	 * @param frameCount number of frames to process.
+	 * @param inputBuffer Contains the audio data which will be processed.
+	 * @param outputBuffer Contains the processed audio data.
+	 * @param startIndex Index of the first sample to process.
+	 * @param frameCount Number of frames to process.
 	 *
 	 */
 	virtual void InitializeOutputBuffer(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,

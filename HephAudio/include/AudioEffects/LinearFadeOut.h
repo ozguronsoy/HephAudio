@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief applies linear fade-out.
+ * @brief Applies linear fade-out.
  *
  */
 class HEPH_API LinearFadeOut : public AudioEffect {
@@ -16,19 +16,19 @@ public:
 
 protected:
 	/**
-	 * time, in seconds, of the first audio frame the effect will be applied to.
+	 * Time, in seconds, of the first audio frame the effect will be applied to.
 	 *
 	 */
 	double startTime;
 
 	/**
-	 * duration of the fade-out in seconds.
+	 * Duration of the fade-out in seconds.
 	 *
 	 */
 	double duration;
 
 	/**
-	 * for real-time processing.
+	 * For real-time processing.
 	 *
 	 */
 	size_t currentIndex;
@@ -62,26 +62,26 @@ public:
 	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * gets the start time in seconds.
+	 * Gets the start time in seconds.
 	 *
 	 */
 	virtual double GetStartTime() const;
 
 	/**
-	 * sets the start index.
+	 * Sets the start index.
 	 *
 	 * @param startTime @copydetails startTime
 	 */
 	virtual void SetStartTime(double startTime);
 
 	/**
-	 * gets the duration in seconds.
+	 * Gets the duration in seconds.
 	 *
 	 */
 	virtual double GetDuration() const;
 
 	/**
-	 * sets the duration.
+	 * Sets the duration.
 	 *
 	 * @param duration @copydetails duration
 	 */

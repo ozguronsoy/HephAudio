@@ -42,7 +42,7 @@ std::shared_ptr<Exception> Exception::GetLastException() noexcept {
 }
 
 std::vector<std::shared_ptr<Exception>>& Exception::GetExceptions() noexcept {
-	// had to use singleton to dllexport the thread_local instance.
+	// A singleton is used to dllexport the thread_local instance.
 	static thread_local std::vector<std::shared_ptr<Exception>> instance;
 	return instance;
 }

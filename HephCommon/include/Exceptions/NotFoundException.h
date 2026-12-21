@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when a search fails.
+ * @brief Raised when a search fails.
  *
  */
 class HEPH_API NotFoundException : public Exception {

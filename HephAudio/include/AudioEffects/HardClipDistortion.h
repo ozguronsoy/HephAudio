@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief applies hard-clipping distortion.
+ * @brief Applies hard-clipping distortion.
  *
  */
 class HEPH_API HardClipDistortion : public AudioEffect {
 protected:
 	/**
-	 * threshold value.
+	 * Threshold value.
 	 *
 	 */
 	heph_audio_sample_t clippingLevel;
@@ -25,7 +25,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param clippingLevel threshold value in decibels.
+	 * @param clippingLevel Threshold value in decibels.
 	 *
 	 */
 	explicit HardClipDistortion(double clippingLevel);
@@ -36,15 +36,15 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the clipping level in decibels.
+	 * Gets the clipping level in decibels.
 	 *
 	 */
 	virtual double GetClippingLevel() const;
 
 	/**
-	 * sets the clipping level.
+	 * Sets the clipping level.
 	 *
-	 * @param clippingLevel threshold value in decibels.
+	 * @param clippingLevel Threshold value in decibels.
 	 */
 	virtual void SetClippingLevel(double clippingLevel);
 

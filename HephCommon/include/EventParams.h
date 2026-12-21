@@ -9,24 +9,24 @@
 
 namespace Heph {
 /**
- * @brief stores the information required to handle an event.
+ * @brief Stores the information required to handle an event.
  *
  */
 struct HEPH_API EventParams final {
 	/**
-	 * pointer to the arguments, can be null.
+	 * Pointer to the arguments, can be null.
 	 *
 	 */
 	EventArgs* pArgs;
 
 	/**
-	 * pointer to the result, can be null.
+	 * Pointer to the result, can be null.
 	 *
 	 */
 	EventResult* pResult;
 
 	/**
-	 * contains the extra arguments passed by the user.
+	 * Contains the extra arguments passed by the user.
 	 *
 	 */
 	const UserEventArgs& userEventArgs;

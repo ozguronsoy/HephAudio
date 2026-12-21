@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when an argument passed to a method is invalid.
+ * @brief Raised when an argument passed to a method is invalid.
  *
  */
 class HEPH_API InvalidArgumentException : public Exception {

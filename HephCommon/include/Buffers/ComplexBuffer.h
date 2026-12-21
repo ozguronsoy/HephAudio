@@ -9,7 +9,7 @@
 
 namespace Heph {
 /**
- * @brief buffer for storing \link Heph::Complex complex numbers.
+ * @brief Buffer for storing \link Heph::Complex complex numbers.
  *
  */
 class HEPH_API ComplexBuffer final :

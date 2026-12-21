@@ -33,7 +33,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing
+	 * @param pNativeAudio Shared pointer to the native audio instance that will be used for playing
 	 * the files.
 	 */
 	AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio);
@@ -41,16 +41,16 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param audio the audio instance that will be used for playing the files.
+	 * @param audio The audio instance that will be used for playing the files.
 	 */
 	AudioStream(Audio& audio);
 
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing
+	 * @param pNativeAudio Shared pointer to the native audio instance that will be used for playing
 	 * the files.
-	 * @param filePath file that will be played.
+	 * @param filePath File that will be played.
 	 */
 	AudioStream(std::shared_ptr<Native::NativeAudio> pNativeAudio,
 			const std::filesystem::path& filePath);
@@ -58,8 +58,8 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param audio the audio instance that will be used for playing the files.
-	 * @param filePath file that will be played.
+	 * @param audio The audio instance that will be used for playing the files.
+	 * @param filePath File that will be played.
 	 */
 	AudioStream(Audio& audio, const std::filesystem::path& filePath);
 
@@ -75,74 +75,74 @@ public:
 	AudioStream& operator=(AudioStream&& rhs) noexcept;
 
 	/**
-	 * gets the shared pointer to the native audio instance that's used for rendering audio data.
+	 * Gets the shared pointer to the native audio instance that's used for rendering audio data.
 	 *
 	 */
 	std::shared_ptr<Native::NativeAudio> GetNativeAudio() const;
 
 	/**
-	 * gets the shared pointer to the audio decoder instance.
+	 * Gets the shared pointer to the audio decoder instance.
 	 *
 	 */
 	std::shared_ptr<IAudioDecoder> GetAudioDecoder() const;
 
 	/**
-	 * sets the decoder.
+	 * Sets the decoder.
 	 *
-	 * @param pNewDecoder shared pointer to the new decoder.
+	 * @param pNewDecoder Shared pointer to the new decoder.
 	 */
 	void SetAudioDecoder(std::shared_ptr<IAudioDecoder> pNewDecoder);
 
 	/**
-	 * gets the pointer to the audio object instance that's created to play audio data.
+	 * Gets the pointer to the audio object instance that's created to play audio data.
 	 *
 	 */
 	AudioObject* GetAudioObject() const;
 
 	/**
-	 * gets the format info of the audio data.
+	 * Gets the format info of the audio data.
 	 *
 	 */
 	const AudioFormatInfo& GetAudioFormatInfo() const;
 
 	/**
-	 * gets the number of audio frames the file contains.
+	 * Gets the number of audio frames the file contains.
 	 *
 	 */
 	size_t GetFrameCount() const;
 
 	/**
-	 * changes the file that's currently playing with the provided one.
+	 * Changes the file that's currently playing with the provided one.
 	 *
 	 */
 	void ChangeFile(const std::filesystem::path& newFilePath);
 
 	/**
-	 * closes the file.
+	 * Closes the file.
 	 *
 	 */
 	void CloseFile();
 
 	/**
-	 * starts (resumes) playing the file.
+	 * Starts (resumes) playing the file.
 	 *
 	 */
 	void Start();
 
 	/**
-	 * stops (pauses) playing the file.
+	 * Stops (pauses) playing the file.
 	 *
 	 */
 	void Stop();
 
 	/**
-	 * gets the position of the frame that will be rendered next between 0 and 1.
+	 * Gets the position of the frame that will be rendered next between 0 and 1.
 	 *
 	 */
 	double GetPosition() const;
 
 	/**
-	 * sets the position of the frame that will be rendered next between 0 and 1.
+	 * Sets the position of the frame that will be rendered next between 0 and 1.
 	 *
 	 */
 	void SetPosition(double position);

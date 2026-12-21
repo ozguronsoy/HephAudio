@@ -9,7 +9,7 @@
 
 namespace HephAudio {
 /**
- * @brief base class for effects that use LFOs.
+ * @brief Base class for effects that use LFOs.
  */
 class HEPH_API ModulationEffect : public DoubleBufferedAudioEffect {
 public:
@@ -17,19 +17,19 @@ public:
 
 protected:
 	/**
-	 * contains one period long data.
+	 * Contains one period long data.
 	 */
 	Heph::DoubleBuffer lfoBuffer;
 
 	/**
-	 * controls the dry/wet mix ratio.
+	 * Controls the dry/wet mix ratio.
 	 * Ranges between 0 and 1.
 	 *
 	 */
 	double depth;
 
 	/**
-	 * index of the last accessed sample.
+	 * Index of the last accessed sample.
 	 */
 	size_t lfoIndex;
 
@@ -41,7 +41,7 @@ protected:
 	 * @copydoc constructor
 	 *
 	 * @param depth @copydetails depth
-	 * @param lfo low-frequency oscillator.
+	 * @param lfo Low-frequency oscillator.
 	 *
 	 */
 	ModulationEffect(double depth, const Oscillator& lfo);
@@ -54,20 +54,20 @@ public:
 	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * sets the lfo.
+	 * Sets the lfo.
 	 *
-	 * @param lfo low-frequency oscillator.
+	 * @param lfo Low-frequency oscillator.
 	 */
 	virtual void SetOscillator(const Oscillator& lfo);
 
 	/**
-	 * gets the depth.
+	 * Gets the depth.
 	 *
 	 */
 	virtual double GetDepth() const;
 
 	/**
-	 * sets the depth.
+	 * Sets the depth.
 	 *
 	 * @param depth @copydetails depth
 	 */

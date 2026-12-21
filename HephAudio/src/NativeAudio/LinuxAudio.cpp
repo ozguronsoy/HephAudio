@@ -266,7 +266,7 @@ bool LinuxAudio::EnumerateAudioDevices() {
 	LINUX_ENUMERATE_DEVICE_EXCPT(snd_pcm_info_malloc(&pcmInfo), this, HEPH_FUNC,
 			"An error occurred while allocating memory for device info.");
 	while (cardID != -1) {
-		if (snd_card_load(cardID)) // check if the card is available
+		if (snd_card_load(cardID)) // Check if the card is available.
 		{
 			std::string cardName = "hw:" + StringHelpers::ToString(cardID);
 			snd_ctl_t* ctl;
@@ -290,7 +290,7 @@ bool LinuxAudio::EnumerateAudioDevices() {
 						device.name = cardName + " " + snd_pcm_info_get_name(pcmInfo);
 						device.type = i == 1 ? AudioDeviceType::Capture : AudioDeviceType::Render;
 						device.isDefault = (cardID == 0 &&
-								deviceID == 0); // "plughw:0,0" is the default device
+								deviceID == 0); // "plughw:0,0" is the default device.
 						this->audioDevices.push_back(device);
 					}
 				}

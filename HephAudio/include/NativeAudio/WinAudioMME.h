@@ -11,7 +11,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses MMEAPI (waveIn and waveOut)
+ * @brief Uses MMEAPI (waveIn and waveOut).
  *
  */
 class HEPH_API WinAudioMME final : public WinAudioBase {

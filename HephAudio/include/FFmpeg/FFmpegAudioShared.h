@@ -127,7 +127,7 @@ inline AVCodecID CodecIdFromAudioFormatInfo(const AudioFormatInfo& audioFormatIn
 	}
 }
 
-// returns an array terminated by AV_SAMPLE_FMT_NONE, or nullptr if unknown.
+// Returns an array terminated by AV_SAMPLE_FMT_NONE, or nullptr if unknown.
 inline const AVSampleFormat* GetSupportedSampleFormats(const AVCodec* avCodec) {
 #if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 13, 100)
 	const void* pResult = nullptr;
@@ -141,7 +141,7 @@ inline const AVSampleFormat* GetSupportedSampleFormats(const AVCodec* avCodec) {
 #endif
 }
 
-// returns an array terminated by 0, or nullptr if unknown.
+// Returns an array terminated by 0, or nullptr if unknown.
 inline const int* GetSupportedSampleRates(const AVCodec* avCodec) {
 #if LIBAVCODEC_VERSION_INT >= AV_VERSION_INT(61, 13, 100)
 	const void* pResult = nullptr;
@@ -237,7 +237,7 @@ inline AudioChannelLayout FromAVChannelLayout(const AVChannelLayout& avChannelLa
 	uint32_t avChMask = (uint32_t)avChannelLayout.u.mask;
 	audioChannelLayout.mask = (AudioChannelMask)avChMask;
 
-	// some formats like WAV and AIFF do not set mono and stereo masks
+	// Some formats like WAV and AIFF do not set the mono and stereo masks.
 	if (audioChannelLayout.mask == AudioChannelMask::Unknown) {
 		switch (audioChannelLayout.count) {
 		case 1:
@@ -271,7 +271,7 @@ inline uint32_t GetClosestSupportedSampleRate(const AVCodec* avCodec, uint32_t t
 				closestSampleRate = supportedSampleRates[i];
 			} else if (currentAbsDeltaSampleRate == closestAbsDeltaSampleRate &&
 					supportedSampleRates[i] > closestSampleRate) {
-				// choose the greater sample rate
+				// Choose the greater sample rate.
 				closestSampleRate = supportedSampleRates[i];
 			}
 		}

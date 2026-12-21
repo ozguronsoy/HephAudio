@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates rectangular window
+ * @brief Generates rectangular window.
  *
  */
 class HEPH_API RectangularWindow final : public Window {

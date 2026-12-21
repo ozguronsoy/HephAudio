@@ -11,7 +11,7 @@
 
 namespace Heph {
 /**
- * @brief base class for buffers that store arithmetic types. Provides operations and methods for
+ * @brief Base class for buffers that store arithmetic types. Provides operations and methods for
  * arithmetic data.
  *
  * @tparam Tself Type of the final buffer that inherits from this class (CRTP).
@@ -26,13 +26,13 @@ class HEPH_API ArithmeticBuffer :
 
 protected:
 	/**
-	 * element with the minimum value.
+	 * Element with the minimum value.
 	 *
 	 */
 	static constexpr Tdata MIN_ELEMENT = std::numeric_limits<Tdata>::lowest();
 
 	/**
-	 * element with the maximum value.
+	 * Element with the maximum value.
 	 *
 	 */
 	static constexpr Tdata MAX_ELEMENT = std::numeric_limits<Tdata>::max();
@@ -73,7 +73,7 @@ public:
 	virtual ~ArithmeticBuffer() = default;
 
 	/**
-	 * gets the minimum value stored in the buffer.
+	 * Gets the minimum value stored in the buffer.
 	 *
 	 */
 	Tdata Min() const {
@@ -87,7 +87,7 @@ public:
 	}
 
 	/**
-	 * gets the maximum value stored in the buffer.
+	 * Gets the maximum value stored in the buffer.
 	 *
 	 */
 	Tdata Max() const {
@@ -101,7 +101,7 @@ public:
 	}
 
 	/**
-	 * calculates the root mean square.
+	 * Calculates the root mean square.
 	 *
 	 */
 	double Rms() const {
@@ -138,7 +138,7 @@ private:
 };
 
 /**
- * @brief base class for buffers that store signed arithmetic types. Provides operations and methods
+ * @brief Base class for buffers that store signed arithmetic types. Provides operations and methods
  * for signed arithmetic data.
  *
  * @tparam Tself Type of the final buffer that inherits from this class (CRTP).
@@ -178,7 +178,7 @@ public:
 	virtual ~SignedArithmeticBuffer() = default;
 
 	/**
-	 * inverts the elements.
+	 * Inverts the elements.
 	 *
 	 */
 	void Invert() {
@@ -188,7 +188,7 @@ public:
 	}
 
 	/**
-	 * gets the absolute maximum value stored in the buffer.
+	 * Gets the absolute maximum value stored in the buffer.
 	 *
 	 */
 	Tdata AbsMax() const {

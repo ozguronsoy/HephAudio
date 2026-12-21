@@ -11,7 +11,7 @@
 
 namespace HephAudio {
 /**
- * @brief implements audio encoding via [FFmpeg](https://www.ffmpeg.org/).
+ * @brief Implements audio encoding via [FFmpeg](https://www.ffmpeg.org/).
  *
  */
 class HEPH_API FFmpegAudioEncoder final : public IAudioEncoder {
@@ -32,9 +32,9 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param filePath path of the file that will be decoded.
-	 * @param outputFormatInfo describes the output format.
-	 * @param overwrite indicates whether to write over the file if already exists.
+	 * @param filePath Path of the file that will be decoded.
+	 * @param outputFormatInfo Describes the output format.
+	 * @param overwrite Indicates whether to write over the file if already exists.
 	 */
 	FFmpegAudioEncoder(const std::filesystem::path& filePath,
 			const AudioFormatInfo& outputFormatInfo, bool overwrite);

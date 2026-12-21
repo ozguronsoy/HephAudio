@@ -134,7 +134,7 @@ void WinAudioDS::InitializeRender(AudioDevice* device, AudioFormatInfo format) {
 
 	this->renderThread = std::thread(&WinAudioDS::RenderData, this, deviceId);
 	size_t i = 0;
-	while (!this->isRenderInitialized && i < 20) // wait for initialization to complete
+	while (!this->isRenderInitialized && i < 20) // Wait for the initialization to complete.
 	{
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		i++;
@@ -172,7 +172,7 @@ void WinAudioDS::InitializeCapture(AudioDevice* device, AudioFormatInfo format) 
 
 	this->captureThread = std::thread(&WinAudioDS::CaptureData, this, deviceId);
 	size_t i = 0;
-	while (!this->isCaptureInitialized && i < 20) // wait for initialization to complete
+	while (!this->isCaptureInitialized && i < 20) // Wait for the initialization to complete.
 	{
 		std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		i++;
@@ -309,7 +309,7 @@ void WinAudioDS::RenderData(GUID deviceId) {
 				HEPH_FUNC, "An error occurred while rendering the samples.");
 	}
 
-	// wait for last samples to render
+	// Wait for the last samples to render.
 	WINAUDIODS_RENDER_THREAD_EXCPT(
 			pDirectSoundBuffer->Lock(0, bufferDesc.dwBufferBytes, &audioPtr1, &audioBytes1,
 					&audioPtr2, &audioBytes2, DSBLOCK_ENTIREBUFFER),
@@ -520,9 +520,9 @@ BOOL CALLBACK WinAudioDS::CaptureDeviceEnumerationCallback(
 		src.Data4[7] = 3;
 
 		HRESULT hres;
+		// Get the default capture device's id.
 		WINAUDIODS_ENUMERATION_CALLBACK_EXCPT(GetDeviceID(&src, &defaultDeviceId), wads, HEPH_FUNC,
-				"An error occurred while enumerating capture devices."); // Get default capture
-																		 // device id.
+				"An error occurred while enumerating capture devices.");
 
 		AudioDevice device = AudioDevice();
 		device.id = GuidToString(lpGuid);

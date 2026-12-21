@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates triangle wave signals.
+ * @brief Generates triangle wave signals.
  *
  */
 class HEPH_API TriangleWaveOscillator final : public Oscillator {

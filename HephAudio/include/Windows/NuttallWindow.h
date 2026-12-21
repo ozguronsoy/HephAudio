@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Nuttall window.
+ * @brief Generates Nuttall window.
  *
  */
 class HEPH_API NuttallWindow final : public Window {

@@ -9,49 +9,49 @@
 
 namespace HephAudio {
 /**
- * @brief normalizes the audio data at the provided amplitude.
+ * @brief Normalizes the audio data at the provided amplitude.
  */
 class HEPH_API Normalizer : public AudioEffect {
 protected:
 	/**
-	 * maximum amplitude of the output signal.
+	 * Maximum amplitude of the output signal.
 	 *
 	 */
 	heph_audio_sample_t peakAmplitude;
 
 	/**
-	 * the maximum sample the input buffer contains.
+	 * The maximum sample the input buffer contains.
 	 *
 	 */
 	heph_audio_sample_t globalMaxSample;
 
 	/**
-	 * last gain for smooth transition.
+	 * Last gain for smooth transition.
 	 *
 	 */
 	double lastGain;
 
 	/**
-	 * factor for smoothing the gain transition.
+	 * Factor for smoothing the gain transition.
 	 * In the range of [0, 1) where 0 means no smoothing is applied.
 	 *
 	 */
 	double smoothingFactor;
 
 	/**
-	 * for editing the globalMaxSample.
+	 * For editing the globalMaxSample.
 	 *
 	 */
 	std::mutex mutex;
 
 	/**
-	 * for waiting all threads to finish updating the globalMaxSample.
+	 * For waiting all threads to finish updating the globalMaxSample.
 	 *
 	 */
 	std::condition_variable cv;
 
 	/**
-	 * number of threads completed updating the globalMaxSample.
+	 * Number of threads completed updating the globalMaxSample.
 	 *
 	 */
 	size_t threadsCompleted;
@@ -84,13 +84,13 @@ public:
 	virtual void ResetInternalState() override;
 
 	/**
-	 * gets the peak amplitude
+	 * Gets the peak amplitude.
 	 *
 	 */
 	virtual heph_audio_sample_t GetPeakAmplitude() const;
 
 	/**
-	 * sets the peak amplitude.
+	 * Sets the peak amplitude.
 	 *
 	 * @param peakAmplitude @copydetails peakAmplitude
 	 *
@@ -98,13 +98,13 @@ public:
 	virtual void SetPeakAmplitude(heph_audio_sample_t peakAmplitude);
 
 	/**
-	 * gets the smoothing factor.
+	 * Gets the smoothing factor.
 	 *
 	 */
 	virtual double GetSmoothingFactor() const;
 
 	/**
-	 * sets the smoothing factor.
+	 * Sets the smoothing factor.
 	 *
 	 * @param smoothingFactor @copydetails smoothingFactor
 	 *

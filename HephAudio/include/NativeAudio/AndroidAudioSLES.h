@@ -12,7 +12,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses OpenSL ES
+ * @brief Uses OpenSL ES.
  *
  */
 class HEPH_API AndroidAudioSLES final : public AndroidAudioBase {

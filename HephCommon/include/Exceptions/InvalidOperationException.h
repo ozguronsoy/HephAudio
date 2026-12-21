@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when an operation is invalid.
+ * @brief Raised when an operation is invalid.
  *
  */
 class HEPH_API InvalidOperationException : public Exception {

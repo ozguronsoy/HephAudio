@@ -70,7 +70,7 @@ TEST_F(ExceptionTest, GetName) {
 }
 
 TEST_F(ExceptionTest, GetExceptions) {
-	// test thread_local
+	// Test thread_local.
 	EXPECT_EQ(Exception::GetExceptions().size(), 0);
 	HEPH_RAISE_EXCEPTION(nullptr, Exception());
 	EXPECT_EQ(Exception::GetExceptions().size(), 1);

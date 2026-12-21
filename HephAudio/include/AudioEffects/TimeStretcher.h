@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief changes the playback speed of the audio data without changing the pitch.
+ * @brief Changes the playback speed of the audio data without changing the pitch.
  *
  */
 class HEPH_API TimeStretcher : public OlaEffect {
 protected:
 	/**
-	 * playback speed factor.
+	 * Playback speed factor.
 	 *
 	 */
 	double speed;
@@ -60,13 +60,13 @@ public:
 			size_t inputFrameCount, const AudioFormatInfo& formatInfo) const override;
 
 	/**
-	 * gets the speed factor.
+	 * Gets the speed factor.
 	 *
 	 */
 	virtual double GetSpeed() const;
 
 	/**
-	 * sets the speed factor.
+	 * Sets the speed factor.
 	 *
 	 * @param speed @copydetails speed
 	 *

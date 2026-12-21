@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates sine wave signals.
+ * @brief Generates sine wave signals.
  *
  */
 class HEPH_API SineWaveOscillator final : public Oscillator {

@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Tukey window.
+ * @brief Generates Tukey window.
  *
  */
 class HEPH_API TukeyWindow final : public Window {
@@ -28,7 +28,7 @@ public:
 	/**
 	 * @copydoc Window(size_t)
 	 *
-	 * @param alpha controls the window shape.
+	 * @param alpha Controls the window shape.
 	 */
 	TukeyWindow(size_t size, double alpha);
 
@@ -36,13 +36,13 @@ public:
 	void SetSize(size_t newSize) override;
 
 	/**
-	 * gets alpha.
+	 * Gets alpha.
 	 *
 	 */
 	double GetAlpha() const;
 
 	/**
-	 * sets alpha.
+	 * Sets alpha.
 	 *
 	 */
 	void SetAlpha(double alpha);

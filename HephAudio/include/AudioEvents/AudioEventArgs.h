@@ -8,12 +8,12 @@
 
 namespace HephAudio {
 /**
- * @brief base class for audio event arguments.
+ * @brief Base class for audio event arguments.
  *
  */
 struct HEPH_API AudioEventArgs : public Heph::EventArgs {
 	/**
-	 * pointer to the native audio instance that raised the event.
+	 * Pointer to the native audio instance that raised the event.
 	 *
 	 */
 	Native::NativeAudio* pNativeAudio;

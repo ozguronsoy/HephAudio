@@ -8,7 +8,7 @@
 
 namespace HephAudio {
 /**
- * @brief remaps the audio channels.
+ * @brief Remaps the audio channels.
  *
  */
 class HEPH_API ChannelMapper : public DoubleBufferedAudioEffect {
@@ -18,10 +18,10 @@ protected:
 	};
 
 	/**
-	 * layout-(layout-function) map. \n
+	 * Layout-(layout-function) map. \n
 	 *
 	 * @par Example
-	 * from mono to stereo would look like stereo-(mono-function) where function would do the
+	 * From mono to stereo would look like stereo-(mono-function) where function would do the
 	 * conversion.
 	 *
 	 */
@@ -34,14 +34,14 @@ protected:
 
 protected:
 	/**
-	 * contains the functions to map the channel layouts.
+	 * Contains the functions to map the channel layouts.
 	 *
 	 */
 	static ChannelMapperMap map;
 
 protected:
 	/**
-	 * channel layout the input buffer will be remapped to.
+	 * Channel layout the input buffer will be remapped to.
 	 *
 	 */
 	AudioChannelLayout targetLayout;
@@ -64,13 +64,13 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the target channel layout.
+	 * Gets the target channel layout.
 	 *
 	 */
 	virtual const AudioChannelLayout& GetTargetLayout() const;
 
 	/**
-	 * sets the target channel layout.
+	 * Sets the target channel layout.
 	 *
 	 * @param targetLayout @copydetails targetLayout
 	 *
@@ -87,11 +87,11 @@ protected:
 
 public:
 	/**
-	 * sets mapping from targetLayout to inputLayout.
+	 * Sets mapping from targetLayout to inputLayout.
 	 *
-	 * @param targetLayout target (output) channel layout.
-	 * @param inputLayout input channel layout.
-	 * @param f function that maps the channels.
+	 * @param targetLayout Target (output) channel layout.
+	 * @param inputLayout Input channel layout.
+	 * @param f Function that maps the channels.
 	 *
 	 */
 	static void SetMapping(const AudioChannelLayout& targetLayout,
@@ -100,7 +100,7 @@ public:
 
 protected:
 	/**
-	 * creates the ChannelMapper::map.
+	 * Creates the ChannelMapper::map.
 	 *
 	 */
 	static ChannelMapperMap CreateMap();

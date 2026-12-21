@@ -6,18 +6,18 @@
 
 namespace Heph {
 /**
- * @brief struct for representing complex numbers.
+ * @brief Struct for representing complex numbers.
  *
  */
 struct HEPH_API Complex {
 	/**
-	 * real component of the complex number.
+	 * Real component of the complex number.
 	 *
 	 */
 	double real;
 
 	/**
-	 * imaginary component of the complex number.
+	 * Imaginary component of the complex number.
 	 *
 	 */
 	double imag;
@@ -130,7 +130,7 @@ struct HEPH_API Complex {
 	}
 
 	/**
-	 * calculates the complex conjugate of the current instance and returns it as a new instance.
+	 * Calculates the complex conjugate of the current instance and returns it as a new instance.
 	 *
 	 */
 	constexpr Complex Conjugate() const {
@@ -138,7 +138,7 @@ struct HEPH_API Complex {
 	}
 
 	/**
-	 * calculates the squared magnitude of the current instance.
+	 * Calculates the squared magnitude of the current instance.
 	 *
 	 */
 	constexpr double MagnitudeSquared() const {
@@ -146,13 +146,13 @@ struct HEPH_API Complex {
 	}
 
 	/**
-	 * calculates the magnitude of the current instance.
+	 * Calculates the magnitude of the current instance.
 	 *
 	 */
 	double Magnitude() const;
 
 	/**
-	 * calculates the phase of the current instance.
+	 * Calculates the phase of the current instance.
 	 *
 	 */
 	double Phase() const;

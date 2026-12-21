@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief applies soft-clipping distortion via arctan function.
+ * @brief Applies soft-clipping distortion via arctan function.
  *
  */
 class HEPH_API ArctanDistortion : public AudioEffect {
 protected:
 	/**
-	 * controls the amount of distortion.
+	 * Controls the amount of distortion.
 	 * Must be non-negative.
 	 *
 	 */
@@ -37,13 +37,13 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the factor.
+	 * Gets the factor.
 	 *
 	 */
 	virtual double GetFactor() const;
 
 	/**
-	 * sets the facotr.
+	 * Sets the facotr.
 	 *
 	 * @param factor @copydetails factor
 	 */

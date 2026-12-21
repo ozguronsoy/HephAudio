@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates exact Blackman window.
+ * @brief Generates exact Blackman window.
  *
  */
 class HEPH_API ExactBlackmanWindow final : public Window {

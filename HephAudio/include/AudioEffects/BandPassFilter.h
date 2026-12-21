@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief removes the frequencies that are not in the provided frequency band.
+ * @brief Removes the frequencies that are not in the provided frequency band.
  *
  */
 class HEPH_API BandPassFilter : public Equalizer {
@@ -25,8 +25,8 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param f1 first frequency.
-	 * @param f2 second frequency.
+	 * @param f1 First frequency.
+	 * @param f2 Second frequency.
 	 * @param hopSize @copydetails hopSize
 	 * @param wnd @copydetails wnd
 	 *
@@ -39,29 +39,29 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the first frequency.
+	 * Gets the first frequency.
 	 *
 	 */
 	virtual double GetF1() const;
 
 	/**
-	 * sets the first frequency.
+	 * Sets the first frequency.
 	 *
-	 * @param f1 first frequency.
+	 * @param f1 First frequency.
 	 *
 	 */
 	virtual void SetF1(double f1);
 
 	/**
-	 * gets the second frequency.
+	 * Gets the second frequency.
 	 *
 	 */
 	virtual double GetF2() const;
 
 	/**
-	 * sets the second frequency.
+	 * Sets the second frequency.
 	 *
-	 * @param f2 second frequency.
+	 * @param f2 Second frequency.
 	 *
 	 */
 	virtual void SetF2(double f2);

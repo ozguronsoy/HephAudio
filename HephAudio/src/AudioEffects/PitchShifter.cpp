@@ -36,8 +36,8 @@ void PitchShifter::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& output
 	const size_t maxNumberOfOverlaps = this->CalculateMaxNumberOfOverlaps();
 	const double overflowFactor = 1.0 / maxNumberOfOverlaps;
 
-	// in multithreaded use startIndex instead
-	// since it causes distortion at the edge samples between threads.
+	// In multithreaded mode, use startIndex instead, since aligning it to the hop size causes
+	// distortion at the edge samples between threads.
 	const size_t firstWindowStartIndex = (this->threadCount != 1)
 			? (startIndex)
 			: ((startIndex >= (this->hopSize * maxNumberOfOverlaps))

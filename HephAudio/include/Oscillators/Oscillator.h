@@ -9,31 +9,31 @@
 
 namespace HephAudio {
 /**
- * @brief base class for oscillators.
+ * @brief Base class for oscillators.
  *
  */
 class HEPH_API Oscillator {
 public:
 	/**
-	 * maximum amplitude of the periodic signal.
+	 * Maximum amplitude of the periodic signal.
 	 *
 	 */
 	double peakAmplitude;
 
 	/**
-	 * frequency of the periodic signal.
+	 * Frequency of the periodic signal.
 	 *
 	 */
 	double frequency;
 
 	/**
-	 * phase angle, in radians, of the periodic signal.
+	 * Phase angle, in radians, of the periodic signal.
 	 *
 	 */
 	double phase_rad;
 
 	/**
-	 * sampling rate of the periodic signal.
+	 * Sampling rate of the periodic signal.
 	 *
 	 */
 	uint32_t sampleRate;
@@ -57,29 +57,29 @@ public:
 	virtual ~Oscillator() = default;
 
 	/**
-	 * calculates the sample at index n.
+	 * Calculates the sample at index n.
 	 *
 	 */
 	virtual double operator[](size_t n) const = 0;
 
 	/**
-	 * generates a one-period-long buffer.
+	 * Generates a one-period-long buffer.
 	 *
 	 */
 	Heph::DoubleBuffer GenerateBuffer() const;
 
 	/**
-	 * generates a buffer with the provided size.
+	 * Generates a buffer with the provided size.
 	 *
-	 * @param size size of the buffer in samples.
+	 * @param size Size of the buffer in samples.
 	 */
 	Heph::DoubleBuffer GenerateBuffer(size_t size) const;
 
 	/**
-	 * generates a buffer with the provided size.
+	 * Generates a buffer with the provided size.
 	 *
-	 * @param index index of the first sample.
-	 * @param size size of the buffer in samples.
+	 * @param index Index of the first sample.
+	 * @param size Size of the buffer in samples.
 	 */
 	Heph::DoubleBuffer GenerateBuffer(size_t index, size_t size) const;
 };

@@ -7,10 +7,10 @@
 
 namespace HephAudio {
 /**
- * @brief changes the pitch of the audio data periodically and mixes the result with the input
+ * @brief Changes the pitch of the audio data periodically and mixes the result with the input
  * signal.
  *
- * @note this is a non-causal effect.
+ * @note This is a non-causal effect.
  */
 class HEPH_API Vibrato : public ModulationEffect {
 public:
@@ -18,12 +18,12 @@ public:
 
 protected:
 	/**
-	 * maximum pitch change in terms of semitones.
+	 * Maximum pitch change in terms of semitones.
 	 */
 	double extent;
 
 	/**
-	 * past samples required for real-time processing.
+	 * Past samples required for real-time processing.
 	 */
 	AudioBuffer pastSamples;
 
@@ -48,13 +48,13 @@ public:
 	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * gets the @copydetails extent.
+	 * Gets the @copydetails extent.
 	 *
 	 */
 	virtual double GetExtent() const;
 
 	/**
-	 * sets extent.
+	 * Sets extent.
 	 *
 	 * @param extent @copydetails extent
 	 *
@@ -66,9 +66,9 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * calculates the number of past samples required.
+	 * Calculates the number of past samples required.
 	 *
-	 * @param inputBuffer contains the dry data.
+	 * @param inputBuffer Contains the dry data.
 	 *
 	 */
 	virtual size_t CalculatePastSamplesSize(const AudioBuffer& inputBuffer) const;

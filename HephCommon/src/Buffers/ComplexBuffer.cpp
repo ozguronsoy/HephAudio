@@ -143,7 +143,7 @@ void ComplexBuffer::ResultCreatedEventHandlerDoubleBuffer(const EventParams& par
 	pArgs->result.size = pArgs->lhs.size;
 }
 
-// explicit instantiate for building shared libraries.
+// Explicit instantiation for building shared libraries.
 template class HEPH_API BufferBase<ComplexBuffer, Complex>;
 
 template class HEPH_API BufferAdditionOperator<ComplexBuffer, Complex>;

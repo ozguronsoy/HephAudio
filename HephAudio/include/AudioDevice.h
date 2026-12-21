@@ -11,19 +11,19 @@ enum AudioDeviceType {
 	Null = 0,
 
 	/**
-	 * indicates the audio device is capable of rendering (playing) audio data.
+	 * Indicates the audio device is capable of rendering (playing) audio data.
 	 *
 	 */
 	Render = 1,
 
 	/**
-	 * indicates the device is capable of capturing (recording) audio data.
+	 * Indicates the device is capable of capturing (recording) audio data.
 	 *
 	 */
 	Capture = 2,
 
 	/**
-	 * indicates the device is capable of both rendering and capturing audio data.
+	 * Indicates the device is capable of both rendering and capturing audio data.
 	 *
 	 */
 	All = Render | Capture
@@ -48,30 +48,30 @@ inline constexpr AudioDeviceType& operator&=(AudioDeviceType& lhs, const AudioDe
 }
 
 /**
- * @brief stores information about an audio device.
+ * @brief Stores information about an audio device.
  *
  */
 struct HEPH_API AudioDevice {
 	/**
-	 * unique identifier of the audio device provided by the native API.
+	 * Unique identifier of the audio device provided by the native API.
 	 *
 	 */
 	std::string id;
 
 	/**
-	 * name of the audio device provided by the native API.
+	 * Name of the audio device provided by the native API.
 	 *
 	 */
 	std::string name;
 
 	/**
-	 * auido device type.
+	 * Audio device type.
 	 *
 	 */
 	AudioDeviceType type;
 
 	/**
-	 * indicates whether the audio device is the system default.
+	 * Indicates whether the audio device is the system default.
 	 *
 	 */
 	bool isDefault;

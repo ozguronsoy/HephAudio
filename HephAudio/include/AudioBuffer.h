@@ -9,7 +9,7 @@
 
 namespace HephAudio {
 /**
- * @brief class for storing the audio samples in internal format.
+ * @brief Class for storing the audio samples in internal format.
  *
  */
 class HEPH_API AudioBuffer final :
@@ -25,16 +25,16 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param frameCount number of frames the buffer stores.
-	 * @param channelLayout channel layout of the buffer.
-	 * @param sampleRate sample rate of the buffer.
+	 * @param frameCount Number of frames the buffer stores.
+	 * @param channelLayout Channel layout of the buffer.
+	 * @param sampleRate Sample rate of the buffer.
 	 */
 	AudioBuffer(size_t frameCount, const AudioChannelLayout& channelLayout, uint32_t sampleRate);
 
 	/**
 	 * @copydoc AudioBuffer(size_t,const AudioChannelLayout&,uint32_t)
 	 *
-	 * @param flags flags.
+	 * @param flags Flags.
 	 */
 	AudioBuffer(size_t frameCount, const AudioChannelLayout& channelLayout, uint32_t sampleRate,
 			Heph::BufferFlags flags);
@@ -57,7 +57,7 @@ public:
 	bool operator==(const AudioBuffer& rhs) const override;
 
 	/**
-	 * gets the pointer to the first sample of the audio frame at the provided index.
+	 * Gets the pointer to the first sample of the audio frame at the provided index.
 	 *
 	 */
 	heph_audio_sample_t* operator[](size_t frameIndex) const;
@@ -73,25 +73,25 @@ public:
 	void Reverse() override;
 
 	/**
-	 * gets the number of audio frames the buffer stores.
+	 * Gets the number of audio frames the buffer stores.
 	 *
 	 */
 	size_t FrameCount() const;
 
 	/**
-	 * gets the \link HephAudio::AudioFormatInfo AudioFormatInfo \endlink of the buffer.
+	 * Gets the \link HephAudio::AudioFormatInfo AudioFormatInfo \endlink of the buffer.
 	 *
 	 */
 	const AudioFormatInfo& FormatInfo() const;
 
 	/**
-	 * changes the channel layout of the buffer.
+	 * Changes the channel layout of the buffer.
 	 *
 	 */
 	void SetChannelLayout(const AudioChannelLayout& channelLayout);
 
 	/**
-	 * changes the sample rate of the buffer.
+	 * Changes the sample rate of the buffer.
 	 *
 	 */
 	void SetSampleRate(uint32_t sampleRate);

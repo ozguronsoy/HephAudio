@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief removes the frequencies that are lower than the cutoff frequency.
+ * @brief Removes the frequencies that are lower than the cutoff frequency.
  *
  */
 class HEPH_API HighPassFilter : public Equalizer {
@@ -25,7 +25,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param f cutoff frequency.
+	 * @param f Cutoff frequency.
 	 * @param hopSize @copydetails hopSize
 	 * @param wnd @copydetails wnd
 	 *
@@ -38,15 +38,15 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the cutoff frequency.
+	 * Gets the cutoff frequency.
 	 *
 	 */
 	virtual double GetCutoffFreq() const;
 
 	/**
-	 * sets the cutoff frequency.
+	 * Sets the cutoff frequency.
 	 *
-	 * @param f cutoff frequency.
+	 * @param f Cutoff frequency.
 	 *
 	 */
 	virtual void SetCutoffFreq(double f);

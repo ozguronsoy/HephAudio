@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates sawtooth wave signals.
+ * @brief Generates sawtooth wave signals.
  *
  */
 class HEPH_API SawToothWaveOscillator final : public Oscillator {

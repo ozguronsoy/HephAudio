@@ -9,7 +9,7 @@
 
 namespace HephAudio {
 /**
- * @brief base class for effects that use overlap-add method.
+ * @brief Base class for effects that use overlap-add method.
  *
  */
 class HEPH_API OlaEffect : public DoubleBufferedAudioEffect {
@@ -18,25 +18,25 @@ public:
 
 protected:
 	/**
-	 * number of frames to advance each iteration.
+	 * Number of frames to advance each iteration.
 	 *
 	 */
 	size_t hopSize;
 
 	/**
-	 * window that will be applied for overlap-add.
+	 * Window that will be applied for overlap-add.
 	 *
 	 */
 	Heph::DoubleBuffer wnd;
 
 	/**
-	 * for real-time processing.
+	 * For real-time processing.
 	 *
 	 */
 	size_t currentIndex;
 
 	/**
-	 * past samples for real-time processing.
+	 * Past samples for real-time processing.
 	 *
 	 */
 	AudioBuffer pastSamples;
@@ -72,13 +72,13 @@ public:
 	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * gets the hop size.
+	 * Gets the hop size.
 	 *
 	 */
 	virtual size_t GetHopSize() const;
 
 	/**
-	 * sets the hop size.
+	 * Sets the hop size.
 	 *
 	 * @param hopSize @copydetails hopSize
 	 *
@@ -86,13 +86,13 @@ public:
 	virtual void SetHopSize(size_t hopSize);
 
 	/**
-	 * gets the size of the window.
+	 * Gets the size of the window.
 	 *
 	 */
 	virtual size_t GetWindowSize() const;
 
 	/**
-	 * sets the window.
+	 * Sets the window.
 	 *
 	 * @param wnd @copydetails wnd.
 	 *
@@ -101,13 +101,13 @@ public:
 
 protected:
 	/**
-	 * calculates the maximum number of overlaps
+	 * Calculates the maximum number of overlaps.
 	 *
 	 */
 	virtual size_t CalculateMaxNumberOfOverlaps() const;
 
 	/**
-	 * calculates the size of the past samples.
+	 * Calculates the size of the past samples.
 	 *
 	 */
 	virtual size_t CalculatePastSamplesSize() const;

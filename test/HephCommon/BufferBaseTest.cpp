@@ -453,7 +453,7 @@ TEST(BufferBaseTest, Release) {
 	EXPECT_TRUE(b.begin() == nullptr);
 	EXPECT_EQ(b.Size(), 0);
 
-	// test if actually freed?
+	// Test whether the memory is actually freed?
 }
 
 TEST(BufferBaseTest, Subbuffer) {

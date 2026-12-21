@@ -7,15 +7,15 @@
 
 namespace HephAudio {
 /**
- * @brief delays the audio data and changes its pitch periodically.
+ * @brief Delays the audio data and changes its pitch periodically.
  * Then mixes the result with the input signal.
  *
- * @note this is a non-causal effect.
+ * @note This is a non-causal effect.
  */
 class HEPH_API Chorus : public Flanger {
 protected:
 	/**
-	 * maximum pitch change in terms of semitones.
+	 * Maximum pitch change in terms of semitones.
 	 */
 	double extent;
 
@@ -39,13 +39,13 @@ public:
 			size_t outputFrameCount, const AudioFormatInfo& formatInfo) const override;
 
 	/**
-	 * gets the @copydetails extent.
+	 * Gets the @copydetails extent.
 	 *
 	 */
 	virtual double GetExtent() const;
 
 	/**
-	 * sets extent.
+	 * Sets extent.
 	 *
 	 * @param extent @copydetails extent
 	 *

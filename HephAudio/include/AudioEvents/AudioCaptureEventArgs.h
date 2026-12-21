@@ -8,12 +8,12 @@
 
 namespace HephAudio {
 /**
- * @brief struct for storing the arguments for the audio capture events.
+ * @brief Struct for storing the arguments for the audio capture events.
  *
  */
 struct HEPH_API AudioCaptureEventArgs : public AudioEventArgs {
 	/**
-	 * captured audio data.
+	 * Captured audio data.
 	 *
 	 */
 	AudioBuffer captureBuffer;

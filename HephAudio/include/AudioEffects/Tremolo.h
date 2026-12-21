@@ -6,7 +6,7 @@
 
 namespace HephAudio {
 /**
- * @brief changes the volume of the audio data periodically and mixes the result with the input
+ * @brief Changes the volume of the audio data periodically and mixes the result with the input
  * signal.
  */
 class HEPH_API Tremolo : public ModulationEffect {

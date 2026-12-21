@@ -13,7 +13,7 @@
 /** @file */
 
 /**
- * the key to find the \link HephAudio::AudioPlaylist AudioPlaylist \endlink instance when handling
+ * The key to find the \link HephAudio::AudioPlaylist AudioPlaylist \endlink instance when handling
  * events.
  *
  */
@@ -21,7 +21,7 @@
 
 namespace HephAudio {
 /**
- * @brief class for creating playlists.
+ * @brief Class for creating playlists.
  * Uses \link HephAudio::AudioStream AudioStream \endlink internally to play the files.
  *
  */
@@ -34,7 +34,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing
+	 * @param pNativeAudio Shared pointer to the native audio instance that will be used for playing
 	 * the files.
 	 *
 	 */
@@ -42,7 +42,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param audio the audio instance that will be used for playing the files.
+	 * @param audio The audio instance that will be used for playing the files.
 	 *
 	 */
 	AudioPlaylist(Audio& audio);
@@ -50,9 +50,9 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param pNativeAudio shared pointer to the native audio instance that will be used for playing
+	 * @param pNativeAudio Shared pointer to the native audio instance that will be used for playing
 	 * the files.
-	 * @param files file paths.
+	 * @param files File paths.
 	 *
 	 */
 	AudioPlaylist(std::shared_ptr<Native::NativeAudio> pNativeAudio,
@@ -61,8 +61,8 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param audio the audio instance that will be used for playing the files.
-	 * @param files file paths.
+	 * @param audio The audio instance that will be used for playing the files.
+	 * @param files File paths.
 	 *
 	 */
 	AudioPlaylist(Audio& audio, const std::vector<std::filesystem::path>& files);
@@ -78,101 +78,101 @@ public:
 	AudioPlaylist& operator=(AudioPlaylist&& rhs) noexcept;
 
 	/**
-	 * gets the number of files present in the playlist.
+	 * Gets the number of files present in the playlist.
 	 *
 	 */
 	size_t Size() const;
 
 	/**
-	 * gets the shared pointer to the native audio instance that's used for playing the files.
+	 * Gets the shared pointer to the native audio instance that's used for playing the files.
 	 *
 	 */
 	std::shared_ptr<Native::NativeAudio> GetNativeAudio() const;
 
 	/**
-	 * gets the pointer to the audio object instance that's created to play audio data.
+	 * Gets the pointer to the audio object instance that's created to play audio data.
 	 *
 	 */
 	AudioObject* GetAudioObject() const;
 
 	/**
-	 * starts (resumes) playing the files.
+	 * Starts (resumes) playing the files.
 	 *
 	 */
 	void Start();
 
 	/**
-	 * stops (pauses) playing the files.
+	 * Stops (pauses) playing the files.
 	 *
 	 */
 	void Stop();
 
 	/**
-	 * adds a file to the end of the playlist.
+	 * Adds a file to the end of the playlist.
 	 *
-	 * @param filePath path of the file that will be added to the playlist.
+	 * @param filePath Path of the file that will be added to the playlist.
 	 */
 	void Add(const std::filesystem::path& filePath);
 
 	/**
-	 * adds multiple files to the end of the playlist.
+	 * Adds multiple files to the end of the playlist.
 	 *
-	 * @param files file paths.
+	 * @param files File paths.
 	 */
 	void Add(const std::vector<std::filesystem::path>& files);
 
 	/**
-	 * inserts the provided file to the playlist.
+	 * Inserts the provided file to the playlist.
 	 *
-	 * @param filePath path of the file that will be added to the playlist.
-	 * @param index position of the new file within the playlist.
+	 * @param filePath Path of the file that will be added to the playlist.
+	 * @param index Position of the new file within the playlist.
 	 */
 	void Insert(const std::filesystem::path& filePath, size_t index);
 
 	/**
-	 * inserts the provided files to the playlist.
+	 * Inserts the provided files to the playlist.
 	 *
-	 * @param files file paths.
-	 * @param index position of the new files within the playlist.
+	 * @param files File paths.
+	 * @param index Position of the new files within the playlist.
 	 */
 	void Insert(const std::vector<std::filesystem::path>& files, size_t index);
 
 	/**
-	 * removes the file at the provided index.
+	 * Removes the file at the provided index.
 	 *
-	 * @param index index of the file to be removed.
+	 * @param index Index of the file to be removed.
 	 */
 	void Remove(size_t index);
 
 	/**
-	 * removes the files at the provided index.
+	 * Removes the files at the provided index.
 	 *
-	 * @param index index of the first file to be removed.
-	 * @param count number of files to remove.
+	 * @param index Index of the first file to be removed.
+	 * @param count Number of files to remove.
 	 */
 	void Remove(size_t index, size_t count);
 
 	/**
-	 * removes the file with the provided path.
+	 * Removes the file with the provided path.
 	 *
 	 */
 	void Remove(const std::filesystem::path& filePath);
 
 	/**
-	 * skips to the next file.
+	 * Skips to the next file.
 	 *
 	 */
 	void Skip();
 
 	/**
-	 * skips the first <b>n</b> files.
+	 * Skips the first <b>n</b> files.
 	 *
-	 * @param n number of files to skip.
+	 * @param n Number of files to skip.
 	 */
 	void Skip(size_t n);
 
 	/**
-	 * removes all files from the playlist.
+	 * Removes all files from the playlist.
 	 *
 	 */
 	void Clear();
