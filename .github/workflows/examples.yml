@@ -12,7 +12,7 @@ concurrency:
 
 jobs:
   examples:
-    name: ${{ matrix.platform.name }}
+    name: Examples ${{ matrix.platform.name }}
     runs-on: ${{ matrix.platform.os }}
     strategy:
       fail-fast: false
