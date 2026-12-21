@@ -2,6 +2,7 @@
 
 [![GitHub Pages](https://github.com/ozguronsoy/HephAudio/actions/workflows/github_pages.yml/badge.svg)](https://github.com/ozguronsoy/HephAudio/actions/workflows/github_pages.yml)
 [![Test](https://github.com/ozguronsoy/HephAudio/actions/workflows/test.yml/badge.svg?branch=master)](https://github.com/ozguronsoy/HephAudio/actions/workflows/test.yml)
+[![Examples](https://github.com/ozguronsoy/HephAudio/actions/workflows/examples.yml/badge.svg?branch=master)](https://github.com/ozguronsoy/HephAudio/actions/workflows/examples.yml)
 
 - [Setup](#setup)
 	- [Install Dependencies](#install-dependencies)
