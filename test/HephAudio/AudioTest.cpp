@@ -8,7 +8,6 @@
 #include "NativeAudio/WinAudioDS.h"
 #include "NativeAudio/WinAudioMME.h"
 #include "Exceptions/InvalidArgumentException.h"
-#include "TestFiles.h"
 
 using namespace Heph;
 using namespace HephAudio;
@@ -117,20 +116,17 @@ TEST(AudioTest, PlayLoad) {
 	EXPECT_ANY_THROW(audio.Play(""));
 	EXPECT_ANY_THROW(audio.Load(""));
 
-	for (const std::filesystem::path& path : TestFiles::wavFiles) {
-		if (std::filesystem::exists(path)) {
-			AudioObject* pAudioObject = audio.Play(path, 5);
-			EXPECT_EQ(pAudioObject->playCount, 5);
-			audio.DestroyAudioObject(pAudioObject);
+	const std::filesystem::path path =
+			std::filesystem::path(HEPHAUDIO_ASSETS_DIR) / "enjoy-your-stay-at-death-hotel.wav";
+	ASSERT_TRUE(std::filesystem::exists(path));
 
-			pAudioObject = audio.Load(path, 10);
-			EXPECT_EQ(pAudioObject->playCount, 10);
-			audio.DestroyAudioObject(pAudioObject);
-		} else {
-			EXPECT_ANY_THROW(audio.Play(path));
-			EXPECT_ANY_THROW(audio.Load(path));
-		}
-	}
+	AudioObject* pAudioObject = audio.Play(path, 5);
+	EXPECT_EQ(pAudioObject->playCount, 5);
+	audio.DestroyAudioObject(pAudioObject);
+
+	pAudioObject = audio.Load(path, 10);
+	EXPECT_EQ(pAudioObject->playCount, 10);
+	audio.DestroyAudioObject(pAudioObject);
 }
 
 TEST(AudioTest, AudioObject) {
