@@ -13,6 +13,9 @@ option(HEPHAUDIO_ENABLE_TESTS "HEPHAUDIO_ENABLE_TESTS" Off)
 
 set(HEPHAUDIO_BUILD_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE PATH "Folder to install to.")
 
+# audio files for the tests and examples
+set(HEPHAUDIO_ASSETS_DIR ${CMAKE_CURRENT_LIST_DIR}/assets)
+
 if(NOT DEFINED CMAKE_CXX_STANDARD)
     set(CMAKE_CXX_STANDARD 26)
 endif()
@@ -186,6 +189,12 @@ if(HEPHAUDIO_ENABLE_TESTS)
         ${HEPHAUDIO_TEST}
         ${HEPHAUDIO_SRC}
         ${HEPHAUDIO_TEST_SRC}
+    )
+
+    target_compile_definitions(
+        ${HEPHAUDIO_TEST}
+        PRIVATE
+            HEPHAUDIO_ASSETS_DIR="${HEPHAUDIO_ASSETS_DIR}"
     )
 
     target_link_libraries(
