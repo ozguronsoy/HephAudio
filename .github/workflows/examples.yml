@@ -1,0 +1,50 @@
+name: Examples
+
+on:
+  push:
+    branches: ["master"]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  examples:
+    name: ${{ matrix.platform.name }}
+    runs-on: ${{ matrix.platform.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        platform:
+          - name: Linux (GCC)
+            os: ubuntu-latest
+            setup: sudo apt update && sudo apt install -y libasound2-dev
+
+          - name: Windows (MSVC)
+            os: windows-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.x"
+
+      - name: Setup
+        if: matrix.platform.setup
+        shell: bash
+        run: ${{ matrix.platform.setup }}
+
+      - name: Build
+        shell: bash
+        run: |
+          for file in examples/*.cpp; do
+            name=$(basename "$file" .cpp)
+            echo "::group::$name"
+            cmake -S examples -B build/examples -DCMAKE_BUILD_TYPE=Release -DEXAMPLE_NAME="$name"
+            cmake --build build/examples --config Release
+            cmake --install build/examples --config Release
+            echo "::endgroup::"
+          done
