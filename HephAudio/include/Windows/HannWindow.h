@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Hann window.
+ * @brief Generates Hann window.
  *
  */
 class HEPH_API HannWindow final : public Window {

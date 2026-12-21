@@ -8,7 +8,7 @@
 
 namespace HephAudio {
 /**
- * @brief stores encoded audio data.
+ * @brief Stores encoded audio data.
  *
  */
 class HEPH_API EncodedAudioBuffer : protected Heph::BufferBase<EncodedAudioBuffer, uint8_t> {
@@ -24,7 +24,7 @@ public:
 
 protected:
 	/**
-	 * format of the encoded audio data.
+	 * Format of the encoded audio data.
 	 *
 	 */
 	AudioFormatInfo formatInfo;
@@ -36,24 +36,24 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param formatInfo audio format info of the encoded data.
+	 * @param formatInfo Audio format info of the encoded data.
 	 */
 	explicit EncodedAudioBuffer(const AudioFormatInfo& formatInfo);
 
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param size number of bytes the buffer will store.
-	 * @param formatInfo audio format info of the encoded data.
+	 * @param size Number of bytes the buffer will store.
+	 * @param formatInfo Audio format info of the encoded data.
 	 */
 	EncodedAudioBuffer(size_t size, const AudioFormatInfo& formatInfo);
 
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param pData pointer to the data that the buffer will store (copies the data).
-	 * @param size number of bytes the buffer will store.
-	 * @param formatInfo audio format info of the encoded data.
+	 * @param pData Pointer to the data that the buffer will store (copies the data).
+	 * @param size Number of bytes the buffer will store.
+	 * @param formatInfo Audio format info of the encoded data.
 	 */
 	EncodedAudioBuffer(const uint8_t* pData, size_t size, const AudioFormatInfo& formatInfo);
 
@@ -71,22 +71,22 @@ public:
 	virtual void Release() override;
 
 	/**
-	 * gets the audio format of the buffer.
+	 * Gets the audio format of the buffer.
 	 *
 	 */
 	const AudioFormatInfo& GetAudioFormatInfo() const;
 
 	/**
-	 * sets the audio format of the buffer.
+	 * Sets the audio format of the buffer.
 	 *
 	 */
 	void SetAudioFormatInfo(const AudioFormatInfo& newFormatInfo);
 
 	/**
-	 * adds encoded audio data to the end of the buffer.
+	 * Adds encoded audio data to the end of the buffer.
 	 *
-	 * @param pData pointer to the encoded data that will be added.
-	 * @param size number of bytes that will be added.
+	 * @param pData Pointer to the encoded data that will be added.
+	 * @param size Number of bytes that will be added.
 	 */
 	void Add(const uint8_t* pData, size_t size);
 };

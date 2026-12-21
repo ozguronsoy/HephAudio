@@ -420,8 +420,7 @@ EncodedAudioBuffer NativeAudio::Mix(uint32_t frameCount) {
 				}
 			}
 
-			// audio object is destroyed during event handling
-			// adjust the loop variables
+			// If the audio object was destroyed during event handling, adjust the loop variables.
 			const size_t currentCount = this->audioObjects.size();
 			if (audioObjectCount > currentCount) {
 				audioObjectCount = currentCount;

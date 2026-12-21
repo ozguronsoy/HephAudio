@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief increases the volume of one channel while decreasing the other one (stereo only).
+ * @brief Increases the volume of one channel while decreasing the other one (stereo only).
  * Uses square root to calculate the volumes.
  */
 class HEPH_API SquareLawPanning : public PanningEffect {
@@ -17,7 +17,7 @@ public:
 
 	/**
 	 * @copydoc constructor
-	 * @param factor determines how the channels' volume will be changed.
+	 * @param factor Determines how the channels' volume will be changed.
 	 * Ranges between -1 and 1.<br>
 	 * -1 means only the left channel will be audible and 1 means only the right channel will be
 	 * audible.

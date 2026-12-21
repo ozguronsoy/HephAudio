@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief base class for windows.
+ * @brief Base class for windows.
  *
  */
 class HEPH_API Window {
 protected:
 	/**
-	 * size of the window
+	 * Size of the window.
 	 *
 	 */
 	size_t size;
@@ -34,25 +34,25 @@ public:
 	virtual ~Window() = default;
 
 	/**
-	 * calculates the sample at index n.
+	 * Calculates the sample at index n.
 	 *
 	 */
 	virtual double operator[](size_t n) const = 0;
 
 	/**
-	 * generates a buffer.
+	 * Generates a buffer.
 	 *
 	 */
 	Heph::DoubleBuffer GenerateBuffer() const;
 
 	/**
-	 * gets the size of the window.
+	 * Gets the size of the window.
 	 *
 	 */
 	size_t GetSize() const;
 
 	/**
-	 * sets the size of the window.
+	 * Sets the size of the window.
 	 *
 	 */
 	virtual void SetSize(size_t newSize);

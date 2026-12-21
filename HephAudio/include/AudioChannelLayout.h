@@ -322,7 +322,7 @@
 
 namespace HephAudio {
 /**
- * bit field that indicates which channels are used.
+ * Bit field that indicates which channels are used.
  *
  */
 enum AudioChannelMask {
@@ -368,18 +368,18 @@ inline constexpr AudioChannelMask& operator&=(AudioChannelMask& lhs, const Audio
 }
 
 /**
- * @brief stores information about the channel layout.
+ * @brief Stores information about the channel layout.
  *
  */
 struct HEPH_API AudioChannelLayout {
 	/**
-	 * number of channels present.
+	 * Number of channels present.
 	 *
 	 */
 	uint16_t count;
 
 	/**
-	 * indicates which channels are used.
+	 * Indicates which channels are used.
 	 *
 	 */
 	AudioChannelMask mask;
@@ -405,7 +405,7 @@ struct HEPH_API AudioChannelLayout {
 	}
 
 	/**
-	 * gets the default channel mask for the \a channelCount.
+	 * Gets the default channel mask for the \a channelCount.
 	 *
 	 */
 	static constexpr AudioChannelMask DefaultChannelMask(uint16_t channelCount) {
@@ -432,7 +432,7 @@ struct HEPH_API AudioChannelLayout {
 	}
 
 	/**
-	 * gets the default channel layout for the \a channelCount.
+	 * Gets the default channel layout for the \a channelCount.
 	 *
 	 */
 	static constexpr AudioChannelLayout DefaultChannelLayout(uint16_t channelCount) {
@@ -441,7 +441,7 @@ struct HEPH_API AudioChannelLayout {
 	}
 
 	/**
-	 * gets the number of channels used.
+	 * Gets the number of channels used.
 	 *
 	 */
 	static constexpr uint16_t GetChannelCount(AudioChannelMask mask) {
@@ -457,7 +457,7 @@ struct HEPH_API AudioChannelLayout {
 	}
 
 	/**
-	 * gets the number of channels used in the layout.
+	 * Gets the number of channels used in the layout.
 	 *
 	 */
 	static constexpr uint16_t GetChannelCount(const AudioChannelLayout& layout) {
@@ -465,13 +465,13 @@ struct HEPH_API AudioChannelLayout {
 	}
 
 	/**
-	 * gets the channel mapping that corresponds to the channel mask.
+	 * Gets the channel mapping that corresponds to the channel mask.
 	 *
 	 */
 	static std::vector<AudioChannelMask> GetChannelMapping(AudioChannelMask mask);
 
 	/**
-	 * gets the channel mapping that corresponds to the channel layout.
+	 * Gets the channel mapping that corresponds to the channel layout.
 	 *
 	 */
 	static std::vector<AudioChannelMask> GetChannelMapping(const AudioChannelLayout& layout);

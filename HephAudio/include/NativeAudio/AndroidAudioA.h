@@ -11,7 +11,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses AAudio.
+ * @brief Uses AAudio.
  *
  */
 class HEPH_API AndroidAudioA final : public AndroidAudioBase {

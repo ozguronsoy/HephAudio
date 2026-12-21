@@ -8,24 +8,24 @@
 /** @file */
 
 /** @def HEPH_MATH_SGN(x)
- * gets the sign of \a x.
+ * Gets the sign of \a x.
  *
  */
 
 /** @def HEPH_MATH_MAX(a, b)
- * gets the maximum of \a a and \a b.
+ * Gets the maximum of \a a and \a b.
  */
 
 /** @def HEPH_MATH_MIN(a, b)
- * gets the minimum of \a a and \a b.
+ * Gets the minimum of \a a and \a b.
  */
 
 /** @def HEPH_MATH_RAD_TO_DEG(a, b)
- * converts \a x to degree.
+ * Converts \a x to degree.
  */
 
 /** @def HEPH_MATH_DEG_TO_RAD(a, b)
- * converts \a x to radian.
+ * Converts \a x to radian.
  */
 
 #define HEPH_MATH_PI (3.14159265358979323846)

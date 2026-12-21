@@ -16,7 +16,7 @@ double Stopwatch::DeltaTime(double prefix) const {
 }
 
 Stopwatch& Stopwatch::GetInstance() noexcept {
-	// had to use singleton to dllexport the thread_local instance.
+	// A singleton is used to dllexport the thread_local instance.
 	static thread_local Stopwatch instance;
 	return instance;
 }

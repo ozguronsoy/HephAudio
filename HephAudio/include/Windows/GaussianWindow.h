@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Gaussian window.
+ * @brief Generates Gaussian window.
  *
  */
 class HEPH_API GaussianWindow final : public Window {
@@ -26,7 +26,7 @@ public:
 	/**
 	 * @copydoc Window(size_t)
 	 *
-	 * @param sigma controls the window shape.
+	 * @param sigma Controls the window shape.
 	 */
 	GaussianWindow(size_t size, double sigma);
 
@@ -34,13 +34,13 @@ public:
 	void SetSize(size_t newSize) override;
 
 	/**
-	 * gets sigma.
+	 * Gets sigma.
 	 *
 	 */
 	double GetSigma() const;
 
 	/**
-	 * sets sigma.
+	 * Sets sigma.
 	 *
 	 */
 	void SetSigma(double sigma);

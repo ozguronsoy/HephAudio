@@ -8,18 +8,18 @@
 
 namespace HephAudio {
 /**
- * @brief struct for storing the results of the audio render events.
+ * @brief Struct for storing the results of the audio render events.
  *
  */
 struct HEPH_API AudioRenderEventResult : public Heph::EventResult {
 	/**
-	 * contains the audio data that will be rendered.
+	 * Contains the audio data that will be rendered.
 	 *
 	 */
 	AudioBuffer renderBuffer;
 
 	/**
-	 * indicates whether this is the last audio data to be rendered.
+	 * Indicates whether this is the last audio data to be rendered.
 	 *
 	 */
 	bool isFinishedPlaying;

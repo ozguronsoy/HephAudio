@@ -7,14 +7,14 @@
 
 namespace HephAudio {
 /**
- * @brief applies overdrive distortion.
+ * @brief Applies overdrive distortion.
  *
  */
 class HEPH_API Overdrive : public AudioEffect {
 protected:
 	/**
-	 * controls the amount of distortion.
-	 * In the range of [0, 100]
+	 * Controls the amount of distortion.
+	 * In the range of [0, 100].
 	 *
 	 */
 	double drive;
@@ -37,13 +37,13 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the drive.
+	 * Gets the drive.
 	 *
 	 */
 	virtual double GetDrive() const;
 
 	/**
-	 * sets the drive.
+	 * Sets the drive.
 	 *
 	 * @param drive @copydetails drive
 	 */

@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates sine window.
+ * @brief Generates sine window.
  *
  */
 class HEPH_API SineWindow final : public Window {

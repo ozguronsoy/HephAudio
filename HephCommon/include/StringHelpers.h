@@ -9,8 +9,8 @@
 
 namespace Heph {
 /**
- * @brief provides methods for string processing.
- * @note this class cannot be instantiated.
+ * @brief Provides methods for string processing.
+ * @note This class cannot be instantiated.
  *
  */
 class HEPH_API StringHelpers final {

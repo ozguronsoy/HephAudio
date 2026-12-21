@@ -8,18 +8,18 @@
 
 namespace Heph {
 /**
- * @brief struct for storing the arguments for the audio exception events.
+ * @brief Struct for storing the arguments for the audio exception events.
  *
  */
 struct HEPH_API ExceptionEventArgs : public EventArgs {
 	/**
-	 * pointer to the object that caused the exception.
+	 * Pointer to the object that caused the exception.
 	 *
 	 */
 	const void* pSender;
 
 	/**
-	 * the exception that's being raised.
+	 * The exception that's being raised.
 	 *
 	 */
 	const Exception& exception;

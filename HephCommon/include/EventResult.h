@@ -6,12 +6,12 @@
 
 namespace Heph {
 /**
- * @brief base class for storing the results of an \link Heph::Event event \endlink.
+ * @brief Base class for storing the results of an \link Heph::Event event \endlink.
  *
  */
 struct HEPH_API EventResult {
 	/**
-	 * indicates the event is handled and no further handlers will be invoked.<br>
+	 * Indicates the event is handled and no further handlers will be invoked.<br>
 	 * set by the user.
 	 */
 	bool isHandled;

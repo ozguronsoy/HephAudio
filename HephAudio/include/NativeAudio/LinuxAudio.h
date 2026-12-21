@@ -13,7 +13,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses ALSA
+ * @brief Uses ALSA.
  *
  */
 class HEPH_API LinuxAudio final : public NativeAudio {

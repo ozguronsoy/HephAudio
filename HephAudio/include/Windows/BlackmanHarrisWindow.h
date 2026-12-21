@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Blackman-Harris window.
+ * @brief Generates Blackman-Harris window.
  *
  */
 class HEPH_API BlackmanHarrisWindow final : public Window {

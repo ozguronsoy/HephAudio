@@ -14,7 +14,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses WASAPI.
+ * @brief Uses WASAPI.
  *
  */
 class HEPH_API WinAudio final : public WinAudioBase {
@@ -48,13 +48,13 @@ public:
 	void SetNativeParams(const NativeAudioParams& nativeParams) override;
 
 	/**
-	 * sets the display name in the volume mixer.
+	 * Sets the display name in the volume mixer.
 	 *
 	 */
 	void SetDisplayName(const std::string& displayName);
 
 	/**
-	 * sets the icon displayed in the volume mixer.
+	 * Sets the icon displayed in the volume mixer.
 	 *
 	 */
 	void SetIconPath(const std::filesystem::path& iconPath);

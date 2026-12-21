@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief changes the sample rate.
+ * @brief Changes the sample rate.
  *
  */
 class HEPH_API Resampler : public DoubleBufferedAudioEffect {
 protected:
 	/**
-	 * the sample rate the input will be converted to.
+	 * The sample rate the input will be converted to.
 	 *
 	 */
 	size_t outputSampleRate;
@@ -42,13 +42,13 @@ public:
 			size_t renderFrameCount, const AudioFormatInfo& formatInfo) const override;
 
 	/**
-	 * gets the output sample rate.
+	 * Gets the output sample rate.
 	 *
 	 */
 	virtual size_t GetOutputSampleRate() const;
 
 	/**
-	 * sets the output sample rate.
+	 * Sets the output sample rate.
 	 *
 	 * @param outputSampleRate @copydetails outputSampleRate
 	 *

@@ -8,12 +8,12 @@
 
 namespace HephAudio {
 /**
- * @brief struct for storing the arguments for the audio device events.
+ * @brief Struct for storing the arguments for the audio device events.
  *
  */
 struct HEPH_API AudioDeviceEventArgs : public AudioEventArgs {
 	/**
-	 * the device that caused the event to be raised.
+	 * The device that caused the event to be raised.
 	 *
 	 */
 	AudioDevice audioDevice;

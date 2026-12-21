@@ -9,12 +9,12 @@
 
 namespace HephAudio {
 /**
- * @brief normalizes the audio data at the provided RMS.
+ * @brief Normalizes the audio data at the provided RMS.
  */
 class HEPH_API RmsNormalizer : public AudioEffect {
 protected:
 	/**
-	 * desired RMS value for the output signal.
+	 * Desired RMS value for the output signal.
 	 *
 	 */
 	double targetRms;
@@ -26,32 +26,32 @@ protected:
 	double currentRms;
 
 	/**
-	 * last gain for smooth transition.
+	 * Last gain for smooth transition.
 	 *
 	 */
 	double lastGain;
 
 	/**
-	 * factor for smoothing the gain transition.
+	 * Factor for smoothing the gain transition.
 	 * In the range of [0, 1) where 0 means no smoothing is applied.
 	 *
 	 */
 	double smoothingFactor;
 
 	/**
-	 * for editing the globalMaxSample.
+	 * For editing the globalMaxSample.
 	 *
 	 */
 	std::mutex mutex;
 
 	/**
-	 * for waiting all threads to finish updating the globalMaxSample.
+	 * For waiting all threads to finish updating the globalMaxSample.
 	 *
 	 */
 	std::condition_variable cv;
 
 	/**
-	 * number of threads completed updating the globalMaxSample.
+	 * Number of threads completed updating the globalMaxSample.
 	 *
 	 */
 	size_t threadsCompleted;
@@ -84,13 +84,13 @@ public:
 	virtual void ResetInternalState() override;
 
 	/**
-	 * gets the target RMS.
+	 * Gets the target RMS.
 	 *
 	 */
 	virtual double GetTargetRms() const;
 
 	/**
-	 * sets the target RMS.
+	 * Sets the target RMS.
 	 *
 	 * @param targetRms @copydetails targetRms
 	 *
@@ -98,13 +98,13 @@ public:
 	virtual void SetTargetRms(double targetRms);
 
 	/**
-	 * gets the smoothing factor.
+	 * Gets the smoothing factor.
 	 *
 	 */
 	virtual double GetSmoothingFactor() const;
 
 	/**
-	 * sets the smoothing factor.
+	 * Sets the smoothing factor.
 	 *
 	 * @param smoothingFactor @copydetails smoothingFactor
 	 *

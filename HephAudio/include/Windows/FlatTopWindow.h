@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates flat top window.
+ * @brief Generates flat top window.
  *
  */
 class HEPH_API FlatTopWindow final : public Window {

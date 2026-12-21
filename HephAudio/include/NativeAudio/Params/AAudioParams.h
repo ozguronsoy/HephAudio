@@ -10,68 +10,68 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief struct for storing the AAudio specific parameters.
+ * @brief Struct for storing the AAudio specific parameters.
  *
  */
 struct HEPH_API AAudioParams final : public NativeAudioParams {
 	/**
-	 * render share mode, <b>AAUDIO_SHARING_MODE_SHARED</b> or <b>AAUDIO_SHARING_MODE_EXCLUSIVE</b>.
+	 * Render share mode, <b>AAUDIO_SHARING_MODE_SHARED</b> or <b>AAUDIO_SHARING_MODE_EXCLUSIVE</b>.
 	 *
 	 */
 	aaudio_sharing_mode_t renderShareMode;
 
 	/**
-	 * capture share mode, <b>AAUDIO_SHARING_MODE_SHARED</b> or
+	 * Capture share mode, <b>AAUDIO_SHARING_MODE_SHARED</b> or
 	 * <b>AAUDIO_SHARING_MODE_EXCLUSIVE</b>.
 	 *
 	 */
 	aaudio_sharing_mode_t captureShareMode;
 
 	/**
-	 * render performance mode.
+	 * Render performance mode.
 	 *
 	 */
 	aaudio_performance_mode_t renderPerformanceMode;
 
 	/**
-	 * capture performance mode.
+	 * Capture performance mode.
 	 *
 	 */
 	aaudio_performance_mode_t capturePerformanceMode;
 
 	/**
-	 * duration of the render buffer in milliseconds.
+	 * Duration of the render buffer in milliseconds.
 	 *
 	 */
 	double renderBufferDuration_ms;
 
 	/**
-	 * duration of the capture buffer in milliseconds.
+	 * Duration of the capture buffer in milliseconds.
 	 *
 	 */
 	double captureBufferDuration_ms;
 
 #if __ANDROID_API__ >= 28
 	/**
-	 * render content type, available for API level 28 and above.
+	 * Render content type, available for API level 28 and above.
 	 *
 	 */
 	aaudio_content_type_t renderContentType;
 
 	/**
-	 * capture content type, available for API level 28 and above.
+	 * Capture content type, available for API level 28 and above.
 	 *
 	 */
 	aaudio_content_type_t captureContentType;
 
 	/**
-	 * render usage type, available for API level 28 and above.
+	 * Render usage type, available for API level 28 and above.
 	 *
 	 */
 	aaudio_usage_t renderUsage;
 
 	/**
-	 * capture usage type, available for API level 28 and above.
+	 * Capture usage type, available for API level 28 and above.
 	 *
 	 */
 	aaudio_usage_t captureUsage;

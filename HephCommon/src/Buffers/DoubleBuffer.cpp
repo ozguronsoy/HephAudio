@@ -24,7 +24,7 @@ DoubleBuffer& DoubleBuffer::operator=(DoubleBuffer&& rhs) noexcept {
 	return BufferBase::operator=(std::move(rhs));
 }
 
-// explicit instantiate for building shared libraries.
+// Explicit instantiation for building shared libraries.
 template class HEPH_API BufferBase<DoubleBuffer, double>;
 template class HEPH_API ArithmeticBuffer<DoubleBuffer, double>;
 template class HEPH_API SignedArithmeticBuffer<DoubleBuffer, double>;

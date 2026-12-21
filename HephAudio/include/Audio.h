@@ -10,7 +10,7 @@
 
 namespace HephAudio {
 /**
- * @brief available native audio APIs.
+ * @brief Available native audio APIs.
  *
  */
 enum AudioAPI {
@@ -39,7 +39,7 @@ enum AudioAPI {
 };
 
 /**
- * @brief manages the \link HephAudio::Native::NativeAudio native audio \endlink classes.
+ * @brief Manages the \link HephAudio::Native::NativeAudio native audio \endlink classes.
  *
  */
 class HEPH_API Audio final {
@@ -63,12 +63,12 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param api the native audio API that will be used.
+	 * @param api The native audio API that will be used.
 	 */
 	Audio(AudioAPI api);
 
 	/**
-	 * gets the shared pointer to the native audio instance that's internally used.
+	 * Gets the shared pointer to the native audio instance that's internally used.
 	 *
 	 */
 	std::shared_ptr<Native::NativeAudio> GetNativeAudio() const;

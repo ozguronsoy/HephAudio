@@ -8,7 +8,7 @@
 
 namespace HephAudio {
 /**
- * @brief stores the audio data that's encoded via [FFmpeg](https://www.ffmpeg.org/).
+ * @brief Stores the audio data that's encoded via [FFmpeg](https://www.ffmpeg.org/).
  *
  */
 class HEPH_API FFmpegEncodedAudioBuffer final : public EncodedAudioBuffer {
@@ -28,7 +28,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param formatInfo audio format info of the encoded data.
+	 * @param formatInfo Audio format info of the encoded data.
 	 */
 	explicit FFmpegEncodedAudioBuffer(const AudioFormatInfo& formatInfo);
 
@@ -44,65 +44,65 @@ public:
 	FFmpegEncodedAudioBuffer& operator=(FFmpegEncodedAudioBuffer&& rhs) noexcept;
 
 	/**
-	 * gets the packet at the provided index.
+	 * Gets the packet at the provided index.
 	 *
-	 * @param index index of the packet.
+	 * @param index Index of the packet.
 	 */
 	AVPacket*& operator[](size_t index) const;
 
 	void Release() override;
 
 	/**
-	 * gets the frame count.
+	 * Gets the frame count.
 	 *
 	 */
 	size_t GetFrameCount() const;
 
 	/**
-	 * gets the block align.
+	 * Gets the block align.
 	 *
 	 */
 	size_t GetBlockAlign() const;
 
 	/**
-	 * sets the block align.
+	 * Sets the block align.
 	 *
 	 */
 	void SetBlockAlign(size_t blockAlign);
 
 	/**
-	 * gets the extra data size.
+	 * Gets the extra data size.
 	 *
 	 */
 	size_t GetExtraDataSize() const;
 
 	/**
-	 * gets the pointer to extra data.
+	 * Gets the pointer to extra data.
 	 *
 	 */
 	void* GetExtraData() const;
 
 	/**
-	 * sets the extra data.
+	 * Sets the extra data.
 	 *
 	 */
 	void SetExtraData(void* pExtraData, size_t extraDataSize);
 
 	/**
-	 * adds a new packet to the buffer.
+	 * Adds a new packet to the buffer.
 	 *
-	 * @param frameCount number of frames the packet contains.
+	 * @param frameCount Number of frames the packet contains.
 	 */
 	void Add(AVPacket* packet, size_t frameCount);
 
 	/**
-	 * gets the pointer to the first packet.
+	 * Gets the pointer to the first packet.
 	 *
 	 */
 	AVPacket** begin() const;
 
 	/**
-	 * gets the pointer to the end of the last packet.
+	 * Gets the pointer to the end of the last packet.
 	 *
 	 */
 	AVPacket** end() const;

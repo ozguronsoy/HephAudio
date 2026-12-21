@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when an allocation fails due to insufficient memory.
+ * @brief Raised when an allocation fails due to insufficient memory.
  *
  */
 class HEPH_API InsufficientMemoryException : public Exception {

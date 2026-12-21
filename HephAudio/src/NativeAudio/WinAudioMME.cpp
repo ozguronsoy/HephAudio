@@ -399,7 +399,7 @@ CLOSEST_SAMPLE_RATE:
 
 			closestFormat.sampleRate = 96000;
 			retry = true;
-			goto CLOSEST_SAMPLE_RATE; // retry once with all possible sample rates
+			goto CLOSEST_SAMPLE_RATE; // Retry once with all possible sample rates.
 		}
 	}
 
@@ -435,7 +435,7 @@ void CALLBACK WinAudioMME::RenderCallback(
 								WinAudioMME::GetErrorString(mmres)));
 			}
 		} else {
-			// wait for last samples to render
+			// Wait for the last samples to render.
 			std::this_thread::sleep_for(std::chrono::milliseconds(100));
 		}
 	}

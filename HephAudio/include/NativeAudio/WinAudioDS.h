@@ -11,7 +11,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses DirectSound
+ * @brief Uses DirectSound.
  *
  */
 class HEPH_API WinAudioDS final : public WinAudioBase {

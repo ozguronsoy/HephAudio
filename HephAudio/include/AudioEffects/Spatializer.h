@@ -10,32 +10,32 @@
 /** @file */
 
 /**
- * the minimum value the azimuth can have in degrees.
+ * The minimum value the azimuth can have in degrees.
  *
  */
 #define HEPHAUDIO_SPATIALIZER_AZIMUTH_MIN (0)
 
 /**
- * the maximum value the azimuth can have in degrees.
+ * The maximum value the azimuth can have in degrees.
  *
  */
 #define HEPHAUDIO_SPATIALIZER_AZIMUTH_MAX (360)
 
 /**
- * the minimum value the elevation can have in degrees.
+ * The minimum value the elevation can have in degrees.
  *
  */
 #define HEPHAUDIO_SPATIALIZER_ELEVATION_MIN (-90)
 
 /**
- * the maximum value the elevation can have in degrees.
+ * The maximum value the elevation can have in degrees.
  *
  */
 #define HEPHAUDIO_SPATIALIZER_ELEVATION_MAX (90)
 
 namespace HephAudio {
 /**
- * @brief applies 3D audio spatialization using SOFA files.
+ * @brief Applies 3D audio spatialization using SOFA files.
  *
  */
 class HEPH_API Spatializer : public FrequencyDomainEffect {
@@ -44,49 +44,49 @@ public:
 
 protected:
 	/**
-	 * in degrees.
+	 * In degrees.
 	 *
 	 */
 	float azimuth;
 
 	/**
-	 * in degrees.
+	 * In degrees.
 	 *
 	 */
 	float elevation;
 
 	/**
-	 * path of the SOFA file.
+	 * Path of the SOFA file.
 	 *
 	 */
 	std::filesystem::path filePath;
 
 	/**
-	 * stores the contents of the SOFA file.
+	 * Stores the contents of the SOFA file.
 	 *
 	 */
 	MYSOFA_EASY* pEasy;
 
 	/**
-	 * size of the HRTF filters.
+	 * Size of the HRTF filters.
 	 *
 	 */
 	size_t hrtfSize;
 
 	/**
-	 * sampling rate of the HRTF filters.
+	 * Sampling rate of the HRTF filters.
 	 *
 	 */
 	uint32_t hrtfSampleRate;
 
 	/**
-	 * indicates whether there has been any change and the transfer functions needs updating.
+	 * Indicates whether there has been any change and the transfer functions needs updating.
 	 *
 	 */
 	bool updateTransferFunctions;
 
 	/**
-	 * an array of transfer functions where the first element is the left channel, and the second
+	 * An array of transfer functions where the first element is the left channel, and the second
 	 * element is the right channel.
 	 *
 	 */
@@ -132,7 +132,7 @@ public:
 	virtual void SetWindow(const Window& wnd) override;
 
 	/**
-	 * reads the SOFA file.
+	 * Reads the SOFA file.
 	 *
 	 * @param filePath @copydetails filePath
 	 *
@@ -140,19 +140,19 @@ public:
 	virtual void OpenSofaFile(const std::filesystem::path& filePath);
 
 	/**
-	 * closes the SOFA file and releases the resources.
+	 * Closes the SOFA file and releases the resources.
 	 *
 	 */
 	virtual void CloseSofaFile();
 
 	/**
-	 * gets the azimuth angle in degrees.
+	 * Gets the azimuth angle in degrees.
 	 *
 	 */
 	virtual float GetAzimuth() const;
 
 	/**
-	 * sets the azimuth angle.
+	 * Sets the azimuth angle.
 	 *
 	 * @param azimuth @copydetails azimuth
 	 *
@@ -160,13 +160,13 @@ public:
 	virtual void SetAzimuth(float azimuth);
 
 	/**
-	 * gets the elevation angle in degrees.
+	 * Gets the elevation angle in degrees.
 	 *
 	 */
 	virtual float GetElevation() const;
 
 	/**
-	 * sets the elevation angle.
+	 * Sets the elevation angle.
 	 *
 	 * @param elevation @copydetails elevation
 	 *
@@ -174,13 +174,13 @@ public:
 	virtual void SetElevation(float elevation);
 
 	/**
-	 * gets the sampling rate of the HRTF filters.
+	 * Gets the sampling rate of the HRTF filters.
 	 *
 	 */
 	virtual uint32_t GetSampleRate() const;
 
 	/**
-	 * sets the sampling rate of the HRTF filters.
+	 * Sets the sampling rate of the HRTF filters.
 	 *
 	 * @param sampleRate @copydetails hrtfSampleRate
 	 *
@@ -188,7 +188,7 @@ public:
 	virtual void SetSampleRate(uint32_t sampleRate);
 
 	/**
-	 * gets the size of the HRTF filters.
+	 * Gets the size of the HRTF filters.
 	 *
 	 */
 	virtual size_t GetHrtfSize() const;
@@ -198,15 +198,15 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * opens the default SOFA file.
+	 * Opens the default SOFA file.
 	 *
 	 */
 	virtual void OpenDefaultFile();
 
 	/**
-	 * @brief gets the error message that corresponds to the provided code.
+	 * @brief Gets the error message that corresponds to the provided code.
 	 *
-	 * @param errorCode the error code returned by the libmysofa library.
+	 * @param errorCode The error code returned by the libmysofa library.
 	 *
 	 */
 	virtual std::string GetErrorString(int errorCode) const;

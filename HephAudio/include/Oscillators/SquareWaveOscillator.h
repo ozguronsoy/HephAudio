@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates square wave signals.
+ * @brief Generates square wave signals.
  *
  */
 class HEPH_API SquareWaveOscillator final : public Oscillator {

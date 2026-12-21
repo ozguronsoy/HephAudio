@@ -8,30 +8,30 @@
 
 namespace HephAudio {
 /**
- * @brief adjusts the volumes of multiple frequency ranges.
+ * @brief Adjusts the volumes of multiple frequency ranges.
  *
  */
 class HEPH_API Equalizer : public FrequencyDomainEffect {
 public:
 	/**
-	 * @brief represents a range of frequencies with volume adjustment.
+	 * @brief Represents a range of frequencies with volume adjustment.
 	 *
 	 */
 	struct FrequencyRange {
 		/**
-		 * first frequency.
+		 * First frequency.
 		 *
 		 */
 		double f1;
 
 		/**
-		 * second frequency.
+		 * Second frequency.
 		 *
 		 */
 		double f2;
 
 		/**
-		 * volume adjustment for the frequency range.
+		 * Volume adjustment for the frequency range.
 		 *
 		 */
 		double volume;
@@ -49,7 +49,7 @@ public:
 
 protected:
 	/**
-	 * stores the frequency ranges which will be adjusted.
+	 * Stores the frequency ranges which will be adjusted.
 	 *
 	 */
 	std::vector<Equalizer::FrequencyRange> frequencyRanges;
@@ -85,13 +85,13 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets a const reference to the internal frequency range vector.
+	 * Gets a const reference to the internal frequency range vector.
 	 *
 	 */
 	virtual const std::vector<Equalizer::FrequencyRange>& GetFrequencyRanges() const;
 
 	/**
-	 * adds frequency range.
+	 * Adds frequency range.
 	 *
 	 * @param f1 @copydetails Equalizer::FrequencyRange::f1
 	 * @param f2 @copydetails Equalizer::FrequencyRange::f2
@@ -101,7 +101,7 @@ public:
 	virtual void AddFrequencyRange(double f1, double f2, double volume);
 
 	/**
-	 * adds frequency range.
+	 * Adds frequency range.
 	 *
 	 * @param range @copydoc Equalizer::FrequencyRange
 	 *
@@ -109,18 +109,18 @@ public:
 	virtual void AddFrequencyRange(const Equalizer::FrequencyRange& range);
 
 	/**
-	 * modifies the frequency range at the provided index.
+	 * Modifies the frequency range at the provided index.
 	 *
-	 * @param index index of the frequency range that will be modified.
+	 * @param index Index of the frequency range that will be modified.
 	 * @param range @copydoc Equalizer::FrequencyRange
 	 *
 	 */
 	virtual void ModifyFrequencyRange(size_t index, const Equalizer::FrequencyRange& range);
 
 	/**
-	 * removes the frequency range at the provided index.
+	 * Removes the frequency range at the provided index.
 	 *
-	 * @param index index of the frequency range that will be removed.
+	 * @param index Index of the frequency range that will be removed.
 	 *
 	 */
 	virtual void RemoveFrequencyRange(size_t index);

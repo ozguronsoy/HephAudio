@@ -60,10 +60,10 @@ double Fourier::IndexToBinFrequency(size_t sampleRate, size_t fftSize, size_t in
 }
 
 size_t Fourier::CalculateFFTSize(size_t bufferSize) {
-	if (!(bufferSize > 0 && !(bufferSize & (bufferSize - 1)))) // if not power of 2
+	if (!(bufferSize > 0 && !(bufferSize & (bufferSize - 1)))) // If it's not a power of 2.
 	{
 		return (size_t)1 << (size_t)ceil(
-					   log2(bufferSize)); // smallest power of 2 thats greater than nSample
+					   log2(bufferSize)); // The smallest power of 2 that's greater than bufferSize.
 	}
 	return bufferSize;
 }

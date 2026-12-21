@@ -9,7 +9,7 @@
 
 namespace HephAudio {
 /**
- * @brief implements audio decoding via [FFmpeg](https://www.ffmpeg.org/).
+ * @brief Implements audio decoding via [FFmpeg](https://www.ffmpeg.org/).
  *
  */
 class HEPH_API FFmpegAudioDecoder final : public IAudioDecoder {
@@ -33,7 +33,7 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param filePath path of the file that will be decoded.
+	 * @param filePath Path of the file that will be decoded.
 	 */
 	FFmpegAudioDecoder(const std::filesystem::path& filePath);
 

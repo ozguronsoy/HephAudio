@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates welch window.
+ * @brief Generates Welch window.
  *
  */
 class HEPH_API WelchWindow final : public Window {

@@ -10,25 +10,25 @@
 #endif
 
 /**
- * major part of the version.
+ * Major part of the version.
  *
  */
 #define HEPHAUDIO_VERSION_MAJOR 3
 
 /**
- * minor part of the version.
+ * Minor part of the version.
  *
  */
 #define HEPHAUDIO_VERSION_MINOR 1
 
 /**
- * patch part of the version.
+ * Patch part of the version.
  *
  */
 #define HEPHAUDIO_VERSION_PATCH 0
 
 /**
- * full version as string litteral.
+ * Full version as string literal.
  *
  */
 #define HEPHAUDIO_VERSION \
@@ -52,7 +52,7 @@
 #define HEPHAUDIO_FORMAT_TAG_EXTENSIBLE (0xFFFE)
 
 /**
- * logs messages to the console.
+ * Logs messages to the console.
  * Enabled by defining <b>HEPHAUDIO_INFO_LOGGING</b>.
  *
  */
@@ -68,7 +68,7 @@
 #define INT24_MAX (8388607)
 
 /** @typedef heph_audio_sample_t
- * type of the audio samples, float by default.
+ * Type of the audio samples, float by default.
  * Can be changed by defining one of the following macros:
 
  * - <b>HEPH_AUDIO_SAMPLE_TYPE_S16</b>
@@ -80,22 +80,22 @@
  */
 
 /** @def HEPH_AUDIO_SAMPLE_MIN
- * the minimum value an audio sample can have.
+ * The minimum value an audio sample can have.
  *
  */
 
 /** @def HEPH_AUDIO_SAMPLE_MAX
- * the maximum value an audio sample can have.
+ * The maximum value an audio sample can have.
  *
  */
 
 /** @def HEPH_AUDIO_SAMPLE_TO_IEEE_FLT
- * converts \link heph_audio_sample_t heph_audio_sample_t \endlink to float.
+ * Converts \link heph_audio_sample_t heph_audio_sample_t \endlink to float.
  *
  */
 
 /** @def HEPH_AUDIO_SAMPLE_FROM_IEEE_FLT
- * converts float to \link heph_audio_sample_t heph_audio_sample_t \endlink.
+ * Converts float to \link heph_audio_sample_t heph_audio_sample_t \endlink.
  *
  */
 
@@ -148,13 +148,13 @@ typedef float heph_audio_sample_t;
 #endif
 
 /**
- * the minimum API level required for OPENSL ES.
+ * The minimum API level required for OPENSL ES.
  *
  */
 #define HEPHAUDIO_ANDROID_OPENSL_MIN_API_LEVEL (21)
 
 /**
- * the minimum API level required for AAudio.
+ * The minimum API level required for AAudio.
  *
  */
 #define HEPHAUDIO_ANDROID_AAUDIO_MIN_API_LEVEL (26)
@@ -166,7 +166,7 @@ HEPH_API unsigned int GetVersionMinor();
 HEPH_API unsigned int GetVersionPatch();
 
 /**
- * converts decibel to gain (between -1 and 1).
+ * Converts decibel to gain (between -1 and 1).
  *
  */
 inline double DecibelToGain(double decibel) {
@@ -174,7 +174,7 @@ inline double DecibelToGain(double decibel) {
 }
 
 /**
- * converts gain (between -1 and 1) to decibel.
+ * Converts gain (between -1 and 1) to decibel.
  *
  */
 inline double GainToDecibel(double gain) {
@@ -182,7 +182,7 @@ inline double GainToDecibel(double gain) {
 }
 
 /**
- * converts semitone to cent.
+ * Converts semitone to cent.
  *
  */
 inline constexpr double SemitoneToCent(double semitone) {
@@ -190,7 +190,7 @@ inline constexpr double SemitoneToCent(double semitone) {
 }
 
 /**
- * converts semitone to octave.
+ * Converts semitone to octave.
  *
  */
 inline constexpr double SemitoneToOctave(double semitone) {
@@ -198,7 +198,7 @@ inline constexpr double SemitoneToOctave(double semitone) {
 }
 
 /**
- * converts cent to semitone.
+ * Converts cent to semitone.
  *
  */
 inline constexpr double CentToSemitone(double cent) {
@@ -206,7 +206,7 @@ inline constexpr double CentToSemitone(double cent) {
 }
 
 /**
- * converts cent to octave.
+ * Converts cent to octave.
  *
  */
 inline constexpr double CentToOctave(double cent) {
@@ -214,7 +214,7 @@ inline constexpr double CentToOctave(double cent) {
 }
 
 /**
- * converts octave to semitone.
+ * Converts octave to semitone.
  *
  */
 inline constexpr double OctaveToSemitone(double octave) {
@@ -222,7 +222,7 @@ inline constexpr double OctaveToSemitone(double octave) {
 }
 
 /**
- * converts octave to cent.
+ * Converts octave to cent.
  *
  */
 inline constexpr double OctaveToCent(double octave) {

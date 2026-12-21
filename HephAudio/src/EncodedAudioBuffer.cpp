@@ -68,6 +68,6 @@ void EncodedAudioBuffer::Add(const uint8_t* pData, size_t size) {
 }
 
 namespace Heph {
-// explicit instantiate for building shared libraries.
+// Explicit instantiation for building shared libraries.
 template class HEPH_API BufferBase<HephAudio::EncodedAudioBuffer, uint8_t>;
 }

@@ -11,7 +11,7 @@
 namespace Heph {
 #pragma region Event
 /**
- * @brief contains the results of the \link BufferOperatorEvents::OnResultCreated
+ * @brief Contains the results of the \link BufferOperatorEvents::OnResultCreated
  * BufferOperatorEvents::OnResultCreated \endlink event.
  *
  */
@@ -27,16 +27,16 @@ struct HEPH_API BufferOperatorResultCreatedEventArgs : public EventArgs {
 template<typename Lhs, typename Rhs>
 struct HEPH_API BufferOperatorEvents {
 	/**
-	 * invoked after the result object is created in non-assignment operators.
-	 * the result object is created via default constructor, hence the buffer must handle the
-	 * allocation with this event
+	 * Invoked after the result object is created in non-assignment operators.
+	 * The result object is created via default constructor, hence the buffer must handle the
+	 * allocation with this event.
 	 */
 	static inline Event OnResultCreated = Event();
 };
 #pragma endregion
 #pragma region Addition
 /**
- * @brief provides + and += operators to the buffer.
+ * @brief Provides + and += operators to the buffer.
  *
  */
 template<class Lhs, typename LhsData, typename Rhs = LhsData, typename RhsData = Rhs>
@@ -146,7 +146,7 @@ private:
 #pragma endregion
 #pragma region Subtraction
 /**
- * @brief provides - and -= operators to the buffer.
+ * @brief Provides - and -= operators to the buffer.
  *
  */
 template<class Lhs, typename LhsData, typename Rhs = LhsData, typename RhsData = Rhs>
@@ -302,7 +302,7 @@ private:
 #pragma endregion
 #pragma region Multiplication
 /**
- * @brief provides * and *= operators to the buffer.
+ * @brief Provides * and *= operators to the buffer.
  *
  */
 template<class Lhs, typename LhsData, typename Rhs = LhsData, typename RhsData = Rhs>
@@ -413,7 +413,7 @@ private:
 #pragma endregion
 #pragma region Division
 /**
- * @brief provides / and /= operators to the buffer.
+ * @brief Provides / and /= operators to the buffer.
  *
  */
 template<class Lhs, typename LhsData, typename Rhs = LhsData, typename RhsData = Rhs>
@@ -568,7 +568,7 @@ private:
 #pragma endregion
 #pragma region Arithmetic
 /**
- * @brief provides arithmetic operators to the buffer.
+ * @brief Provides arithmetic operators to the buffer.
  *
  */
 template<class Lhs, typename LhsData, typename Rhs = LhsData, typename RhsData = Rhs>
@@ -585,7 +585,7 @@ public:
 #pragma endregion
 #pragma region Unary Minus
 /**
- * @brief provides unary minus operator to the buffer.
+ * @brief Provides unary minus operator to the buffer.
  *
  */
 template<class Lhs, typename LhsData>

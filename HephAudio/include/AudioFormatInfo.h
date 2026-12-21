@@ -6,7 +6,7 @@
 /** @file */
 
 /**
- * creates an AudioFormatInfo instance with internal format.
+ * Creates an AudioFormatInfo instance with internal format.
  *
  */
 #define HEPHAUDIO_INTERNAL_FORMAT(chLayout, sampleRate) \
@@ -15,18 +15,18 @@
 
 namespace HephAudio {
 /**
- * @brief stores the properties of the audio signals
+ * @brief Stores the properties of the audio signals.
  *
  */
 struct HEPH_API AudioFormatInfo {
 	/**
-	 * tag of the format that audio data is encoded with.
+	 * Tag of the format that audio data is encoded with.
 	 *
 	 */
 	uint16_t formatTag;
 
 	/**
-	 * bit depth, the number of bits required to represent a sample.
+	 * Bit depth, the number of bits required to represent a sample.
 	 *
 	 */
 	uint16_t bitsPerSample;
@@ -35,20 +35,20 @@ struct HEPH_API AudioFormatInfo {
 	AudioChannelLayout channelLayout;
 
 	/**
-	 * samples per second, the number of samples required to represent a one-second-long audio
+	 * Samples per second, the number of samples required to represent a one-second-long audio
 	 * signal.
 	 *
 	 */
 	uint32_t sampleRate;
 
 	/**
-	 * bits per second, the number of bits required to represent a one-second-long audio signal.
+	 * Bits per second, the number of bits required to represent a one-second-long audio signal.
 	 *
 	 */
 	uint32_t bitRate;
 
 	/**
-	 * endianness of the audio samples.
+	 * Endianness of the audio samples.
 	 *
 	 */
 	Heph::Endian endian;
@@ -108,19 +108,19 @@ struct HEPH_API AudioFormatInfo {
 	bool operator!=(const AudioFormatInfo& rhs) const;
 
 	/**
-	 * calculates the size of an audio frame in bytes.
+	 * Calculates the size of an audio frame in bytes.
 	 *
 	 */
 	uint16_t FrameSize() const;
 
 	/**
-	 * calculates the number of bytes required to represent a one-second-long audio signal.
+	 * Calculates the number of bytes required to represent a one-second-long audio signal.
 	 *
 	 */
 	uint32_t ByteRate() const;
 
 	/**
-	 * calculates the bitrate of the PCM, IEEE_FLOAT, ALAW, and MULAW codecs.
+	 * Calculates the bitrate of the PCM, IEEE_FLOAT, ALAW, and MULAW codecs.
 	 *
 	 */
 	static uint32_t CalculateBitrate(const AudioFormatInfo& formatInfo);

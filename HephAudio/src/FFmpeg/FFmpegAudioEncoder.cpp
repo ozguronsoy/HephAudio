@@ -88,7 +88,7 @@ void FFmpegAudioEncoder::ChangeFile(const std::filesystem::path& newAudioFilePat
 
 void FFmpegAudioEncoder::CloseFile() {
 	if (this->IsFileOpen()) {
-		(void)avcodec_send_frame(this->avCodecContext, nullptr); // mark the stream as EOF
+		(void)avcodec_send_frame(this->avCodecContext, nullptr); // Mark the stream as EOF.
 		while (avcodec_receive_packet(this->avCodecContext, this->avPacket) >= 0) {
 			this->avPacket->pts = av_rescale_q(this->avPacket->pts, this->avCodecContext->time_base,
 					this->avStream->time_base);
@@ -208,7 +208,7 @@ void FFmpegAudioEncoder::Encode(const AudioBuffer& bufferToEncode) {
 							HEPHAUDIO_FFMPEG_GET_ERROR_MESSAGE(ret)));
 		} else if (ret < this->avFrame->nb_samples) {
 			(void)swr_convert(this->swrContext, this->avFrame->data, this->avFrame->nb_samples,
-					nullptr, 0); // flush the buffered samples
+					nullptr, 0); // Flush the buffered samples.
 		}
 
 		ret = avcodec_send_frame(this->avCodecContext, this->avFrame);
@@ -221,7 +221,7 @@ void FFmpegAudioEncoder::Encode(const AudioBuffer& bufferToEncode) {
 
 		ret = avcodec_receive_packet(this->avCodecContext, this->avPacket);
 		if (ret == AVERROR(EAGAIN)) {
-			// not enough samples to encode, send more frames to the encoder
+			// Not enough samples to encode, send more frames to the encoder.
 			this->avFrame->pts += this->avFrame->duration;
 			i += inputFrameCountToRead;
 			continue;
@@ -347,7 +347,7 @@ void FFmpegAudioEncoder::Encode(const AudioBuffer& inputBuffer, EncodedAudioBuff
 	avCodecContext->ch_layout = outputAVChLayout;
 
 	if (avCodecContext->codec_id == AV_CODEC_ID_MP3 &&
-			outputFormatInfo.bitRate == 0) // otherwise encoder calculates the duration wrong
+			outputFormatInfo.bitRate == 0) // Otherwise the duration is calculated wrong.
 	{
 		AudioFormatInfo tempFormatInfo = outputFormatInfo;
 		tempFormatInfo.bitRate = 128000;
@@ -419,7 +419,7 @@ void FFmpegAudioEncoder::Encode(const AudioBuffer& inputBuffer, EncodedAudioBuff
 							HEPHAUDIO_FFMPEG_GET_ERROR_MESSAGE(ret)));
 		} else if (ret < avFrame->nb_samples) {
 			(void)swr_convert(swrContext, avFrame->data, avFrame->nb_samples, nullptr,
-					0); // flush the buffered samples
+					0); // Flush the buffered samples.
 		}
 
 		ret = avcodec_send_frame(avCodecContext, avFrame);
@@ -436,7 +436,7 @@ void FFmpegAudioEncoder::Encode(const AudioBuffer& inputBuffer, EncodedAudioBuff
 
 		ret = avcodec_receive_packet(avCodecContext, avPacket);
 		if (ret == AVERROR(EAGAIN)) {
-			// not enough samples to encode, send more frames to the encoder
+			// Not enough samples to encode, send more frames to the encoder.
 			continue;
 		} else if (ret < 0) {
 			avcodec_free_context(&avCodecContext);
@@ -552,7 +552,7 @@ void FFmpegAudioEncoder::OpenFile(const std::filesystem::path& filePath,
 	this->avCodecContext->codec_type = AVMEDIA_TYPE_AUDIO;
 
 	if (this->avCodecContext->codec_id == AV_CODEC_ID_MP3 &&
-			this->outputFormatInfo.bitRate == 0) // otherwise encoder calculates the duration wrong
+			this->outputFormatInfo.bitRate == 0) // Otherwise the duration is calculated wrong.
 	{
 		this->outputFormatInfo.bitRate = 128000;
 	}

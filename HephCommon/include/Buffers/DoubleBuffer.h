@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief buffer for storing doubles.
+ * @brief Buffer for storing doubles.
  *
  */
 class HEPH_API DoubleBuffer final : public SignedArithmeticBuffer<DoubleBuffer, double> {

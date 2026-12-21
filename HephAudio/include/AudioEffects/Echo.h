@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief adds echo to the audio data.
+ * @brief Adds echo to the audio data.
  *
  */
 class HEPH_API Echo : public AudioEffect {
@@ -16,43 +16,43 @@ public:
 
 protected:
 	/**
-	 * number of times the audio data will be reflected.
+	 * Number of times the audio data will be reflected.
 	 *
 	 */
 	size_t reflectionCount;
 
 	/**
-	 * elapsed time, in seconds, between the start of each reflection.
+	 * Elapsed time, in seconds, between the start of each reflection.
 	 *
 	 */
 	double reflectionDelay;
 
 	/**
-	 * the factor which echo data will be multiplied by between each reflection.
+	 * The factor which echo data will be multiplied by between each reflection.
 	 *
 	 */
 	double decayFactor;
 
 	/**
-	 * start time, in seconds, of the audio data that will be used as echo.
+	 * Start time, in seconds, of the audio data that will be used as echo.
 	 *
 	 */
 	double echoStart;
 
 	/**
-	 * duration of the audio data, in seconds, that will be used as echo.
+	 * Duration of the audio data, in seconds, that will be used as echo.
 	 *
 	 */
 	double echoDuration;
 
 	/**
-	 * past samples required for real-time processing.
+	 * Past samples required for real-time processing.
 	 *
 	 */
 	AudioBuffer pastSamples;
 
 	/**
-	 * for real-time processing.
+	 * For real-time processing.
 	 *
 	 */
 	size_t currentIndex;
@@ -82,13 +82,13 @@ public:
 	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * gets the reflection count.
+	 * Gets the reflection count.
 	 *
 	 */
 	virtual size_t GetReflectionCount() const;
 
 	/**
-	 * sets the reflection count.
+	 * Sets the reflection count.
 	 *
 	 * @param reflectionCount @copydetails reflectionCount
 	 *
@@ -96,13 +96,13 @@ public:
 	virtual void SetReflectionCount(size_t reflectionCount);
 
 	/**
-	 * gets the reflection delay.
+	 * Gets the reflection delay.
 	 *
 	 */
 	virtual double GetReflectionDelay() const;
 
 	/**
-	 * sets the reflection delay.
+	 * Sets the reflection delay.
 	 *
 	 * @param reflectionDelay @copydetails reflectionDelay
 	 *
@@ -110,13 +110,13 @@ public:
 	virtual void SetReflectionDelay(double reflectionDelay);
 
 	/**
-	 * gets the decay factor.
+	 * Gets the decay factor.
 	 *
 	 */
 	virtual double GetDecayFactor() const;
 
 	/**
-	 * sets the decay factor.
+	 * Sets the decay factor.
 	 *
 	 * @param decayFactor @copydetails decayFactor
 	 *
@@ -124,13 +124,13 @@ public:
 	virtual void SetDecayFactor(double decayFactor);
 
 	/**
-	 * gets the echo start.
+	 * Gets the echo start.
 	 *
 	 */
 	virtual double GetEchoStart() const;
 
 	/**
-	 * sets the echo start.
+	 * Sets the echo start.
 	 *
 	 * @param echoStart @copydetails echoStart
 	 *
@@ -138,13 +138,13 @@ public:
 	virtual void SetEchoStart(double echoStart);
 
 	/**
-	 * gets the echo duration.
+	 * Gets the echo duration.
 	 *
 	 */
 	virtual double GetEchoDuration() const;
 
 	/**
-	 * sets the echo duration.
+	 * Sets the echo duration.
 	 *
 	 * @param echoDuration @copydetails echoDuration
 	 *

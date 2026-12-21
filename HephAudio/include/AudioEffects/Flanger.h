@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief delays the audio data and mixes the result with the input signal.
+ * @brief Delays the audio data and mixes the result with the input signal.
  * The amount of delay applied changes periodically.
  */
 class HEPH_API Flanger : public ModulationEffect {
@@ -16,17 +16,17 @@ public:
 
 protected:
 	/**
-	 * constant delay in milliseconds.
+	 * Constant delay in milliseconds.
 	 */
 	double constantDelay;
 
 	/**
-	 * maximum value of the variable delay in milliseconds.
+	 * Maximum value of the variable delay in milliseconds.
 	 */
 	double variableDelay;
 
 	/**
-	 * past samples required for real-time processing.
+	 * Past samples required for real-time processing.
 	 */
 	AudioBuffer pastSamples;
 
@@ -51,26 +51,26 @@ public:
 	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * gets the constant delay in milliseconds.
+	 * Gets the constant delay in milliseconds.
 	 *
 	 */
 	virtual double GetConstantDelay() const;
 
 	/**
-	 * sets the constant delay in milliseconds.
+	 * Sets the constant delay in milliseconds.
 	 *
 	 * @param constantDelay @copydetails constantDelay
 	 */
 	virtual void SetConstantDelay(double constantDelay);
 
 	/**
-	 * gets the variable delay in milliseconds.
+	 * Gets the variable delay in milliseconds.
 	 *
 	 */
 	virtual double GetVariableDelay() const;
 
 	/**
-	 * sets the variable delay in milliseconds.
+	 * Sets the variable delay in milliseconds.
 	 *
 	 * @param variableDelay @copydetails variableDelay
 	 */
@@ -81,9 +81,9 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 
 	/**
-	 * calculates the number of past samples required.
+	 * Calculates the number of past samples required.
 	 *
-	 * @param inputBuffer contains the dry data.
+	 * @param inputBuffer Contains the dry data.
 	 *
 	 */
 	virtual size_t CalculatePastSamplesSize(const AudioBuffer& inputBuffer) const;

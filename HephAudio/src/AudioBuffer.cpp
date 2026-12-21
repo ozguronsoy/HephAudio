@@ -263,7 +263,7 @@ void AudioBuffer::ResultCreatedEventHandlerBuffer(const EventParams& params) {
 }
 
 namespace Heph {
-// explicit instantiate for building shared libraries.
+// Explicit instantiation for building shared libraries.
 template class HEPH_API BufferBase<HephAudio::AudioBuffer, heph_audio_sample_t>;
 template class HEPH_API ArithmeticBuffer<HephAudio::AudioBuffer, heph_audio_sample_t>;
 template class HEPH_API SignedArithmeticBuffer<HephAudio::AudioBuffer, heph_audio_sample_t>;

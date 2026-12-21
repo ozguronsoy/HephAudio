@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Lanczos window.
+ * @brief Generates Lanczos window.
  *
  */
 class HEPH_API LanczosWindow final : public Window {

@@ -7,13 +7,13 @@
 
 namespace HephAudio {
 /**
- * @brief changes the pitch without changing the playback speed.
+ * @brief Changes the pitch without changing the playback speed.
  *
  */
 class HEPH_API PitchShifter : public OlaEffect {
 protected:
 	/**
-	 * frequency multiplier.
+	 * Frequency multiplier.
 	 *
 	 */
 	double pitchFactor;
@@ -28,9 +28,9 @@ public:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param toneChange in semitones. Positive value raises the pitch, negative value lowers it.
-	 * @param hopSize @copydetalis hopSize
-	 * @param wnd @copydetalis wnd
+	 * @param toneChange In semitones. Positive value raises the pitch, negative value lowers it.
+	 * @param hopSize @copydetails hopSize
+	 * @param wnd @copydetails wnd
 	 *
 	 */
 	PitchShifter(double toneChange, size_t hopSize, const Window& wnd);
@@ -41,15 +41,15 @@ public:
 	virtual std::string Name() const override;
 
 	/**
-	 * gets the tone change in semitones.
+	 * Gets the tone change in semitones.
 	 *
 	 */
 	virtual double GetToneChange() const;
 
 	/**
-	 * sets the tone change in semitones.
+	 * Sets the tone change in semitones.
 	 *
-	 * @param toneChange in semitones. Positive value raises the pitch, negative value lowers it.
+	 * @param toneChange In semitones. Positive value raises the pitch, negative value lowers it.
 	 *
 	 */
 	virtual void SetToneChange(double toneChange);

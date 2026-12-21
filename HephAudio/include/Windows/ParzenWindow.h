@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Parzen window.
+ * @brief Generates Parzen window.
  *
  */
 class HEPH_API ParzenWindow final : public Window {

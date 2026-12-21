@@ -13,7 +13,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief base class for classes that interact with the Android audio APIs.
+ * @brief Base class for classes that interact with the Android audio APIs.
  *
  */
 class HEPH_API AndroidAudioBase : public NativeAudio {
@@ -26,7 +26,7 @@ protected:
 
 public:
 	/**
-	 * pointer to the Java virtual machine.
+	 * Pointer to the Java virtual machine.
 	 *
 	 */
 	static JavaVM* jvm;

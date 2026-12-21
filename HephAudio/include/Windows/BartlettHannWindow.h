@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Bartlett-Hann window.
+ * @brief Generates Bartlett-Hann window.
  *
  */
 class HEPH_API BartlettHannWindow final : public Window {

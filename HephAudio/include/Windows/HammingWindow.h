@@ -7,7 +7,7 @@
 
 namespace HephAudio {
 /**
- * @brief generates Hamming window.
+ * @brief Generates Hamming window.
  *
  */
 class HEPH_API HammingWindow final : public Window {

@@ -12,7 +12,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief uses CoreAudio
+ * @brief Uses CoreAudio.
  *
  */
 class HEPH_API AppleAudio final : public NativeAudio {

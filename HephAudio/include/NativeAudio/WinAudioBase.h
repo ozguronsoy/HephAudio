@@ -16,7 +16,7 @@
 namespace HephAudio {
 namespace Native {
 /**
- * @brief base class for classes that interact with the Windows audio APIs.
+ * @brief Base class for classes that interact with the Windows audio APIs.
  *
  */
 class HEPH_API WinAudioBase : public NativeAudio {
@@ -32,25 +32,25 @@ public:
 
 protected:
 	/**
-	 * initializes COM.
+	 * Initializes COM.
 	 *
 	 */
 	void InitializeCOM() const;
 
 	/**
-	 * converts WAVEFORMATEXTENSIBLE to AudioFormatInfo.
+	 * Converts WAVEFORMATEXTENSIBLE to AudioFormatInfo.
 	 *
 	 */
 	static AudioFormatInfo WFX2AFI(const WAVEFORMATEXTENSIBLE& wfx);
 
 	/**
-	 * converts AudioFormatInfo to WAVEFORMATEXTENSIBLE.
+	 * Converts AudioFormatInfo to WAVEFORMATEXTENSIBLE.
 	 *
 	 */
 	static WAVEFORMATEXTENSIBLE AFI2WFX(const AudioFormatInfo& afi);
 
 	/**
-	 * gets the COM error message that corresponds to the HRESULT.
+	 * Gets the COM error message that corresponds to the HRESULT.
 	 *
 	 */
 	static std::string GetComErrorMessage(HRESULT hr);

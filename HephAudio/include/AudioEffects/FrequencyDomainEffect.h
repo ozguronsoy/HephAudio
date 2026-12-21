@@ -9,7 +9,7 @@
 
 namespace HephAudio {
 /**
- * @brief base class for effects that are computed in the frequency domain.
+ * @brief Base class for effects that are computed in the frequency domain.
  *
  */
 class HEPH_API FrequencyDomainEffect : public OlaEffect {

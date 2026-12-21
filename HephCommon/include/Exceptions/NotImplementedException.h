@@ -7,7 +7,7 @@
 
 namespace Heph {
 /**
- * @brief raised when a method or a class is not fully implemented yet.
+ * @brief Raised when a method or a class is not fully implemented yet.
  *
  */
 class HEPH_API NotImplementedException : public Exception {

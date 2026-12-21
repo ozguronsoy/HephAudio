@@ -160,7 +160,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameCount) {
 			frameCount, outputFormatInfo.channelLayout, outputFormatInfo.sampleRate);
 	AVStream* avStream = this->avFormatContext->streams[this->audioStreamIndex];
 
-	// convert the decoded data to inner format
+	// Convert the decoded data to the internal format.
 	(void)av_opt_set_chlayout(this->swrContext, "in_chlayout", &avStream->codecpar->ch_layout, 0);
 	(void)av_opt_set_int(this->swrContext, "in_sample_rate", avStream->codecpar->sample_rate, 0);
 	(void)av_opt_set_sample_fmt(
@@ -174,7 +174,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameCount) {
 	}
 
 	while (readFrameCount < frameCount) {
-		// get the next frame from file
+		// Get the next frame from the file.
 		ret = av_read_frame(this->avFormatContext, this->avPacket);
 		if (ret == AVERROR_EOF) {
 			HEPHAUDIO_LOG("EOF, no more frames to read.", HEPH_CL_INFO);
@@ -185,7 +185,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameCount) {
 		}
 
 		if (this->avPacket->stream_index == this->audioStreamIndex) {
-			// send the packet to the decoder
+			// Send the packet to the decoder.
 			ret = avcodec_send_packet(this->avCodecContext, this->avPacket);
 			if (ret == AVERROR_EOF) {
 				av_packet_unref(this->avPacket);
@@ -275,7 +275,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameIndex, size_t frameCount) {
 			frameCount, outputFormatInfo.channelLayout, outputFormatInfo.sampleRate);
 	AVStream* avStream = this->avFormatContext->streams[this->audioStreamIndex];
 
-	// convert the decoded data to inner format
+	// Convert the decoded data to the internal format.
 	(void)av_opt_set_chlayout(this->swrContext, "in_chlayout", &avStream->codecpar->ch_layout, 0);
 	(void)av_opt_set_int(this->swrContext, "in_sample_rate", avStream->codecpar->sample_rate, 0);
 	(void)av_opt_set_sample_fmt(
@@ -289,7 +289,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameIndex, size_t frameCount) {
 	}
 
 	while (readFrameCount < frameCount) {
-		// get the next frame from file
+		// Get the next frame from the file.
 		ret = av_read_frame(this->avFormatContext, this->avPacket);
 		if (ret == AVERROR_EOF) {
 			HEPHAUDIO_LOG("EOF, no more frames to read.", HEPH_CL_INFO);
@@ -300,7 +300,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameIndex, size_t frameCount) {
 		}
 
 		if (this->avPacket->stream_index == this->audioStreamIndex) {
-			// send the packet to the decoder
+			// Send the packet to the decoder.
 			ret = avcodec_send_packet(this->avCodecContext, this->avPacket);
 			if (ret == AVERROR_EOF) {
 				av_packet_unref(this->avPacket);
@@ -317,7 +317,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(size_t frameIndex, size_t frameCount) {
 				size_t currentFrameCount = this->avFrame->nb_samples;
 				size_t currentFramesToRead = currentFrameCount;
 				if (currentFrameCount > 0) {
-					// prevent overflow
+					// Prevent overflow.
 					if (frameIndex > 0) {
 						if (frameIndex >= currentFrameCount) {
 							currentFrameCount =
@@ -477,7 +477,7 @@ AudioBuffer FFmpegAudioDecoder::Decode(const EncodedAudioBuffer& encodedBuffer) 
 						HEPHAUDIO_FFMPEG_GET_ERROR_MESSAGE(ret)));
 	}
 
-	// avcodec_open2 may change the sample_rate and sample_fmt
+	// Opening the codec may change sample_rate and sample_fmt.
 	(void)av_opt_set_chlayout(swrContext, "in_chlayout", &avCodecContext->ch_layout, 0);
 	(void)av_opt_set_int(swrContext, "in_sample_rate", avCodecContext->sample_rate, 0);
 	(void)av_opt_set_sample_fmt(swrContext, "in_sample_fmt", avCodecContext->sample_fmt, 0);
@@ -582,7 +582,7 @@ void FFmpegAudioDecoder::OpenFile(const std::filesystem::path& filePath) {
 						"FFmpeg", HEPHAUDIO_FFMPEG_GET_ERROR_MESSAGE(ret)));
 	}
 
-	// Calculate duration of audio data in frames
+	// Calculate the duration of the audio data in frames.
 	this->audioStreamIndex = FFmpegAudioDecoder::AUDIO_STREAM_INDEX_NOT_FOUND;
 	AVStream* avStream = nullptr;
 	for (size_t i = 0; i < this->avFormatContext->nb_streams; i++) {
@@ -602,7 +602,7 @@ void FFmpegAudioDecoder::OpenFile(const std::filesystem::path& filePath) {
 				this, NotFoundException(HEPH_FUNC, "No audio stream found."));
 	}
 
-	// Initialize swr context
+	// Initialize the swr context.
 	this->swrContext = swr_alloc();
 	if (this->swrContext == nullptr) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(
@@ -614,7 +614,7 @@ void FFmpegAudioDecoder::OpenFile(const std::filesystem::path& filePath) {
 	(void)av_opt_set_sample_fmt(
 			this->swrContext, "out_sample_fmt", HEPHAUDIO_FFMPEG_INTERNAL_SAMPLE_FMT, 0);
 
-	// Initialize codec for decoding
+	// Initialize the codec for decoding.
 	const AVCodec* avCodec = avcodec_find_decoder(
 			this->avFormatContext->streams[audioStreamIndex]->codecpar->codec_id);
 	if (avCodec == nullptr) {
@@ -650,7 +650,7 @@ void FFmpegAudioDecoder::OpenFile(const std::filesystem::path& filePath) {
 						HEPHAUDIO_FFMPEG_GET_ERROR_MESSAGE(ret)));
 	}
 
-	// allocate frame and packet
+	// Allocate the frame and packet.
 	this->avFrame = av_frame_alloc();
 	if (this->avFrame == nullptr) {
 		this->CloseFile();
@@ -693,9 +693,8 @@ int FFmpegAudioDecoder::SeekFrame(size_t& frameIndex) {
 	}
 	avcodec_flush_buffers(this->avCodecContext);
 
-	// calculate frameIndex relative to the packet pos
-	// and how many packets to skip after seek (seek does not always find the packet we are looking
-	// for)
+	// Calculate frameIndex relative to the packet position, and how many packets to skip after
+	// seeking (seeking does not always find the packet we are looking for).
 	size_t skippedPacketCount = -1;
 	size_t packetDuration = 0;
 	size_t deltaFrameIndex = 0;
@@ -732,7 +731,7 @@ int FFmpegAudioDecoder::SeekFrame(size_t& frameIndex) {
 
 	frameIndex = deltaFrameIndex;
 
-	// seek again and skip the unnecessary packets
+	// Seek again and skip the unnecessary packets.
 	ret = avformat_seek_file(this->avFormatContext, this->audioStreamIndex, INT64_MIN, timestamp,
 			timestamp, SEEK_FLAGS);
 	if (ret < 0) {

@@ -12,7 +12,7 @@ namespace Heph {
 enum BufferFlags {
 	None = 0,
 	/**
-	 * @brief do not initialize the elements after allocating memory.<br>
+	 * @brief Do not initialize the elements after allocating memory.<br>
 	 * used in constructors.
 	 *
 	 */
@@ -20,7 +20,7 @@ enum BufferFlags {
 };
 
 /**
- * @brief base class for buffers. Provides basic buffer operations and methods.
+ * @brief Base class for buffers. Provides basic buffer operations and methods.
  *
  * @tparam Tself Type of the final buffer that inherits from this class (CRTP).
  * @tparam Tdata Type of the data the buffer stores.
@@ -34,13 +34,13 @@ class HEPH_API BufferBase {
 
 protected:
 	/**
-	 * pointer to the first element of the buffer, or nullptr if the buffer is empty.
+	 * Pointer to the first element of the buffer, or nullptr if the buffer is empty.
 	 *
 	 */
 	Tdata* pData;
 
 	/**
-	 * number of elements the buffer stores.
+	 * Number of elements the buffer stores.
 	 *
 	 */
 	size_t size;
@@ -52,7 +52,7 @@ protected:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param size number of elements the buffer will store.
+	 * @param size Number of elements the buffer will store.
 	 */
 	explicit BufferBase(size_t size) : pData(nullptr), size(size) {
 		if (this->size > 0) {
@@ -63,8 +63,8 @@ protected:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param size number of elements the buffer will store.
-	 * @param flags flags.
+	 * @param size Number of elements the buffer will store.
+	 * @param flags Flags.
 	 */
 	BufferBase(size_t size, BufferFlags flags) : pData(nullptr), size(size) {
 		if (this->size > 0) {
@@ -78,7 +78,7 @@ protected:
 	/**
 	 * @copydoc constructor
 	 *
-	 * @param rhs a list of elements the buffer will store.
+	 * @param rhs A list of elements the buffer will store.
 	 */
 	BufferBase(const std::initializer_list<Tdata>& rhs) : pData(nullptr), size(rhs.size()) {
 		if (this->size > 0) {
@@ -153,9 +153,9 @@ public:
 	}
 
 	/**
-	 * creates a copy of the current buffer that is shifted to the left.
+	 * Creates a copy of the current buffer that is shifted to the left.
 	 *
-	 * @param rhs number of elements to shift.
+	 * @param rhs Number of elements to shift.
 	 *
 	 */
 	virtual Tself operator<<(size_t rhs) const {
@@ -182,9 +182,9 @@ public:
 	}
 
 	/**
-	 * shifts the current buffer to the left.
+	 * Shifts the current buffer to the left.
 	 *
-	 * @param rhs number of elements to shift.
+	 * @param rhs Number of elements to shift.
 	 */
 	virtual Tself& operator<<=(size_t rhs) {
 		if (rhs >= this->size) {
@@ -199,9 +199,9 @@ public:
 	}
 
 	/**
-	 * creates a copy of the current buffer that is shifted to the right.
+	 * Creates a copy of the current buffer that is shifted to the right.
 	 *
-	 * @param rhs number of elements to shift.
+	 * @param rhs Number of elements to shift.
 	 *
 	 */
 	virtual Tself operator>>(size_t rhs) const {
@@ -228,9 +228,9 @@ public:
 	}
 
 	/**
-	 * shifts the current buffer to the right.
+	 * Shifts the current buffer to the right.
 	 *
-	 * @param rhs number of elements to shift.
+	 * @param rhs Number of elements to shift.
 	 */
 	virtual Tself& operator>>=(size_t rhs) {
 		if (rhs >= this->size) {
@@ -254,8 +254,8 @@ public:
 	}
 
 	/**
-	 * gets the element at the provided index.
-	 * @note this method does not check if the index is valid, use \link Heph::BufferBase::At At
+	 * Gets the element at the provided index.
+	 * @note This method does not check if the index is valid, use \link Heph::BufferBase::At At
 	 * \endlink method for error checking.
 	 *
 	 */
@@ -264,7 +264,7 @@ public:
 	}
 
 	/**
-	 * gets the number of elements stored.
+	 * Gets the number of elements stored.
 	 *
 	 */
 	size_t Size() const {
@@ -272,7 +272,7 @@ public:
 	}
 
 	/**
-	 * gets the size of the buffer in bytes.
+	 * Gets the size of the buffer in bytes.
 	 *
 	 */
 	size_t SizeAsByte() const {
@@ -280,7 +280,7 @@ public:
 	}
 
 	/**
-	 * gets the element at the provided index.
+	 * Gets the element at the provided index.
 	 *
 	 */
 	Tdata& At(size_t index) const {
@@ -292,16 +292,16 @@ public:
 	}
 
 	/**
-	 * checks whether the buffer is empty.
+	 * Checks whether the buffer is empty.
 	 *
-	 * @return true if the buffer is empty, otherwise false.
+	 * @return True if the buffer is empty, otherwise false.
 	 */
 	virtual bool IsEmpty() const {
 		return this->pData == nullptr || this->size == 0;
 	}
 
 	/**
-	 * sets all elements to their default value.
+	 * Sets all elements to their default value.
 	 *
 	 */
 	virtual void Reset() {
@@ -311,7 +311,7 @@ public:
 	}
 
 	/**
-	 * releases the resources.
+	 * Releases the resources.
 	 *
 	 */
 	virtual void Release() {
@@ -323,10 +323,10 @@ public:
 	}
 
 	/**
-	 * gets the desired part of the buffer as a new instance.
+	 * Gets the desired part of the buffer as a new instance.
 	 *
-	 * @param index index of the first element of the sub buffer.
-	 * @param size number of elements the sub buffer will store.
+	 * @param index Index of the first element of the sub buffer.
+	 * @param size Number of elements the sub buffer will store.
 	 *
 	 */
 	virtual Tself SubBuffer(size_t index, size_t size) const {
@@ -340,9 +340,9 @@ public:
 	}
 
 	/**
-	 * adds the elements of the \a rhs to the start of the current buffer.
+	 * Adds the elements of the \a rhs to the start of the current buffer.
 	 *
-	 * @param rhs the buffer whose elements will be added.
+	 * @param rhs The buffer whose elements will be added.
 	 *
 	 */
 	virtual void Prepend(const Tself& rhs) {
@@ -352,9 +352,9 @@ public:
 	}
 
 	/**
-	 * adds the elements of the \a rhs to the end of the current buffer.
+	 * Adds the elements of the \a rhs to the end of the current buffer.
 	 *
-	 * @param rhs the buffer whose elements will be added.
+	 * @param rhs The buffer whose elements will be added.
 	 *
 	 */
 	virtual void Append(const Tself& rhs) {
@@ -364,9 +364,9 @@ public:
 	}
 
 	/**
-	 * adds the elements of the \a rhs to the provided position of the current buffer.
+	 * Adds the elements of the \a rhs to the provided position of the current buffer.
 	 *
-	 * @param rhs the buffer whose elements will be added.
+	 * @param rhs The buffer whose elements will be added.
 	 *
 	 */
 	virtual void Insert(const Tself& rhs, size_t index) {
@@ -376,10 +376,10 @@ public:
 	}
 
 	/**
-	 * removes the desired portion of the buffer.
+	 * Removes the desired portion of the buffer.
 	 *
-	 * @param index index of the first element that will be removed.
-	 * @param size number of elements to remove.
+	 * @param index Index of the first element that will be removed.
+	 * @param size Number of elements to remove.
 	 *
 	 */
 	virtual void Cut(size_t index, size_t size) {
@@ -390,10 +390,10 @@ public:
 	}
 
 	/**
-	 * replaces the desired portion of the buffer with the contents of the \a rhs.
+	 * Replaces the desired portion of the buffer with the contents of the \a rhs.
 	 *
-	 * @param rhs the buffer whose elements will be used to replace the current buffer's elements.
-	 * @param index index of the first element that will be replaced.
+	 * @param rhs The buffer whose elements will be used to replace the current buffer's elements.
+	 * @param index Index of the first element that will be replaced.
 	 *
 	 */
 	virtual void Replace(const Tself& rhs, size_t index) {
@@ -401,11 +401,11 @@ public:
 	}
 
 	/**
-	 * replaces the desired portion of the buffer with the contents of the \a rhs.
+	 * Replaces the desired portion of the buffer with the contents of the \a rhs.
 	 *
-	 * @param rhs the buffer whose elements will be used to replace the current buffer's elements.
-	 * @param index index of the first element that will be replaced.
-	 * @param size number of elements to replace.
+	 * @param rhs The buffer whose elements will be used to replace the current buffer's elements.
+	 * @param index Index of the first element that will be replaced.
+	 * @param size Number of elements to replace.
 	 *
 	 */
 	virtual void Replace(const Tself& rhs, size_t index, size_t size) {
@@ -420,7 +420,7 @@ public:
 	}
 
 	/**
-	 * changes the size of the buffer.<br>
+	 * Changes the size of the buffer.<br>
 	 * if new size is less than the old, excess elements from the end will be removed.
 	 *
 	 */
@@ -445,7 +445,7 @@ public:
 	}
 
 	/**
-	 * reverses the buffer (first element to last and vice versa).
+	 * Reverses the buffer (first element to last and vice versa).
 	 *
 	 */
 	virtual void Reverse() {
@@ -456,7 +456,7 @@ public:
 	}
 
 	/**
-	 * gets the pointer to the first element if buffer is not empty, otherwise nullptr.
+	 * Gets the pointer to the first element if buffer is not empty, otherwise nullptr.
 	 *
 	 */
 	Tdata* begin() const {
@@ -464,7 +464,7 @@ public:
 	}
 
 	/**
-	 * gets the pointer to the end of the buffer (not the last element!) if buffer is not empty,
+	 * Gets the pointer to the end of the buffer (not the last element!) if buffer is not empty,
 	 * otherwise nullptr.
 	 *
 	 */
@@ -474,20 +474,20 @@ public:
 
 protected:
 	/**
-	 * calculates the size in bytes.
+	 * Calculates the size in bytes.
 	 *
-	 * @param size number of elements.
+	 * @param size Number of elements.
 	 */
 	static size_t SizeAsByte(size_t size) {
 		return size * sizeof(Tdata);
 	}
 
 	/**
-	 * initializes the provided memory region.
-	 * @note this will be used for the classes and structs.
+	 * Initializes the provided memory region.
+	 * @note This will be used for the classes and structs.
 	 *
-	 * @param pData start of the memory region.
-	 * @param pDataEnd end of the memory region.
+	 * @param pData Start of the memory region.
+	 * @param pDataEnd End of the memory region.
 	 */
 	template<typename U = Tdata>
 	static typename std::enable_if<std::is_class<U>::value>::type Initialize(
@@ -498,11 +498,11 @@ protected:
 	}
 
 	/**
-	 * initializes the provided memory region.
-	 * @note this will be used for the primitive types (int, float, enum...).
+	 * Initializes the provided memory region.
+	 * @note This will be used for the primitive types (int, float, enum...).
 	 *
-	 * @param pData start of the memory region.
-	 * @param pDataEnd end of the memory region.
+	 * @param pData Start of the memory region.
+	 * @param pDataEnd End of the memory region.
 	 */
 	template<typename U = Tdata>
 	static typename std::enable_if<!std::is_class<U>::value>::type Initialize(
@@ -511,10 +511,10 @@ protected:
 	}
 
 	/**
-	 * allocates memory and initializes it.
+	 * Allocates memory and initializes it.
 	 *
-	 * @param size_byte number of bytes to allocate.
-	 * @return pointer to the allocated memory.
+	 * @param size_byte Number of bytes to allocate.
+	 * @return Pointer to the allocated memory.
 	 *
 	 */
 	static Tdata* Allocate(size_t size_byte) {
@@ -524,10 +524,10 @@ protected:
 	}
 
 	/**
-	 * allocates memory but does not initialize it.
+	 * Allocates memory but does not initialize it.
 	 *
-	 * @param size_byte number of bytes to allocate.
-	 * @return pointer to the allocated memory.
+	 * @param size_byte Number of bytes to allocate.
+	 * @return Pointer to the allocated memory.
 	 *
 	 */
 	static Tdata* AllocateUninitialized(size_t size_byte) {

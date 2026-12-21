@@ -341,7 +341,7 @@ bool AppleAudio::EnumerateAudioDevices() {
 				}
 				CFRelease(cfs);
 				device.name = sourceName.SubString(
-						0, strlen(sourceName.c_str())); // get rid of the extra '\0' characters
+						0, strlen(sourceName.c_str())); // Get rid of the extra '\0' characters.
 
 				device.type = deviceType;
 				device.isDefault = (j == 0 &&
@@ -394,7 +394,7 @@ bool AppleAudio::EnumerateAudioDevices() {
 				}
 				CFRelease(cfs);
 				device.name = device.name.SubString(
-						0, strlen(device.name.c_str())); // get rid of the extra '\0' characters
+						0, strlen(device.name.c_str())); // Get rid of the extra '\0' characters.
 				device.isDefault =
 						(deviceIDs[i] == defaultRenderID || deviceIDs[i] == defaultCaptureID);
 
