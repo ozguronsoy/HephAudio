@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_ECHO_H
+#define HEPHAUDIO_AUDIOEFFECTS_ECHO_H
 #include "HephAudioShared.h"
 #include "AudioEffect.h"
 
@@ -155,3 +156,5 @@ protected:
 			size_t frameCount) override;
 };
 }
+
+#endif

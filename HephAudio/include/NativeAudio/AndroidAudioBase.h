@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_ANDROIDAUDIOBASE_H
+#define HEPHAUDIO_NATIVEAUDIO_ANDROIDAUDIOBASE_H
 #ifdef __ANDROID__
 #include "NativeAudio.h"
 #include "AudioEvents/AudioDeviceEventArgs.h"
@@ -47,4 +48,6 @@ protected:
 };
 }
 }
+#endif
+
 #endif

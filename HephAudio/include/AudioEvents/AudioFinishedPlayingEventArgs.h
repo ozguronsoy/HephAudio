@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIOFINISHEDPLAYINGEVENTARGS_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIOFINISHEDPLAYINGEVENTARGS_H
 #include "HephAudioShared.h"
 #include "AudioEventArgs.h"
 #include "AudioObject.h"
@@ -26,3 +27,5 @@ struct HEPH_API AudioFinishedPlayingEventArgs : public AudioEventArgs {
 	AudioFinishedPlayingEventArgs(Native::NativeAudio* pNativeAudio, AudioObject* pAudioObject);
 };
 }
+
+#endif

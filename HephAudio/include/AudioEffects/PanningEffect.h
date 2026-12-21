@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_PANNINGEFFECT_H
+#define HEPHAUDIO_AUDIOEFFECTS_PANNINGEFFECT_H
 #include "HephAudioShared.h"
 #include "AudioEffect.h"
 
@@ -58,3 +59,5 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 };
 }
+
+#endif

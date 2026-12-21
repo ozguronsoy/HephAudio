@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EVENTPARAMS_H
+#define HEPHCOMMON_EVENTPARAMS_H
 #include "HephShared.h"
 #include "EventArgs.h"
 #include "EventResult.h"
@@ -39,3 +40,5 @@ struct HEPH_API EventParams final {
 			: pArgs(nullptr), pResult(nullptr), userEventArgs(userEventArgs) {}
 };
 }
+
+#endif

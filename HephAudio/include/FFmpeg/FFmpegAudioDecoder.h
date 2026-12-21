@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_FFMPEG_FFMPEGAUDIODECODER_H
+#define HEPHAUDIO_FFMPEG_FFMPEGAUDIODECODER_H
 #include "HephAudioShared.h"
 #include "FFmpegAudioShared.h"
 #include "IAudioDecoder.h"
@@ -62,3 +63,5 @@ private:
 	int SeekFrame(size_t& frameIndex);
 };
 }
+
+#endif

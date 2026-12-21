@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_ENCODEDAUDIOBUFFER_H
+#define HEPHAUDIO_ENCODEDAUDIOBUFFER_H
 #include "HephAudioShared.h"
 #include "Buffers/BufferBase.h"
 #include "AudioFormatInfo.h"
@@ -90,3 +91,5 @@ public:
 	void Add(const uint8_t* pData, size_t size);
 };
 }
+
+#endif

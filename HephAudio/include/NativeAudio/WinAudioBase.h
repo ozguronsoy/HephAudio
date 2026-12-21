@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_WINAUDIOBASE_H
+#define HEPHAUDIO_NATIVEAUDIO_WINAUDIOBASE_H
 #if defined(_WIN32)
 #include "HephAudioShared.h"
 #include "NativeAudio.h"
@@ -56,4 +57,6 @@ protected:
 };
 }
 }
+#endif
+
 #endif

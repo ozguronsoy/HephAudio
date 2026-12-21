@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIOCAPTUREEVENTARGS_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIOCAPTUREEVENTARGS_H
 #include "HephAudioShared.h"
 #include "AudioEventArgs.h"
 #include "AudioBuffer.h"
@@ -26,3 +27,5 @@ struct HEPH_API AudioCaptureEventArgs : public AudioEventArgs {
 	AudioCaptureEventArgs(Native::NativeAudio* pNativeAudio, AudioBuffer& captureBuffer);
 };
 }
+
+#endif

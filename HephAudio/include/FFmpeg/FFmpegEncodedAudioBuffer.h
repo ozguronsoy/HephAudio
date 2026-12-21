@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_FFMPEG_FFMPEGENCODEDAUDIOBUFFER_H
+#define HEPHAUDIO_FFMPEG_FFMPEGENCODEDAUDIOBUFFER_H
 #include "HephAudioShared.h"
 #include "EncodedAudioBuffer.h"
 #include "FFmpegAudioShared.h"
@@ -107,3 +108,5 @@ public:
 	AVPacket** end() const;
 };
 }
+
+#endif

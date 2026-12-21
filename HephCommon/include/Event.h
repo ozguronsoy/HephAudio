@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EVENT_H
+#define HEPHCOMMON_EVENT_H
 #include "HephShared.h"
 #include "EventArgs.h"
 #include "EventResult.h"
@@ -119,3 +120,5 @@ public:
 	void Invoke(EventArgs* pArgs, EventResult* pResult) const;
 };
 }
+
+#endif

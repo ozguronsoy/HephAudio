@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_WINDOWS_HANNWINDOW_H
+#define HEPHAUDIO_WINDOWS_HANNWINDOW_H
 #include "HephAudioShared.h"
 #include "Window.h"
 
@@ -24,3 +25,5 @@ public:
 	void SetSize(size_t newSize) override;
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOPLAYLIST_H
+#define HEPHAUDIO_AUDIOPLAYLIST_H
 #include "HephAudioShared.h"
 #include "AudioStream.h"
 #include "AudioEvents/AudioRenderEventArgs.h"
@@ -181,3 +182,5 @@ private:
 	static void OnFinishedPlaying(const Heph::EventParams& eventParams);
 };
 }
+
+#endif

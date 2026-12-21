@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_MODULATIONEFFECT_H
+#define HEPHAUDIO_AUDIOEFFECTS_MODULATIONEFFECT_H
 #include "HephAudioShared.h"
 #include "DoubleBufferedAudioEffect.h"
 #include "Buffers/DoubleBuffer.h"
@@ -73,3 +74,5 @@ public:
 	virtual void SetDepth(double depth);
 };
 }
+
+#endif

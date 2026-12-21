@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIORENDEREVENTARGS_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIORENDEREVENTARGS_H
 #include "HephAudioShared.h"
 #include "AudioEventArgs.h"
 #include "AudioBuffer.h"
@@ -35,3 +36,5 @@ struct HEPH_API AudioRenderEventArgs : public AudioEventArgs {
 			Native::NativeAudio* pNativeAudio, AudioObject* pAudioObject, size_t renderFrameCount);
 };
 }
+
+#endif

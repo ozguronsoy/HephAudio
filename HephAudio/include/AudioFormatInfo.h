@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOFORMATINFO_H
+#define HEPHAUDIO_AUDIOFORMATINFO_H
 #include "HephAudioShared.h"
 #include "AudioChannelLayout.h"
 
@@ -125,3 +126,5 @@ struct HEPH_API AudioFormatInfo {
 	static uint32_t CalculateBitrate(const AudioFormatInfo& formatInfo);
 };
 }
+
+#endif

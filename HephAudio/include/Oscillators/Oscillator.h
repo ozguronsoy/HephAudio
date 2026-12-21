@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_OSCILLATORS_OSCILLATOR_H
+#define HEPHAUDIO_OSCILLATORS_OSCILLATOR_H
 #include "HephAudioShared.h"
 #include "Buffers/DoubleBuffer.h"
 #include <cmath>
@@ -83,3 +84,5 @@ public:
 	Heph::DoubleBuffer GenerateBuffer(size_t index, size_t size) const;
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EVENTARGS_H
+#define HEPHCOMMON_EVENTARGS_H
 #include "HephShared.h"
 
 /** @file */
@@ -13,3 +14,5 @@ struct HEPH_API EventArgs {
 	virtual ~EventArgs() = default;
 };
 }
+
+#endif

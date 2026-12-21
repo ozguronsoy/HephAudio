@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_CHANNELMAPPER_H
+#define HEPHAUDIO_AUDIOEFFECTS_CHANNELMAPPER_H
 #include "DoubleBufferedAudioEffect.h"
 #include <unordered_map>
 #include <functional>
@@ -105,3 +106,5 @@ protected:
 	static ChannelMapperMap CreateMap();
 };
 }
+
+#endif

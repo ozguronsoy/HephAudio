@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_SINELAWPANNING_H
+#define HEPHAUDIO_AUDIOEFFECTS_SINELAWPANNING_H
 #include "HephAudioShared.h"
 #include "PanningEffect.h"
 
@@ -33,3 +34,5 @@ public:
 	virtual void SetFactor(double factor) override;
 };
 }
+
+#endif

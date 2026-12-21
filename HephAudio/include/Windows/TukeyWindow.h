@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_WINDOWS_TUKEYWINDOW_H
+#define HEPHAUDIO_WINDOWS_TUKEYWINDOW_H
 #include "HephAudioShared.h"
 #include "Window.h"
 
@@ -47,3 +48,5 @@ public:
 	void SetAlpha(double alpha);
 };
 }
+
+#endif

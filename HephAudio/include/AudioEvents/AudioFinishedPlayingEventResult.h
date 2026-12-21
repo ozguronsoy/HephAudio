@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIOFINISHEDPLAYINGEVENTRESULT_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIOFINISHEDPLAYINGEVENTRESULT_H
 #include "HephAudioShared.h"
 #include "EventResult.h"
 
@@ -20,3 +21,5 @@ struct HEPH_API AudioFinishedPlayingEventResult : public Heph::EventResult {
 	AudioFinishedPlayingEventResult();
 };
 }
+
+#endif

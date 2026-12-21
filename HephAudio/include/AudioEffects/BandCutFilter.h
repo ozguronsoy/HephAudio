@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_BANDCUTFILTER_H
+#define HEPHAUDIO_AUDIOEFFECTS_BANDCUTFILTER_H
 #include "HephAudioShared.h"
 #include "Equalizer.h"
 
@@ -66,3 +67,5 @@ public:
 	virtual void SetF2(double f);
 };
 }
+
+#endif

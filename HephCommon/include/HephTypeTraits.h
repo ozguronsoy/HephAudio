@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_HEPHTYPETRAITS_H
+#define HEPHCOMMON_HEPHTYPETRAITS_H
 #include "HephShared.h"
 #include <type_traits>
 
@@ -161,3 +162,5 @@ struct has_bitwise_not_operator<T,
 		std::true_type {};
 #pragma endregion
 }
+
+#endif

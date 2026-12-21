@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_BUFFERS_BUFFEROPERATORS_H
+#define HEPHCOMMON_BUFFERS_BUFFEROPERATORS_H
 #include "HephShared.h"
 #include "BufferBase.h"
 #include "HephTypeTraits.h"
@@ -621,3 +622,5 @@ public:
 };
 #pragma endregion
 }
+
+#endif

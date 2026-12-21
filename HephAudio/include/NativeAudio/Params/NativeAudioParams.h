@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_PARAMS_NATIVEAUDIOPARAMS_H
+#define HEPHAUDIO_NATIVEAUDIO_PARAMS_NATIVEAUDIOPARAMS_H
 #include "HephAudioShared.h"
 
 /** @file */
@@ -15,3 +16,5 @@ struct HEPH_API NativeAudioParams {
 };
 }
 }
+
+#endif

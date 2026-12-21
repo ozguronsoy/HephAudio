@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_NATIVEAUDIO_H
+#define HEPHAUDIO_NATIVEAUDIO_NATIVEAUDIO_H
 #include "HephAudioShared.h"
 #include "AudioDevice.h"
 #include "AudioObject.h"
@@ -562,3 +563,5 @@ protected:
 };
 }
 }
+
+#endif

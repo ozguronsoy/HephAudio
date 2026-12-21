@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EVENTRESULT_H
+#define HEPHCOMMON_EVENTRESULT_H
 #include "HephShared.h"
 
 /** @file */
@@ -22,3 +23,5 @@ struct HEPH_API EventResult {
 	virtual ~EventResult() = default;
 };
 }
+
+#endif

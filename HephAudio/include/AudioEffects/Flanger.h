@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_FLANGER_H
+#define HEPHAUDIO_AUDIOEFFECTS_FLANGER_H
 #include "HephAudioShared.h"
 #include "ModulationEffect.h"
 
@@ -88,3 +89,5 @@ protected:
 	virtual size_t CalculatePastSamplesSize(const AudioBuffer& inputBuffer) const;
 };
 }
+
+#endif

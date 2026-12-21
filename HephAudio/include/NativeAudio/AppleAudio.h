@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_APPLEAUDIO_H
+#define HEPHAUDIO_NATIVEAUDIO_APPLEAUDIO_H
 #if defined(__APPLE__)
 #include "HephAudioShared.h"
 #include "NativeAudio.h"
@@ -56,4 +57,6 @@ private:
 };
 }
 }
+#endif
+
 #endif

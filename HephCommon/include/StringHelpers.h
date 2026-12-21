@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_STRINGHELPERS_H
+#define HEPHCOMMON_STRINGHELPERS_H
 #include "HephShared.h"
 #include "Guid.h"
 #include <string>
@@ -56,3 +57,5 @@ public:
 	static uint64_t HexStringToU64(const std::string& hexString);
 };
 }
+
+#endif

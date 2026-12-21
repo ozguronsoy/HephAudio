@@ -1,4 +1,5 @@
-﻿#pragma once
+﻿#ifndef HEPHAUDIO_HEPHAUDIOSHARED_H
+#define HEPHAUDIO_HEPHAUDIOSHARED_H
 #include "HephShared.h"
 #include <cmath>
 
@@ -228,3 +229,5 @@ inline constexpr double OctaveToCent(double octave) {
 	return octave * 1200.0;
 }
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_FFMPEG_FFMPEGAUDIOENCODER_H
+#define HEPHAUDIO_FFMPEG_FFMPEGAUDIOENCODER_H
 #include "HephAudioShared.h"
 #include "FFmpegAudioShared.h"
 #include "IAudioEncoder.h"
@@ -68,3 +69,5 @@ private:
 	static void Transcode(void* pDecoder, FFmpegAudioEncoder& encoder);
 };
 }
+
+#endif

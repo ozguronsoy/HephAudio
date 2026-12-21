@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_WINDOWS_WINDOW_H
+#define HEPHAUDIO_WINDOWS_WINDOW_H
 #include "HephAudioShared.h"
 #include "Buffers/DoubleBuffer.h"
 
@@ -57,3 +58,5 @@ public:
 	virtual void SetSize(size_t newSize);
 };
 }
+
+#endif

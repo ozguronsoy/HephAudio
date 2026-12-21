@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_HEPHMATH_H
+#define HEPHCOMMON_HEPHMATH_H
 #include "HephShared.h"
 #include <cmath>
 #include <cinttypes>
@@ -37,3 +38,5 @@
 
 #define HEPH_MATH_RAD_TO_DEG(x) ((x) * (180.0 / HEPH_MATH_PI))
 #define HEPH_MATH_DEG_TO_RAD(x) ((x) * (HEPH_MATH_PI / 180.0))
+
+#endif

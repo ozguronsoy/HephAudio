@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_COMPLEX_H
+#define HEPHCOMMON_COMPLEX_H
 #include "HephShared.h"
 
 /** @file */
@@ -173,3 +174,5 @@ inline constexpr Heph::Complex operator*(double lhs, const Heph::Complex& rhs) {
 inline constexpr Heph::Complex operator/(double lhs, const Heph::Complex& rhs) {
 	return Heph::Complex(lhs, 0) / rhs;
 }
+
+#endif

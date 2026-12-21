@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_BANDPASSFILTER_H
+#define HEPHAUDIO_AUDIOEFFECTS_BANDPASSFILTER_H
 #include "HephAudioShared.h"
 #include "Equalizer.h"
 
@@ -66,3 +67,5 @@ public:
 	virtual void SetF2(double f2);
 };
 }
+
+#endif

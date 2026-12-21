@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_PARAMS_WASAPIPARAMS_H
+#define HEPHAUDIO_NATIVEAUDIO_PARAMS_WASAPIPARAMS_H
 #if defined(_WIN32)
 #include "HephAudioShared.h"
 #include "NativeAudioParams.h"
@@ -92,4 +93,6 @@ struct HEPH_API WasapiParams final : public NativeAudioParams {
 };
 }
 }
+#endif
+
 #endif
