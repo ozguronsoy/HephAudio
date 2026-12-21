@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_OLAEFFECT_H
+#define HEPHAUDIO_AUDIOEFFECTS_OLAEFFECT_H
 #include "HephAudioShared.h"
 #include "DoubleBufferedAudioEffect.h"
 #include "Windows/Window.h"
@@ -112,3 +113,5 @@ protected:
 	virtual size_t CalculatePastSamplesSize() const;
 };
 }
+
+#endif

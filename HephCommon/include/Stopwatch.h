@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_STOPWATCH_H
+#define HEPHCOMMON_STOPWATCH_H
 #include "HephShared.h"
 #include <chrono>
 
@@ -86,3 +87,5 @@ public:
 	static Stopwatch& GetInstance() noexcept;
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_USEREVENTARGS_H
+#define HEPHCOMMON_USEREVENTARGS_H
 #include "HephShared.h"
 #include <string>
 #include <unordered_map>
@@ -58,3 +59,5 @@ public:
 	void Clear();
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_HEPHSHARED_H
+#define HEPHCOMMON_HEPHSHARED_H
 #include <cinttypes>
 
 /** @file */
@@ -179,3 +180,5 @@ inline constexpr Endian operator!(const Endian& lhs) {
 
 enum ConvolutionMode { Full = 0, Central = 1, ValidPadding = 2 };
 }
+
+#endif

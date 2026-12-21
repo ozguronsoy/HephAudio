@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_TREMOLO_H
+#define HEPHAUDIO_AUDIOEFFECTS_TREMOLO_H
 #include "ModulationEffect.h"
 
 /** @file */
@@ -30,3 +31,5 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 };
 }
+
+#endif

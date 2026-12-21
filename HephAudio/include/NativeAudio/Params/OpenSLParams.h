@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_PARAMS_OPENSLPARAMS_H
+#define HEPHAUDIO_NATIVEAUDIO_PARAMS_OPENSLPARAMS_H
 #if defined(__ANDROID__) && __ANDROID_API__ >= HEPHAUDIO_ANDROID_OPENSL_MIN_API_LEVEL
 #include "HephAudioShared.h"
 #include "NativeAudioParams.h"
@@ -30,4 +31,6 @@ struct HEPH_API OpenSLParams final : public NativeAudioParams {
 };
 }
 }
+#endif
+
 #endif

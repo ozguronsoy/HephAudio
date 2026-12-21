@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_PARAMS_AAUDIOPARAMS_H
+#define HEPHAUDIO_NATIVEAUDIO_PARAMS_AAUDIOPARAMS_H
 #include "HephAudioShared.h"
 #if defined(__ANDROID__) && __ANDROID_API__ >= HEPHAUDIO_ANDROID_AAUDIO_MIN_API_LEVEL
 #include "NativeAudioParams.h"
@@ -96,4 +97,6 @@ struct HEPH_API AAudioParams final : public NativeAudioParams {
 };
 }
 }
+#endif
+
 #endif

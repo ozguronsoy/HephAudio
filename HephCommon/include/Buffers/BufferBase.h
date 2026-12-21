@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_BUFFERS_BUFFERBASE_H
+#define HEPHCOMMON_BUFFERS_BUFFERBASE_H
 #include "HephAudioShared.h"
 #include "Exceptions/InsufficientMemoryException.h"
 #include "Exceptions/InvalidArgumentException.h"
@@ -727,3 +728,5 @@ protected:
 	}
 };
 }
+
+#endif

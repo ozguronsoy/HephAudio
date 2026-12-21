@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_LINEARFADEOUT_H
+#define HEPHAUDIO_AUDIOEFFECTS_LINEARFADEOUT_H
 #include "HephAudioShared.h"
 #include "AudioEffect.h"
 
@@ -91,3 +92,5 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIODEVICEEVENTARGS_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIODEVICEEVENTARGS_H
 #include "HephAudioShared.h"
 #include "AudioEventArgs.h"
 #include "AudioDevice.h"
@@ -26,3 +27,5 @@ struct HEPH_API AudioDeviceEventArgs : public AudioEventArgs {
 	AudioDeviceEventArgs(Native::NativeAudio* pNativeAudio, AudioDevice audioDevice);
 };
 }
+
+#endif

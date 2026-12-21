@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIORENDEREVENTRESULT_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIORENDEREVENTRESULT_H
 #include "HephAudioShared.h"
 #include "EventResult.h"
 #include "AudioBuffer.h"
@@ -27,3 +28,5 @@ struct HEPH_API AudioRenderEventResult : public Heph::EventResult {
 	AudioRenderEventResult();
 };
 }
+
+#endif

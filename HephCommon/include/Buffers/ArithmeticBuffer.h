@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_BUFFERS_ARITHMETICBUFFER_H
+#define HEPHCOMMON_BUFFERS_ARITHMETICBUFFER_H
 #include "HephShared.h"
 #include "BufferBase.h"
 #include "HephMath.h"
@@ -202,3 +203,5 @@ public:
 	}
 };
 }
+
+#endif

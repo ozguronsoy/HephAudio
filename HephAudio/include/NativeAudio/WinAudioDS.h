@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_WINAUDIODS_H
+#define HEPHAUDIO_NATIVEAUDIO_WINAUDIODS_H
 #ifdef _WIN32
 #include "HephAudioShared.h"
 #include "NativeAudio.h"
@@ -56,4 +57,6 @@ private:
 };
 }
 }
+#endif
+
 #endif

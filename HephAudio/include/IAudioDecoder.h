@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_IAUDIODECODER_H
+#define HEPHAUDIO_IAUDIODECODER_H
 #include "HephAudioShared.h"
 #include "AudioBuffer.h"
 #include "EncodedAudioBuffer.h"
@@ -96,3 +97,5 @@ public:
 	virtual AudioBuffer Decode(const EncodedAudioBuffer& encodedBuffer) = 0;
 };
 }
+
+#endif

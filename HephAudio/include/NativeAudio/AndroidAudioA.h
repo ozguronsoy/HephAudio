@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_ANDROIDAUDIOA_H
+#define HEPHAUDIO_NATIVEAUDIO_ANDROIDAUDIOA_H
 #if defined(__ANDROID__) && (__ANDROID_API__ >= HEPHAUDIO_ANDROID_AAUDIO_MIN_API_LEVEL)
 #include "HephAudioShared.h"
 #include "AndroidAudioBase.h"
@@ -55,4 +56,6 @@ private:
 };
 }
 }
+#endif
+
 #endif

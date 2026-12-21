@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIO_H
+#define HEPHAUDIO_AUDIO_H
 #include "HephAudioShared.h"
 #include "NativeAudio/NativeAudio.h"
 #include "AudioEvents/AudioDeviceEventArgs.h"
@@ -214,3 +215,5 @@ private:
 	static std::shared_ptr<Native::NativeAudio> CreateNativeAudio(AudioAPI api);
 };
 }
+
+#endif

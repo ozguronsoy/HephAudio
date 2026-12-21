@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_WINDOWS_RECTANGULARWINDOW_H
+#define HEPHAUDIO_WINDOWS_RECTANGULARWINDOW_H
 #include "HephAudioShared.h"
 #include "Window.h"
 
@@ -20,3 +21,5 @@ public:
 	double operator[](size_t n) const override;
 };
 }
+
+#endif

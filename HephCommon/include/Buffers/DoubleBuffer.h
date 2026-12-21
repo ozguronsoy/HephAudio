@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_BUFFERS_DOUBLEBUFFER_H
+#define HEPHCOMMON_BUFFERS_DOUBLEBUFFER_H
 #include "HephShared.h"
 #include "ArithmeticBuffer.h"
 
@@ -34,3 +35,5 @@ public:
 	DoubleBuffer& operator=(DoubleBuffer&& rhs) noexcept;
 };
 }
+
+#endif

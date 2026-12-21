@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_SPATIALIZER_H
+#define HEPHAUDIO_AUDIOEFFECTS_SPATIALIZER_H
 #include "HephAudioShared.h"
 #include "FrequencyDomainEffect.h"
 #include "Buffers/ComplexBuffer.h"
@@ -211,3 +212,5 @@ protected:
 	virtual std::string GetErrorString(int errorCode) const;
 };
 }
+
+#endif

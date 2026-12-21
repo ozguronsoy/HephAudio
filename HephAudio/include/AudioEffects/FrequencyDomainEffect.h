@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_FREQUENCYDOMAINEFFECT_H
+#define HEPHAUDIO_AUDIOEFFECTS_FREQUENCYDOMAINEFFECT_H
 #include "HephAudioShared.h"
 #include "OlaEffect.h"
 #include "Buffers/ComplexBuffer.h"
@@ -29,3 +30,5 @@ public:
 	virtual void SetWindow(const Window& wnd) override;
 };
 }
+
+#endif

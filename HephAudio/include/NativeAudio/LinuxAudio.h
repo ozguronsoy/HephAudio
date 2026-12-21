@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_LINUXAUDIO_H
+#define HEPHAUDIO_NATIVEAUDIO_LINUXAUDIO_H
 #if defined(__linux__) && !defined(__ANDROID__)
 #include "HephAudioShared.h"
 #include "NativeAudio.h"
@@ -56,4 +57,6 @@ private:
 };
 }
 }
+#endif
+
 #endif

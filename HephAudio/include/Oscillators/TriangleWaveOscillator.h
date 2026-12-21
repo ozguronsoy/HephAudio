@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_OSCILLATORS_TRIANGLEWAVEOSCILLATOR_H
+#define HEPHAUDIO_OSCILLATORS_TRIANGLEWAVEOSCILLATOR_H
 #include "HephAudioShared.h"
 #include "Oscillator.h"
 
@@ -28,3 +29,5 @@ public:
 	double operator[](size_t n) const override;
 };
 }
+
+#endif

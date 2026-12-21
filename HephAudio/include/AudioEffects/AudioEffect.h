@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_AUDIOEFFECT_H
+#define HEPHAUDIO_AUDIOEFFECTS_AUDIOEFFECT_H
 #include "HephAudioShared.h"
 #include "AudioBuffer.h"
 #include <string>
@@ -146,3 +147,5 @@ protected:
 			size_t startIndex, size_t frameCount);
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOOBJECT_H
+#define HEPHAUDIO_AUDIOOBJECT_H
 #include "HephAudioShared.h"
 #include "AudioBuffer.h"
 #include "Event.h"
@@ -150,3 +151,5 @@ struct HEPH_API AudioObject {
 	static void DefaultFinishedPlayingHandler(const Heph::EventParams& eventParams);
 };
 }
+
+#endif

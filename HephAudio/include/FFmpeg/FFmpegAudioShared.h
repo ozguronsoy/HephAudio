@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_FFMPEG_FFMPEGAUDIOSHARED_H
+#define HEPHAUDIO_FFMPEG_FFMPEGAUDIOSHARED_H
 #include "HephAudioShared.h"
 #include "AudioFormatInfo.h"
 #include <string>
@@ -301,6 +302,8 @@ inline uint32_t GetClosestSupportedSampleRate(const AudioFormatInfo& formatInfo)
 #define HEPHAUDIO_FFMPEG_INTERNAL_SAMPLE_FMT AV_SAMPLE_FMT_S16
 #else
 #define HEPHAUDIO_FFMPEG_INTERNAL_SAMPLE_FMT AV_SAMPLE_FMT_FLT
+#endif
+
 #endif
 
 #endif

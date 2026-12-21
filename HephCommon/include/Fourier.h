@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_FOURIER_H
+#define HEPHCOMMON_FOURIER_H
 #include "HephShared.h"
 #include "Complex.h"
 #include "Buffers/ComplexBuffer.h"
@@ -115,3 +116,5 @@ private:
 	static void FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction);
 };
 }
+
+#endif

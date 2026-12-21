@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EXCEPTIONS_EXTERNALEXCEPTION_H
+#define HEPHCOMMON_EXCEPTIONS_EXTERNALEXCEPTION_H
 #include "HephShared.h"
 #include "Exception.h"
 
@@ -54,3 +55,5 @@ protected:
 	virtual void AddToExceptions() const override;
 };
 }
+
+#endif

@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_RESAMPLER_H
+#define HEPHAUDIO_AUDIOEFFECTS_RESAMPLER_H
 #include "HephAudioShared.h"
 #include "DoubleBufferedAudioEffect.h"
 
@@ -63,3 +64,5 @@ protected:
 			size_t startIndex, size_t frameCount) const override;
 };
 }
+
+#endif

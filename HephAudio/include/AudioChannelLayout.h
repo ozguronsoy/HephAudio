@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOCHANNELLAYOUT_H
+#define HEPHAUDIO_AUDIOCHANNELLAYOUT_H
 #include "HephAudioShared.h"
 #include <cstdint>
 #include <vector>
@@ -476,3 +477,5 @@ struct HEPH_API AudioChannelLayout {
 	static std::vector<AudioChannelMask> GetChannelMapping(const AudioChannelLayout& layout);
 };
 }
+
+#endif

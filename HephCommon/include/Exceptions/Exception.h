@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EXCEPTIONS_EXCEPTION_H
+#define HEPHCOMMON_EXCEPTIONS_EXCEPTION_H
 #include "HephShared.h"
 #include "Event.h"
 #include <exception>
@@ -127,3 +128,5 @@ public:
 	static void DefaultHandler(const EventParams& params);
 };
 }
+
+#endif

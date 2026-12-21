@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEVENTS_AUDIOEVENTARGS_H
+#define HEPHAUDIO_AUDIOEVENTS_AUDIOEVENTARGS_H
 #include "HephAudioShared.h"
 #include "EventArgs.h"
 #include "NativeAudio/NativeAudio.h"
@@ -28,3 +29,5 @@ struct HEPH_API AudioEventArgs : public Heph::EventArgs {
 	virtual ~AudioEventArgs() = default;
 };
 }
+
+#endif

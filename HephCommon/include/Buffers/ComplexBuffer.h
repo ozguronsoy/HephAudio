@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_BUFFERS_COMPLEXBUFFER_H
+#define HEPHCOMMON_BUFFERS_COMPLEXBUFFER_H
 #include "HephShared.h"
 #include "Complex.h"
 #include "Buffers/DoubleBuffer.h"
@@ -60,3 +61,5 @@ private:
 	static void ResultCreatedEventHandlerDoubleBuffer(const Heph::EventParams& params);
 };
 };
+
+#endif

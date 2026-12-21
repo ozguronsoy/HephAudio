@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_IAUDIOENCODER_H
+#define HEPHAUDIO_IAUDIOENCODER_H
 #include "HephAudioShared.h"
 #include "AudioBuffer.h"
 #include "EncodedAudioBuffer.h"
@@ -69,3 +70,5 @@ public:
 			const EncodedAudioBuffer& inputBuffer, EncodedAudioBuffer& outputBuffer) = 0;
 };
 }
+
+#endif

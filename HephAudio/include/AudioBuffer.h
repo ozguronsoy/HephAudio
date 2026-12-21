@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOBUFFER_H
+#define HEPHAUDIO_AUDIOBUFFER_H
 #include "HephAudioShared.h"
 #include "AudioFormatInfo.h"
 #include <Buffers/ArithmeticBuffer.h>
@@ -102,3 +103,5 @@ private:
 	static void ResultCreatedEventHandlerBuffer(const Heph::EventParams& params);
 };
 }
+
+#endif

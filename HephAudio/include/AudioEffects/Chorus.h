@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_CHORUS_H
+#define HEPHAUDIO_AUDIOEFFECTS_CHORUS_H
 #include "HephAudioShared.h"
 #include "Flanger.h"
 
@@ -57,3 +58,5 @@ protected:
 	virtual size_t CalculatePastSamplesSize(const AudioBuffer& inputBuffer) const override;
 };
 }
+
+#endif

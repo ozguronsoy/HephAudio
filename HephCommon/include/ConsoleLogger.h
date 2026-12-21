@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_CONSOLELOGGER_H
+#define HEPHCOMMON_CONSOLELOGGER_H
 #include "HephShared.h"
 #include <string>
 
@@ -150,3 +151,5 @@ private:
 	static std::string GetLogLevelName(const char* logLevel);
 };
 }
+
+#endif

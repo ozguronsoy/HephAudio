@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_OSCILLATORS_SINEWAVEOSCILLATOR_H
+#define HEPHAUDIO_OSCILLATORS_SINEWAVEOSCILLATOR_H
 #include "HephAudioShared.h"
 #include "Oscillator.h"
 
@@ -28,3 +29,5 @@ public:
 	double operator[](size_t n) const override;
 };
 }
+
+#endif

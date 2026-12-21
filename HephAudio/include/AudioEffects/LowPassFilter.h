@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_LOWPASSFILTER_H
+#define HEPHAUDIO_AUDIOEFFECTS_LOWPASSFILTER_H
 #include "HephAudioShared.h"
 #include "Equalizer.h"
 
@@ -51,3 +52,5 @@ public:
 	virtual void SetCutoffFreq(double f);
 };
 }
+
+#endif

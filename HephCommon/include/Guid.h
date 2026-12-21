@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_GUID_H
+#define HEPHCOMMON_GUID_H
 #include "HephShared.h"
 #include <cinttypes>
 
@@ -48,3 +49,5 @@ struct HEPH_API Guid {
 	static Guid GenerateNew();
 };
 }
+
+#endif

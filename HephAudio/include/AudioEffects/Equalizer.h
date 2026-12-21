@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIOEFFECTS_EQUALIZER_H
+#define HEPHAUDIO_AUDIOEFFECTS_EQUALIZER_H
 #include "HephAudioShared.h"
 #include "FrequencyDomainEffect.h"
 #include <vector>
@@ -129,3 +130,5 @@ protected:
 			size_t startIndex, size_t frameCount) override;
 };
 }
+
+#endif

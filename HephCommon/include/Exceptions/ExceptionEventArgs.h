@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHCOMMON_EXCEPTIONS_EXCEPTIONEVENTARGS_H
+#define HEPHCOMMON_EXCEPTIONS_EXCEPTIONEVENTARGS_H
 #include "HephShared.h"
 #include "EventArgs.h"
 #include "Exception.h"
@@ -35,3 +36,5 @@ struct HEPH_API ExceptionEventArgs : public EventArgs {
 	virtual ~ExceptionEventArgs() = default;
 };
 }
+
+#endif

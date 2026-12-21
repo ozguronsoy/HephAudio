@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_NATIVEAUDIO_PARAMS_ALSAPARAMS_H
+#define HEPHAUDIO_NATIVEAUDIO_PARAMS_ALSAPARAMS_H
 #include "HephAudioShared.h"
 #if defined(__linux__) && !defined(__ANDROID__)
 #include "NativeAudioParams.h"
@@ -29,4 +30,6 @@ struct HEPH_API AlsaParams final : public NativeAudioParams {
 };
 }
 }
+#endif
+
 #endif

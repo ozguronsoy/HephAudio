@@ -1,4 +1,5 @@
-#pragma once
+#ifndef HEPHAUDIO_AUDIODEVICE_H
+#define HEPHAUDIO_AUDIODEVICE_H
 #include "HephAudioShared.h"
 #include <string>
 #include <cinttypes>
@@ -79,3 +80,5 @@ struct HEPH_API AudioDevice {
 	AudioDevice();
 };
 }
+
+#endif
