@@ -13,7 +13,7 @@
 	- [Applying Effects](#applying-effects)
 	- [Events](#events)
 	- [Handling Exceptions](#handling-exceptions)
-- [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/docs/examples)
+- [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/examples)
 - [Documentation](https://ozguronsoy.github.io/HephAudio/)
 - [Contributing](#contributing)
 
