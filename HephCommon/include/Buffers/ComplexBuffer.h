@@ -1,24 +1,27 @@
 #ifndef HEPHCOMMON_BUFFERS_COMPLEXBUFFER_H
 #define HEPHCOMMON_BUFFERS_COMPLEXBUFFER_H
 #include "HephShared.h"
-#include "Complex.h"
 #include "Buffers/DoubleBuffer.h"
+#include <complex>
 #include <initializer_list>
 
 /** @file */
 
 namespace Heph {
 /**
- * @brief Buffer for storing \link Heph::Complex complex numbers.
+ * @brief Buffer for storing complex numbers.
  *
  */
+// The double operators must come before the complex ones. Otherwise doubles convert to
+// std::complex<double> and match the complex operators while ComplexBuffer is incomplete.
 class HEPH_API ComplexBuffer final :
-		public BufferBase<ComplexBuffer, Complex>,
-		public BufferArithmeticOperators<ComplexBuffer, Complex>,
-		public BufferArithmeticOperators<ComplexBuffer, Complex, double>,
-		public BufferArithmeticOperators<ComplexBuffer, Complex, ComplexBuffer, Complex>,
-		public BufferArithmeticOperators<ComplexBuffer, Complex, DoubleBuffer, double>,
-		public BufferUnaryMinusOperator<ComplexBuffer, Complex> {
+		public BufferBase<ComplexBuffer, std::complex<double>>,
+		public BufferArithmeticOperators<ComplexBuffer, std::complex<double>, double>,
+		public BufferArithmeticOperators<ComplexBuffer, std::complex<double>>,
+		public BufferArithmeticOperators<ComplexBuffer, std::complex<double>, ComplexBuffer,
+				std::complex<double>>,
+		public BufferArithmeticOperators<ComplexBuffer, std::complex<double>, DoubleBuffer, double>,
+		public BufferUnaryMinusOperator<ComplexBuffer, std::complex<double>> {
 public:
 	/** @copydoc BufferBase::BufferBase() */
 	ComplexBuffer();
@@ -33,7 +36,7 @@ public:
 	ComplexBuffer(const std::initializer_list<double>& rhs);
 
 	/** @copydoc BufferBase::BufferBase(const std::initializer_list<Tdata>& rhs) */
-	ComplexBuffer(const std::initializer_list<Complex>& rhs);
+	ComplexBuffer(const std::initializer_list<std::complex<double>>& rhs);
 
 	/** @copydoc BufferBase::BufferBase(const BufferBase& rhs) */
 	explicit ComplexBuffer(const DoubleBuffer& rhs);
@@ -45,7 +48,7 @@ public:
 	ComplexBuffer(ComplexBuffer&& rhs) noexcept;
 
 	ComplexBuffer& operator=(const std::initializer_list<double>& rhs);
-	ComplexBuffer& operator=(const std::initializer_list<Complex>& rhs);
+	ComplexBuffer& operator=(const std::initializer_list<std::complex<double>>& rhs);
 	ComplexBuffer& operator=(const DoubleBuffer& rhs);
 	ComplexBuffer& operator=(const ComplexBuffer& rhs);
 	ComplexBuffer& operator=(ComplexBuffer&& rhs) noexcept;

@@ -92,11 +92,11 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 					(k < (int64_t)fftSize) && (l < (int64_t)inputBuffer.FrameCount()); ++k, ++l) {
 				if (l < 0) {
 					if ((-l) <= (int64_t)this->pastSamples.FrameCount()) {
-						channel[k].real = this->pastSamples[this->pastSamples.FrameCount() + l][j] *
-								this->wnd[k];
+						channel[k].real(this->pastSamples[this->pastSamples.FrameCount() + l][j] *
+								this->wnd[k]);
 					}
 				} else {
-					channel[k].real = inputBuffer[l][j] * this->wnd[k];
+					channel[k].real(inputBuffer[l][j] * this->wnd[k]);
 				}
 			}
 
@@ -116,7 +116,7 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 
 				for (size_t k = startBin; k < endBin; ++k) {
 					channel[k] *= range.volume;
-					channel[fftSize - k - 1] = channel[k].Conjugate();
+					channel[fftSize - k - 1] = std::conj(channel[k]);
 				}
 			}
 			Fourier::IFFT(channel, false);
@@ -124,7 +124,8 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 			for (int64_t k = 0, l = i;
 					(k < (int64_t)fftSize) && (l < (int64_t)outputBuffer.FrameCount()); ++k, ++l) {
 				if (l >= (int64_t)startIndex) {
-					outputBuffer[l][j] += channel[k].real * overflowFactor * this->wnd[k] / fftSize;
+					outputBuffer[l][j] +=
+							channel[k].real() * overflowFactor * this->wnd[k] / fftSize;
 				}
 			}
 		}
