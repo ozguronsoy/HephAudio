@@ -55,7 +55,11 @@ FFmpegEncodedAudioBuffer& FFmpegEncodedAudioBuffer::operator=(
 }
 
 AVPacket*& FFmpegEncodedAudioBuffer::operator[](size_t index) const {
-	return ((AVPacket**)this->pData)[index];
+	return this->begin()[index];
+}
+
+size_t FFmpegEncodedAudioBuffer::Size() const {
+	return this->data.size() / sizeof(AVPacket*);
 }
 
 void FFmpegEncodedAudioBuffer::Release() {
@@ -68,11 +72,9 @@ void FFmpegEncodedAudioBuffer::Release() {
 	this->extraDataSize = 0;
 	this->blockAlign = 0;
 
-	if (!this->IsEmpty()) {
-		for (AVPacket*& packet : (*this)) {
-			if (packet != nullptr) {
-				av_packet_free(&packet);
-			}
+	for (AVPacket*& packet : (*this)) {
+		if (packet != nullptr) {
+			av_packet_free(&packet);
 		}
 	}
 
@@ -119,26 +121,15 @@ void FFmpegEncodedAudioBuffer::SetExtraData(void* pExtraData, size_t extraDataSi
 }
 
 void FFmpegEncodedAudioBuffer::Add(AVPacket* packet, size_t frameCount) {
-	const size_t oldSize = this->size;
-
-	uint8_t* pTemp = (uint8_t*)std::realloc(this->pData, (oldSize + 1) * sizeof(AVPacket*));
-	if (pTemp == nullptr) {
-		HEPH_RAISE_AND_THROW_EXCEPTION(
-				this, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
-	}
-
-	this->pData = pTemp;
-	this->size = oldSize + 1;
+	EncodedAudioBuffer::Add((const uint8_t*)&packet, sizeof(AVPacket*));
 	this->frameCount += frameCount;
-
-	(*this)[oldSize] = packet;
 }
 
 AVPacket** FFmpegEncodedAudioBuffer::begin() const {
-	return ((AVPacket**)this->pData);
+	return (AVPacket**)EncodedAudioBuffer::begin();
 }
 
 AVPacket** FFmpegEncodedAudioBuffer::end() const {
-	return ((AVPacket**)this->pData) + this->size;
+	return this->begin() + this->Size();
 }
 }

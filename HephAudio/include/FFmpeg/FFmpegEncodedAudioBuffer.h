@@ -50,6 +50,12 @@ public:
 	 */
 	AVPacket*& operator[](size_t index) const;
 
+	/**
+	 * Gets the number of packets.
+	 *
+	 */
+	size_t Size() const;
+
 	void Release() override;
 
 	/**

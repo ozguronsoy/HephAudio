@@ -104,12 +104,11 @@ AudioBuffer& AudioBuffer::operator>>=(size_t rhs) {
 
 bool AudioBuffer::operator==(const AudioBuffer& rhs) const {
 	return (this->IsEmpty() && rhs.IsEmpty()) ||
-			(this->size == rhs.size && this->formatInfo == rhs.formatInfo &&
-					std::memcmp(this->pData, rhs.pData, this->SizeAsByte()) == 0);
+			(this->formatInfo == rhs.formatInfo && this->data == rhs.data);
 }
 
 heph_audio_sample_t* AudioBuffer::operator[](size_t frameIndex) const {
-	return (heph_audio_sample_t*)(((uint8_t*)this->pData) +
+	return (heph_audio_sample_t*)(((uint8_t*)this->begin()) +
 			this->formatInfo.FrameSize() * frameIndex);
 }
 
@@ -138,7 +137,7 @@ void AudioBuffer::Prepend(const AudioBuffer& rhs) {
 	SignedArithmeticBuffer::Prepend(rhs);
 
 	if (this->formatInfo.channelLayout.count > 0) {
-		this->frameCount = this->size / this->formatInfo.channelLayout.count;
+		this->frameCount = this->data.size() / this->formatInfo.channelLayout.count;
 	}
 }
 
@@ -152,7 +151,7 @@ void AudioBuffer::Append(const AudioBuffer& rhs) {
 	SignedArithmeticBuffer::Append(rhs);
 
 	if (this->formatInfo.channelLayout.count > 0) {
-		this->frameCount = this->size / this->formatInfo.channelLayout.count;
+		this->frameCount = this->data.size() / this->formatInfo.channelLayout.count;
 	}
 }
 
@@ -166,7 +165,7 @@ void AudioBuffer::Insert(const AudioBuffer& rhs, size_t frameIndex) {
 	SignedArithmeticBuffer::Insert(rhs, frameIndex * this->formatInfo.channelLayout.count);
 
 	if (this->formatInfo.channelLayout.count > 0) {
-		this->frameCount = this->size / this->formatInfo.channelLayout.count;
+		this->frameCount = this->data.size() / this->formatInfo.channelLayout.count;
 	}
 }
 
@@ -175,7 +174,7 @@ void AudioBuffer::Cut(size_t frameIndex, size_t frameCount) {
 			frameCount * this->formatInfo.channelLayout.count);
 
 	if (this->formatInfo.channelLayout.count > 0) {
-		this->frameCount = this->size / this->formatInfo.channelLayout.count;
+		this->frameCount = this->data.size() / this->formatInfo.channelLayout.count;
 	}
 }
 
@@ -193,7 +192,7 @@ void AudioBuffer::Replace(const AudioBuffer& rhs, size_t frameIndex, size_t fram
 void AudioBuffer::Resize(size_t newFrameCount) {
 	SignedArithmeticBuffer::Resize(newFrameCount * this->formatInfo.channelLayout.count);
 	if (this->formatInfo.channelLayout.count > 0) {
-		this->frameCount = this->size / this->formatInfo.channelLayout.count;
+		this->frameCount = this->data.size() / this->formatInfo.channelLayout.count;
 	}
 }
 
@@ -220,10 +219,9 @@ void AudioBuffer::SetChannelLayout(const AudioChannelLayout& channelLayout) {
 
 	this->Release();
 
-	this->size = frameCount * channelLayout.count;
+	this->data.resize(frameCount * channelLayout.count, heph_audio_sample_t());
 	this->frameCount = frameCount;
 	this->formatInfo = HEPHAUDIO_INTERNAL_FORMAT(channelLayout, sampleRate);
-	this->pData = SignedArithmeticBuffer::Allocate(this->SizeAsByte());
 }
 
 void AudioBuffer::SetSampleRate(uint32_t sampleRate) {

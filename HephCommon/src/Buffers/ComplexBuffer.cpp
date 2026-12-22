@@ -19,7 +19,7 @@ ComplexBuffer::ComplexBuffer(const std::initializer_list<double>& rhs)
 				  rhs.size(), BufferFlags::AllocUninitialized) {
 	ComplexBuffer::AddEventHandlers();
 
-	for (size_t i = 0; i < this->size; ++i) {
+	for (size_t i = 0; i < this->data.size(); ++i) {
 		(*this)[i] = rhs.begin()[i];
 	}
 }
@@ -34,7 +34,7 @@ ComplexBuffer::ComplexBuffer(const DoubleBuffer& rhs)
 				  rhs.Size(), BufferFlags::AllocUninitialized) {
 	ComplexBuffer::AddEventHandlers();
 
-	for (size_t i = 0; i < this->size; ++i) {
+	for (size_t i = 0; i < this->data.size(); ++i) {
 		(*this)[i] = rhs[i];
 	}
 }
@@ -51,15 +51,7 @@ ComplexBuffer::ComplexBuffer(ComplexBuffer&& rhs) noexcept
 
 ComplexBuffer& ComplexBuffer::operator=(const std::initializer_list<double>& rhs) {
 	this->Release();
-
-	this->size = rhs.size();
-	if (this->size > 0) {
-		this->pData = ComplexBuffer::AllocateUninitialized(this->SizeAsByte());
-		for (size_t i = 0; i < this->size; ++i) {
-			(*this)[i] = rhs.begin()[i];
-		}
-	}
-
+	this->data.assign(rhs.begin(), rhs.end());
 	return *this;
 }
 
@@ -69,16 +61,7 @@ ComplexBuffer& ComplexBuffer::operator=(const std::initializer_list<std::complex
 
 ComplexBuffer& ComplexBuffer::operator=(const DoubleBuffer& rhs) {
 	this->Release();
-
-	this->size = rhs.Size();
-	if (this->size > 0) {
-		const size_t size_byte = this->SizeAsByte();
-		this->pData = ComplexBuffer::AllocateUninitialized(size_byte);
-		for (size_t i = 0; i < this->size; ++i) {
-			(*this)[i] = rhs[i];
-		}
-	}
-
+	this->data.assign(rhs.begin(), rhs.end());
 	return *this;
 }
 
@@ -91,8 +74,8 @@ ComplexBuffer& ComplexBuffer::operator=(ComplexBuffer&& rhs) noexcept {
 }
 
 void ComplexBuffer::Invert() {
-	for (size_t i = 0; i < this->size; ++i) {
-		this->pData[i] = -this->pData[i];
+	for (size_t i = 0; i < this->data.size(); ++i) {
+		this->data[i] = -this->data[i];
 	}
 }
 
@@ -115,32 +98,28 @@ void ComplexBuffer::ResultCreatedEventHandler(const EventParams& params) {
 			(BufferOperatorResultCreatedEventArgs<ComplexBuffer, std::complex<double>>*)
 					params.pArgs;
 
-	pArgs->result.pData = ComplexBuffer::AllocateUninitialized(pArgs->lhs.SizeAsByte());
-	pArgs->result.size = pArgs->lhs.size;
+	pArgs->result.data.resize(pArgs->lhs.data.size());
 }
 
 void ComplexBuffer::ResultCreatedEventHandlerDouble(const EventParams& params) {
 	BufferOperatorResultCreatedEventArgs<ComplexBuffer, double>* pArgs =
 			(BufferOperatorResultCreatedEventArgs<ComplexBuffer, double>*)params.pArgs;
 
-	pArgs->result.pData = ComplexBuffer::AllocateUninitialized(pArgs->lhs.SizeAsByte());
-	pArgs->result.size = pArgs->lhs.size;
+	pArgs->result.data.resize(pArgs->lhs.data.size());
 }
 
 void ComplexBuffer::ResultCreatedEventHandlerComplexBuffer(const EventParams& params) {
 	BufferOperatorResultCreatedEventArgs<ComplexBuffer, ComplexBuffer>* pArgs =
 			(BufferOperatorResultCreatedEventArgs<ComplexBuffer, ComplexBuffer>*)params.pArgs;
 
-	pArgs->result.pData = ComplexBuffer::AllocateUninitialized(pArgs->lhs.SizeAsByte());
-	pArgs->result.size = pArgs->lhs.size;
+	pArgs->result.data.resize(pArgs->lhs.data.size());
 }
 
 void ComplexBuffer::ResultCreatedEventHandlerDoubleBuffer(const EventParams& params) {
 	BufferOperatorResultCreatedEventArgs<ComplexBuffer, DoubleBuffer>* pArgs =
 			(BufferOperatorResultCreatedEventArgs<ComplexBuffer, DoubleBuffer>*)params.pArgs;
 
-	pArgs->result.pData = ComplexBuffer::AllocateUninitialized(pArgs->lhs.SizeAsByte());
-	pArgs->result.size = pArgs->lhs.size;
+	pArgs->result.data.resize(pArgs->lhs.data.size());
 }
 
 // Explicit instantiation for building shared libraries.

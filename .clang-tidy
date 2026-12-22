@@ -12,10 +12,10 @@ CheckOptions:
   readability-identifier-naming.ConstexprVariableCase: UPPER_CASE
   readability-identifier-naming.MacroDefinitionCase: UPPER_CASE
 
-  # Type traits, named like the ones in the standard library.
-  readability-identifier-naming.StructIgnoredRegexp: '^has_[a-z_]+$'
-  # Required by the range-based for loops.
-  readability-identifier-naming.MethodIgnoredRegexp: '^(begin|end)$'
+  # Type traits named like the ones in the standard library, and the allocator's rebind.
+  readability-identifier-naming.StructIgnoredRegexp: '^(has_[a-z_]+|rebind)$'
+  # Required by the range-based for loops and the allocators.
+  readability-identifier-naming.MethodIgnoredRegexp: '^(begin|end|allocate|construct)$'
   # Units (size_byte, duration_ms), events (OnRender), and the window size (N).
   readability-identifier-naming.VariableIgnoredRegexp: '^([a-z][a-zA-Z0-9]*_[a-zA-Z]+|On[A-Z][a-zA-Z]*)$'
   readability-identifier-naming.ParameterIgnoredRegexp: '^[a-z][a-zA-Z0-9]*_[a-zA-Z]+$'

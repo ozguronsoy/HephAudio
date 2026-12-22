@@ -19,8 +19,8 @@ EncodedAudioBuffer::EncodedAudioBuffer(
 	if (pData == nullptr) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(
 				this, InvalidArgumentException(HEPH_FUNC, "pData cannot be null"));
-	} else if (this->size > 0) {
-		(void)std::memcpy(this->pData, pData, size);
+	} else if (size > 0) {
+		(void)std::memcpy(this->data.data(), pData, size);
 	}
 }
 
@@ -60,9 +60,7 @@ void EncodedAudioBuffer::Add(const uint8_t* pData, size_t size) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(
 				this, InvalidArgumentException(HEPH_FUNC, "pData cannot be null"));
 	} else if (size > 0) {
-		const size_t oldSize = this->size;
-		this->Resize(this->size + size);
-		(void)std::memcpy(this->pData + oldSize, pData, size);
+		this->data.insert(this->data.end(), pData, pData + size);
 	}
 }
 }
