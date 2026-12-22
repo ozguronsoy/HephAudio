@@ -76,6 +76,32 @@ add_library(
     ${libmysofa_SOURCE_DIR}/src/resampler/speex_resampler.c
 )
 
+set(HEPHAUDIO_DEFAULT_SOFA ${CMAKE_CURRENT_LIST_DIR}/default.sofa)
+set(HEPHAUDIO_DEFAULT_SOFA_SRC ${CMAKE_CURRENT_BINARY_DIR}/default_sofa.c)
+set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY
+        CMAKE_CONFIGURE_DEPENDS
+            ${HEPHAUDIO_DEFAULT_SOFA}
+)
+if(${HEPHAUDIO_DEFAULT_SOFA} IS_NEWER_THAN ${HEPHAUDIO_DEFAULT_SOFA_SRC})
+    file(READ ${HEPHAUDIO_DEFAULT_SOFA} HEPHAUDIO_DEFAULT_SOFA_HEX HEX)
+    string(
+        REGEX REPLACE "([0-9a-f][0-9a-f])"
+        "0x\\1,"
+        HEPHAUDIO_DEFAULT_SOFA_HEX
+        "${HEPHAUDIO_DEFAULT_SOFA_HEX}"
+    )
+    file(
+        WRITE ${HEPHAUDIO_DEFAULT_SOFA_SRC}
+        "#include <stddef.h>\n"
+        "const unsigned char hephaudioDefaultSofa[] = { ${HEPHAUDIO_DEFAULT_SOFA_HEX} };\n"
+        "const size_t hephaudioDefaultSofaSize = sizeof(hephaudioDefaultSofa);\n"
+    )
+endif()
+target_sources(hephaudio_mysofa PRIVATE ${HEPHAUDIO_DEFAULT_SOFA_SRC})
+
 set(LIBMYSOFA_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 configure_file(${libmysofa_SOURCE_DIR}/src/hrtf/mysofa.h ${LIBMYSOFA_INCLUDE_DIR}/mysofa.h COPYONLY)
 generate_export_header(
@@ -112,7 +138,6 @@ if(UNIX)
 endif()
 
 if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
-    install(FILES ${CMAKE_CURRENT_LIST_DIR}/default.sofa DESTINATION ${HEPHAUDIO_BUILD_DIR})
     install(
         DIRECTORY
             ${LIBMYSOFA_INCLUDE_DIR}/
