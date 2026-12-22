@@ -111,7 +111,6 @@ public:
 			ConvolutionMode convolutionMode);
 
 private:
-	static void ReverseBits(ComplexBuffer& complexBuffer, size_t fftSize);
 	static void FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction);
 };
 }

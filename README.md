@@ -23,7 +23,6 @@ HephAudio is a cross-platform audio library that provides:
 - Playing and recording audio in Windows, Linux, Android, iOS, and macOS.
 - Audio device enumeration and selection.
 - Encoding, decoding, and transcoding audio files via [FFmpeg](https://ffmpeg.org/).
-- FFT for frequency analysis of the audio signals.
 - Spatialization via HRTF.
 - Easy to use sound effects and filters.
 
@@ -39,7 +38,7 @@ int main() {
 	audio.InitializeRender();
 	audio.Play("path/to/file.mp3");
 
-	// the file plays in the background, press enter to exit
+	// The file plays in the background, press enter to exit.
 	std::cin.get();
 
 	return 0;
@@ -53,9 +52,10 @@ int main() {
 - Install [CMake](https://cmake.org/download/) 3.28.0 or higher.
 - Install **ALSA** development library for **Linux**.
 
-CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg) and [libmysofa](https://github.com/hoene/libmysofa) for you while configuring:
+CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg), [libmysofa](https://github.com/hoene/libmysofa), and [pocketfft](https://github.com/mreineck/pocketfft) for you while configuring:
 - **FFmpeg:** uses the one installed in your system if it's 6.0 or higher, otherwise downloads a [prebuilt](https://github.com/BtbN/FFmpeg-Builds) one for **Windows** and **Linux**. There is no prebuilt one for **macOS** and **Android**; install it yourself or build it with ``scripts/build_ffmpeg.py``.
 - **libmysofa:** downloaded and built together with HephAudio.
+- **pocketfft:** downloaded, it's a single header.
 
 ### Library Defines
 

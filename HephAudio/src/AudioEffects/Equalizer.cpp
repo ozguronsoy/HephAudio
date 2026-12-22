@@ -112,11 +112,22 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 							Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f2);
 					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f1);
 				}
-				endBin = HEPH_MATH_MIN(endBin, nyquistBin - 1);
+				endBin = HEPH_MATH_MIN(endBin, nyquistBin + 1);
+				if (startBin >= endBin) {
+					continue;
+				}
 
+				if (startBin == 0) {
+					channel[0] *= range.volume;
+					startBin++;
+				}
+				if (endBin == nyquistBin + 1) {
+					channel[nyquistBin] *= range.volume;
+					endBin--;
+				}
 				for (size_t k = startBin; k < endBin; ++k) {
 					channel[k] *= range.volume;
-					channel[fftSize - k - 1] = std::conj(channel[k]);
+					channel[fftSize - k] = std::conj(channel[k]);
 				}
 			}
 			Fourier::IFFT(channel, false);
