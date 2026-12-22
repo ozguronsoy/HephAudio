@@ -204,6 +204,7 @@ if(HEPHAUDIO_ENABLE_TESTS)
     target_link_libraries(
         ${HEPHAUDIO_TEST}
         ${HEPHAUDIO_LINK_LIBS}
+        hephaudio_pocketfft
         gtest
         gtest_main
     )
