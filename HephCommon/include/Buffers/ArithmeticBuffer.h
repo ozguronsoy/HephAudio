@@ -78,9 +78,9 @@ public:
 	 */
 	Tdata Min() const {
 		Tdata result = ArithmeticBuffer::MAX_ELEMENT;
-		for (size_t i = 0; i < this->size; ++i) {
-			if (this->pData[i] < result) {
-				result = this->pData[i];
+		for (size_t i = 0; i < this->data.size(); ++i) {
+			if (this->data[i] < result) {
+				result = this->data[i];
 			}
 		}
 		return result;
@@ -92,9 +92,9 @@ public:
 	 */
 	Tdata Max() const {
 		Tdata result = ArithmeticBuffer::MIN_ELEMENT;
-		for (size_t i = 0; i < this->size; ++i) {
-			if (this->pData[i] > result) {
-				result = this->pData[i];
+		for (size_t i = 0; i < this->data.size(); ++i) {
+			if (this->data[i] > result) {
+				result = this->data[i];
 			}
 		}
 		return result;
@@ -105,12 +105,12 @@ public:
 	 *
 	 */
 	double Rms() const {
-		if (this->size > 0) {
+		if (this->data.size() > 0) {
 			double sumSquared = 0;
-			for (size_t i = 0; i < this->size; ++i) {
-				sumSquared += this->pData[i] * this->pData[i];
+			for (size_t i = 0; i < this->data.size(); ++i) {
+				sumSquared += this->data[i] * this->data[i];
 			}
-			return std::sqrt(sumSquared / this->size);
+			return std::sqrt(sumSquared / this->data.size());
 		}
 		return 0;
 	}
@@ -132,8 +132,7 @@ private:
 		BufferOperatorResultCreatedEventArgs<Tself, Rhs>* pArgs =
 				(BufferOperatorResultCreatedEventArgs<Tself, Rhs>*)params.pArgs;
 
-		pArgs->result.pData = ArithmeticBuffer::AllocateUninitialized(pArgs->lhs.SizeAsByte());
-		pArgs->result.size = pArgs->lhs.size;
+		pArgs->result.data.resize(pArgs->lhs.data.size());
 	}
 };
 
@@ -182,8 +181,8 @@ public:
 	 *
 	 */
 	void Invert() {
-		for (size_t i = 0; i < this->size; ++i) {
-			this->pData[i] = -this->pData[i];
+		for (size_t i = 0; i < this->data.size(); ++i) {
+			this->data[i] = -this->data[i];
 		}
 	}
 
@@ -193,8 +192,8 @@ public:
 	 */
 	Tdata AbsMax() const {
 		Tdata result = 0;
-		for (size_t i = 0; i < this->size; ++i) {
-			const Tdata abs_current = std::abs(this->pData[i]);
+		for (size_t i = 0; i < this->data.size(); ++i) {
+			const Tdata abs_current = std::abs(this->data[i]);
 			if (abs_current > result) {
 				result = abs_current;
 			}

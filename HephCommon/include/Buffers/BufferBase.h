@@ -3,8 +3,12 @@
 #include "HephAudioShared.h"
 #include "Exceptions/InsufficientMemoryException.h"
 #include "Exceptions/InvalidArgumentException.h"
-#include <cstdlib>
+#include <algorithm>
+#include <cstring>
+#include <memory>
+#include <new>
 #include <type_traits>
+#include <vector>
 
 /** @file */
 
@@ -13,10 +17,51 @@ enum BufferFlags {
 	None = 0,
 	/**
 	 * @brief Do not initialize the elements after allocating memory.<br>
-	 * used in constructors.
+	 * Used in constructors.
 	 *
 	 */
 	AllocUninitialized = 1
+};
+
+/**
+ * @brief Allocator for the buffers.
+ *
+ * @tparam T Type of the elements.
+ */
+template<typename T>
+class BufferAllocator : public std::allocator<T> {
+public:
+	template<typename U>
+	struct rebind {
+		using other = BufferAllocator<U>;
+	};
+
+public:
+	/** @copydoc default_constructor */
+	BufferAllocator() = default;
+
+	/** @copydoc copy_constructor */
+	template<typename U>
+	BufferAllocator(const BufferAllocator<U>& rhs) noexcept : std::allocator<T>(rhs) {}
+
+	T* allocate(size_t n) {
+		try {
+			return std::allocator<T>::allocate(n);
+		} catch (const std::bad_alloc&) {
+			HEPH_RAISE_AND_THROW_EXCEPTION(
+					nullptr, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
+		}
+	}
+
+	template<typename U>
+	void construct(U* p) noexcept(std::is_nothrow_default_constructible<U>::value) {
+		::new ((void*)p) U;
+	}
+
+	template<typename U, typename... Args>
+	void construct(U* p, Args&&... args) {
+		::new ((void*)p) U(std::forward<Args>(args)...);
+	}
 };
 
 /**
@@ -34,31 +79,21 @@ class HEPH_API BufferBase {
 
 protected:
 	/**
-	 * Pointer to the first element of the buffer, or nullptr if the buffer is empty.
+	 * Elements of the buffer.
 	 *
 	 */
-	Tdata* pData;
-
-	/**
-	 * Number of elements the buffer stores.
-	 *
-	 */
-	size_t size;
+	std::vector<Tdata, BufferAllocator<Tdata>> data;
 
 protected:
 	/** @copydoc default_constructor */
-	BufferBase() : pData(nullptr), size(0) {}
+	BufferBase() : data() {}
 
 	/**
 	 * @copydoc constructor
 	 *
 	 * @param size Number of elements the buffer will store.
 	 */
-	explicit BufferBase(size_t size) : pData(nullptr), size(size) {
-		if (this->size > 0) {
-			this->pData = BufferBase::Allocate(this->SizeAsByte());
-		}
-	}
+	explicit BufferBase(size_t size) : data(size, Tdata()) {}
 
 	/**
 	 * @copydoc constructor
@@ -66,13 +101,11 @@ protected:
 	 * @param size Number of elements the buffer will store.
 	 * @param flags Flags.
 	 */
-	BufferBase(size_t size, BufferFlags flags) : pData(nullptr), size(size) {
-		if (this->size > 0) {
-			if (flags & BufferFlags::AllocUninitialized)
-				this->pData = BufferBase::AllocateUninitialized(this->SizeAsByte());
-			else
-				this->pData = BufferBase::Allocate(this->SizeAsByte());
-		}
+	BufferBase(size_t size, BufferFlags flags) : data() {
+		if (flags & BufferFlags::AllocUninitialized)
+			this->data.resize(size);
+		else
+			this->data.resize(size, Tdata());
 	}
 
 	/**
@@ -80,77 +113,40 @@ protected:
 	 *
 	 * @param rhs A list of elements the buffer will store.
 	 */
-	BufferBase(const std::initializer_list<Tdata>& rhs) : pData(nullptr), size(rhs.size()) {
-		if (this->size > 0) {
-			const size_t size_byte = this->SizeAsByte();
-			this->pData = BufferBase::AllocateUninitialized(size_byte);
-			(void)std::memcpy(this->pData, rhs.begin(), size_byte);
-		}
-	}
+	BufferBase(const std::initializer_list<Tdata>& rhs) : data(rhs) {}
 
 	/** @copydoc copy_constructor */
-	BufferBase(const BufferBase& rhs) : pData(nullptr), size(rhs.size) {
-		if (!rhs.IsEmpty()) {
-			const size_t size_byte = rhs.SizeAsByte();
-			this->pData = BufferBase::AllocateUninitialized(size_byte);
-			(void)std::memcpy(this->pData, rhs.pData, size_byte);
-		}
-	}
+	BufferBase(const BufferBase& rhs) : data(rhs.data) {}
 
 	/** @copydoc move_constructor */
-	BufferBase(BufferBase&& rhs) noexcept : pData(rhs.pData), size(rhs.size) {
-		rhs.pData = nullptr;
-		rhs.size = 0;
-	}
+	BufferBase(BufferBase&& rhs) noexcept : data(std::move(rhs.data)) {}
 
 	Tself& operator=(const std::initializer_list<Tdata>& rhs) {
 		this->Release();
-
-		this->size = rhs.size();
-		if (this->size > 0) {
-			const size_t size_byte = this->SizeAsByte();
-			this->pData = BufferBase::AllocateUninitialized(size_byte);
-			(void)std::memcpy(this->pData, rhs.begin(), size_byte);
-		}
-
+		this->data = rhs;
 		return *(Tself*)this;
 	}
 
 	Tself& operator=(const Tself& rhs) {
 		if (this != &rhs) {
 			this->Release();
-
-			if (rhs.size > 0) {
-				const size_t size_byte = rhs.SizeAsByte();
-				this->pData = BufferBase::AllocateUninitialized(size_byte);
-				(void)std::memcpy(this->pData, rhs.pData, size_byte);
-
-				this->size = rhs.size;
-			}
+			this->data = rhs.data;
 		}
-
 		return *(Tself*)this;
 	}
 
 	Tself& operator=(Tself&& rhs) noexcept {
 		if (this != &rhs) {
 			this->Release();
-
-			this->pData = rhs.pData;
-			this->size = rhs.size;
-
-			rhs.pData = nullptr;
-			rhs.size = 0;
+			this->data = std::move(rhs.data);
+			rhs.data.clear();
 		}
-
 		return *(Tself*)this;
 	}
 
 public:
 	/** @copydoc destructor */
-	virtual ~BufferBase() {
-		this->Release();
-	}
+	virtual ~BufferBase() = default;
 
 	/**
 	 * Creates a copy of the current buffer that is shifted to the left.
@@ -159,24 +155,14 @@ public:
 	 *
 	 */
 	virtual Tself operator<<(size_t rhs) const {
-		if (rhs >= this->size) {
-			Tself result{};
-			result.pData = BufferBase::Allocate(this->SizeAsByte());
-			result.size = this->size;
-			return result;
-		}
-
-		const size_t thisSize_byte = this->SizeAsByte();
-		const size_t rhsSize_byte = BufferBase::SizeAsByte(rhs);
+		const size_t size = this->data.size();
 
 		Tself result{};
-		result.pData = BufferBase::AllocateUninitialized(thisSize_byte);
-		result.size = this->size;
-
-		(void)std::memcpy(result.pData, this->pData + rhs, thisSize_byte - rhsSize_byte);
-		if (rhs > 0) {
-			BufferBase::Initialize(result.pData + this->size - rhs, result.pData + this->size);
+		if (rhs < size) {
+			result.data.reserve(size);
+			result.data.assign(this->data.begin() + rhs, this->data.end());
 		}
+		result.data.resize(size, Tdata());
 
 		return result;
 	}
@@ -187,12 +173,11 @@ public:
 	 * @param rhs Number of elements to shift.
 	 */
 	virtual Tself& operator<<=(size_t rhs) {
-		if (rhs >= this->size) {
+		if (rhs >= this->data.size()) {
 			this->Reset();
 		} else if (rhs > 0) {
-			(void)std::memmove(this->pData, this->pData + rhs,
-					this->SizeAsByte() - BufferBase::SizeAsByte(rhs));
-			BufferBase::Initialize(this->pData + this->size - rhs, this->pData + this->size);
+			std::copy(this->data.begin() + rhs, this->data.end(), this->data.begin());
+			std::fill(this->data.end() - rhs, this->data.end(), Tdata());
 		}
 
 		return *(Tself*)this;
@@ -205,23 +190,15 @@ public:
 	 *
 	 */
 	virtual Tself operator>>(size_t rhs) const {
-		if (rhs >= this->size) {
-			Tself result{};
-			result.pData = BufferBase::Allocate(this->SizeAsByte());
-			result.size = this->size;
-			return result;
-		}
-
-		const size_t thisSize_byte = this->SizeAsByte();
+		const size_t size = this->data.size();
 
 		Tself result{};
-		result.pData = BufferBase::AllocateUninitialized(thisSize_byte);
-		result.size = this->size;
-
-		(void)std::memcpy(
-				result.pData + rhs, this->pData, thisSize_byte - BufferBase::SizeAsByte(rhs));
-		if (rhs > 0) {
-			BufferBase::Initialize(result.pData, result.pData + rhs);
+		if (rhs < size) {
+			result.data.reserve(size);
+			result.data.resize(rhs, Tdata());
+			result.data.insert(result.data.end(), this->data.begin(), this->data.end() - rhs);
+		} else {
+			result.data.resize(size, Tdata());
 		}
 
 		return result;
@@ -233,20 +210,17 @@ public:
 	 * @param rhs Number of elements to shift.
 	 */
 	virtual Tself& operator>>=(size_t rhs) {
-		if (rhs >= this->size) {
+		if (rhs >= this->data.size()) {
 			this->Reset();
 		} else if (rhs > 0) {
-			(void)std::memmove(this->pData + rhs, this->pData,
-					this->SizeAsByte() - BufferBase::SizeAsByte(rhs));
-			BufferBase::Initialize(this->pData, this->pData + rhs);
+			std::copy_backward(this->data.begin(), this->data.end() - rhs, this->data.end());
+			std::fill(this->data.begin(), this->data.begin() + rhs, Tdata());
 		}
 		return *(Tself*)this;
 	}
 
 	virtual bool operator==(const Tself& rhs) const {
-		return (this->IsEmpty() && rhs.IsEmpty()) ||
-				(this->size == rhs.size &&
-						std::memcmp(this->pData, rhs.pData, this->SizeAsByte()) == 0);
+		return this->data == rhs.data;
 	}
 
 	virtual bool operator!=(const Tself& rhs) const {
@@ -260,7 +234,7 @@ public:
 	 *
 	 */
 	Tdata& operator[](size_t index) const {
-		return this->pData[index];
+		return const_cast<Tdata&>(this->data[index]);
 	}
 
 	/**
@@ -268,7 +242,7 @@ public:
 	 *
 	 */
 	size_t Size() const {
-		return this->size;
+		return this->data.size();
 	}
 
 	/**
@@ -276,7 +250,7 @@ public:
 	 *
 	 */
 	size_t SizeAsByte() const {
-		return this->size * sizeof(Tdata);
+		return this->data.size() * sizeof(Tdata);
 	}
 
 	/**
@@ -284,11 +258,11 @@ public:
 	 *
 	 */
 	Tdata& At(size_t index) const {
-		if (index >= this->size) {
+		if (index >= this->data.size()) {
 			HEPH_RAISE_AND_THROW_EXCEPTION(
 					this, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
 		}
-		return this->pData[index];
+		return const_cast<Tdata&>(this->data[index]);
 	}
 
 	/**
@@ -297,7 +271,7 @@ public:
 	 * @return True if the buffer is empty, otherwise false.
 	 */
 	virtual bool IsEmpty() const {
-		return this->pData == nullptr || this->size == 0;
+		return this->data.empty();
 	}
 
 	/**
@@ -305,9 +279,7 @@ public:
 	 *
 	 */
 	virtual void Reset() {
-		if (!this->IsEmpty()) {
-			BufferBase::Initialize(this->pData, this->pData + this->size);
-		}
+		std::fill(this->data.begin(), this->data.end(), Tdata());
 	}
 
 	/**
@@ -315,11 +287,8 @@ public:
 	 *
 	 */
 	virtual void Release() {
-		if (this->pData != nullptr) {
-			std::free(this->pData);
-			this->pData = nullptr;
-		}
-		this->size = 0;
+		this->data.clear();
+		this->data.shrink_to_fit();
 	}
 
 	/**
@@ -332,9 +301,17 @@ public:
 	virtual Tself SubBuffer(size_t index, size_t size) const {
 		Tself result{};
 
-		result.pData = BufferBase::SubBuffer(this->pData, this->SizeAsByte(),
-				BufferBase::SizeAsByte(index), BufferBase::SizeAsByte(size));
-		result.size = size;
+		if (size > 0) {
+			if (index >= this->data.size()) {
+				HEPH_RAISE_AND_THROW_EXCEPTION(
+						this, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
+			}
+
+			const size_t copySize = std::min(size, this->data.size() - index);
+			result.data.reserve(size);
+			result.data.assign(this->data.begin() + index, this->data.begin() + index + copySize);
+			result.data.resize(size, Tdata());
+		}
 
 		return result;
 	}
@@ -346,9 +323,7 @@ public:
 	 *
 	 */
 	virtual void Prepend(const Tself& rhs) {
-		this->pData =
-				BufferBase::Prepend(this->pData, this->SizeAsByte(), rhs.pData, rhs.SizeAsByte());
-		this->size += rhs.size;
+		BufferBase::Insert(rhs, 0);
 	}
 
 	/**
@@ -358,9 +333,7 @@ public:
 	 *
 	 */
 	virtual void Append(const Tself& rhs) {
-		this->pData =
-				BufferBase::Append(this->pData, this->SizeAsByte(), rhs.pData, rhs.SizeAsByte());
-		this->size += rhs.size;
+		BufferBase::Insert(rhs, this->data.size());
 	}
 
 	/**
@@ -370,9 +343,20 @@ public:
 	 *
 	 */
 	virtual void Insert(const Tself& rhs, size_t index) {
-		this->pData = BufferBase::Insert(this->pData, this->SizeAsByte(), rhs.pData,
-				rhs.SizeAsByte(), BufferBase::SizeAsByte(index));
-		this->size += rhs.size;
+		if (rhs.data.empty()) {
+			return;
+		}
+		if (index > this->data.size()) {
+			HEPH_RAISE_AND_THROW_EXCEPTION(
+					this, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
+		}
+
+		if (&rhs.data == &this->data) {
+			const std::vector<Tdata, BufferAllocator<Tdata>> rhsData = rhs.data;
+			this->data.insert(this->data.begin() + index, rhsData.begin(), rhsData.end());
+		} else {
+			this->data.insert(this->data.begin() + index, rhs.data.begin(), rhs.data.end());
+		}
 	}
 
 	/**
@@ -383,10 +367,16 @@ public:
 	 *
 	 */
 	virtual void Cut(size_t index, size_t size) {
-		size_t cutSize_byte = BufferBase::SizeAsByte(size);
-		this->pData = BufferBase::Cut(
-				this->pData, this->SizeAsByte(), BufferBase::SizeAsByte(index), cutSize_byte);
-		this->size -= cutSize_byte / sizeof(Tdata);
+		if (this->data.empty() || size == 0) {
+			return;
+		}
+		if (index >= this->data.size()) {
+			HEPH_RAISE_AND_THROW_EXCEPTION(
+					this, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
+		}
+
+		const size_t cutSize = std::min(size, this->data.size() - index);
+		this->data.erase(this->data.begin() + index, this->data.begin() + index + cutSize);
 	}
 
 	/**
@@ -397,7 +387,7 @@ public:
 	 *
 	 */
 	virtual void Replace(const Tself& rhs, size_t index) {
-		this->Replace(rhs, index, rhs.size);
+		this->Replace(rhs, index, rhs.data.size());
 	}
 
 	/**
@@ -409,37 +399,39 @@ public:
 	 *
 	 */
 	virtual void Replace(const Tself& rhs, size_t index, size_t size) {
-		if (size > rhs.size) {
+		if (size > rhs.data.size()) {
 			HEPH_RAISE_AND_THROW_EXCEPTION(this,
 					InvalidArgumentException(
 							HEPH_FUNC, "size cannot be greater than the rhs buffer size"))
 		}
+		if (this->data.empty() || size == 0) {
+			return;
+		}
+		if (index >= this->data.size()) {
+			HEPH_RAISE_AND_THROW_EXCEPTION(
+					this, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
+		}
 
-		BufferBase::Replace(this->pData, this->SizeAsByte(), rhs.pData,
-				BufferBase::SizeAsByte(size), BufferBase::SizeAsByte(index));
+		size = std::min(size, this->data.size() - index);
+		if (&rhs.data == &this->data) {
+			const std::vector<Tdata, BufferAllocator<Tdata>> rhsData = rhs.data;
+			std::copy(rhsData.begin(), rhsData.begin() + size, this->data.begin() + index);
+		} else {
+			std::copy(rhs.data.begin(), rhs.data.begin() + size, this->data.begin() + index);
+		}
 	}
 
 	/**
 	 * Changes the size of the buffer.<br>
-	 * if new size is less than the old, excess elements from the end will be removed.
+	 * If new size is less than the old, excess elements from the end will be removed.
 	 *
 	 */
 	virtual void Resize(size_t newSize) {
-		if (this->size != newSize) {
+		if (this->data.size() != newSize) {
 			if (newSize == 0) {
 				this->Release();
 			} else {
-				Tdata* pTemp = (Tdata*)std::realloc(this->pData, BufferBase::SizeAsByte(newSize));
-				if (pTemp == nullptr) {
-					HEPH_RAISE_AND_THROW_EXCEPTION(
-							this, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
-				}
-				if (newSize > this->size) {
-					BufferBase::Initialize(pTemp + this->size, pTemp + newSize);
-				}
-
-				this->pData = pTemp;
-				this->size = newSize;
+				this->data.resize(newSize, Tdata());
 			}
 		}
 	}
@@ -449,10 +441,7 @@ public:
 	 *
 	 */
 	virtual void Reverse() {
-		const size_t halfSize = this->size / 2;
-		for (size_t i = 0; i < halfSize; ++i) {
-			std::swap(this->pData[i], this->pData[this->size - i - 1]);
-		}
+		std::reverse(this->data.begin(), this->data.end());
 	}
 
 	/**
@@ -460,7 +449,7 @@ public:
 	 *
 	 */
 	Tdata* begin() const {
-		return this->pData;
+		return const_cast<Tdata*>(this->data.data());
 	}
 
 	/**
@@ -469,262 +458,7 @@ public:
 	 *
 	 */
 	Tdata* end() const {
-		return this->pData != nullptr ? (this->pData + this->size) : nullptr;
-	}
-
-protected:
-	/**
-	 * Calculates the size in bytes.
-	 *
-	 * @param size Number of elements.
-	 */
-	static size_t SizeAsByte(size_t size) {
-		return size * sizeof(Tdata);
-	}
-
-	/**
-	 * Initializes the provided memory region.
-	 * @note This will be used for the classes and structs.
-	 *
-	 * @param pData Start of the memory region.
-	 * @param pDataEnd End of the memory region.
-	 */
-	template<typename U = Tdata>
-	static typename std::enable_if<std::is_class<U>::value>::type Initialize(
-			U* pData, U* pDataEnd) {
-		for (; pData < pDataEnd; ++pData) {
-			new (pData) U();
-		}
-	}
-
-	/**
-	 * Initializes the provided memory region.
-	 * @note This will be used for the primitive types (int, float, enum...).
-	 *
-	 * @param pData Start of the memory region.
-	 * @param pDataEnd End of the memory region.
-	 */
-	template<typename U = Tdata>
-	static typename std::enable_if<!std::is_class<U>::value>::type Initialize(
-			U* pData, U* pDataEnd) {
-		(void)std::memset(pData, 0, ((uint8_t*)pDataEnd) - ((uint8_t*)pData));
-	}
-
-	/**
-	 * Allocates memory and initializes it.
-	 *
-	 * @param size_byte Number of bytes to allocate.
-	 * @return Pointer to the allocated memory.
-	 *
-	 */
-	static Tdata* Allocate(size_t size_byte) {
-		Tdata* pData = BufferBase::AllocateUninitialized(size_byte);
-		BufferBase::Initialize(pData, (Tdata*)(((uint8_t*)pData) + size_byte));
-		return pData;
-	}
-
-	/**
-	 * Allocates memory but does not initialize it.
-	 *
-	 * @param size_byte Number of bytes to allocate.
-	 * @return Pointer to the allocated memory.
-	 *
-	 */
-	static Tdata* AllocateUninitialized(size_t size_byte) {
-		Tdata* pData = (Tdata*)std::malloc(size_byte);
-		if (pData == nullptr) {
-			HEPH_RAISE_AND_THROW_EXCEPTION(
-					nullptr, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
-		}
-		return pData;
-	}
-
-	static Tdata* SubBuffer(
-			Tdata* pThisData, size_t thisSize_byte, size_t index_byte, size_t subBufferSize_byte) {
-		if (subBufferSize_byte > 0) {
-			if (pThisData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "pRhsData cannot be nullptr"));
-			} else if (index_byte >= thisSize_byte) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
-			}
-
-			size_t copySize_byte = subBufferSize_byte;
-			if ((index_byte + copySize_byte) > thisSize_byte) {
-				copySize_byte = thisSize_byte - index_byte;
-			}
-
-			Tdata* pSubBufferData = BufferBase::AllocateUninitialized(subBufferSize_byte);
-			(void)std::memcpy(pSubBufferData, ((uint8_t*)pThisData) + index_byte, copySize_byte);
-
-			if (subBufferSize_byte > copySize_byte) {
-				BufferBase::Initialize((Tdata*)(((uint8_t*)pSubBufferData) + copySize_byte),
-						(Tdata*)(((uint8_t*)pSubBufferData) + subBufferSize_byte));
-			}
-
-			return pSubBufferData;
-		}
-		return nullptr;
-	}
-
-	static Tdata* Prepend(
-			Tdata* pThisData, size_t thisSize_byte, Tdata* pRhsData, size_t rhsSize_byte) {
-		if (rhsSize_byte > 0) {
-			if (pRhsData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "pRhsData cannot be nullptr"));
-			}
-
-			Tdata* pResultData = (Tdata*)std::realloc(pThisData, thisSize_byte + rhsSize_byte);
-			if (pResultData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
-			}
-
-			if (pThisData == pRhsData) {
-				(void)std::memmove(
-						((uint8_t*)pResultData) + rhsSize_byte, pResultData, thisSize_byte);
-				(void)std::memmove(
-						pResultData, ((uint8_t*)pResultData) + rhsSize_byte, rhsSize_byte);
-			} else {
-				(void)std::memmove(
-						((uint8_t*)pResultData) + rhsSize_byte, pResultData, thisSize_byte);
-				(void)std::memcpy(pResultData, pRhsData, rhsSize_byte);
-			}
-
-			return pResultData;
-		}
-		return pThisData;
-	}
-
-	static Tdata* Append(
-			Tdata* pThisData, size_t thisSize_byte, Tdata* pRhsData, size_t rhsSize_byte) {
-		if (rhsSize_byte > 0) {
-			if (pRhsData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "pRhsData cannot be nullptr"));
-			}
-
-			Tdata* pResultData = (Tdata*)std::realloc(pThisData, thisSize_byte + rhsSize_byte);
-			if (pResultData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
-			}
-
-			if (pThisData == pRhsData) {
-				(void)std::memmove(
-						((uint8_t*)pResultData) + thisSize_byte, pResultData, rhsSize_byte);
-			} else {
-				(void)std::memcpy(((uint8_t*)pResultData) + thisSize_byte, pRhsData, rhsSize_byte);
-			}
-
-			return pResultData;
-		}
-		return pThisData;
-	}
-
-	static Tdata* Insert(Tdata* pThisData, size_t thisSize_byte, Tdata* pRhsData,
-			size_t rhsSize_byte, size_t index_byte) {
-		if (rhsSize_byte > 0) {
-			if (pRhsData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "pRhsData cannot be nullptr"));
-			} else if (index_byte > thisSize_byte) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
-			} else if (index_byte == thisSize_byte) {
-				return BufferBase::Append(pThisData, thisSize_byte, pRhsData, rhsSize_byte);
-			} else if (index_byte == 0) {
-				return BufferBase::Prepend(pThisData, thisSize_byte, pRhsData, rhsSize_byte);
-			}
-
-			Tdata* pResultData = (Tdata*)std::realloc(pThisData, thisSize_byte + rhsSize_byte);
-			if (pResultData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory"));
-			}
-
-			if (pThisData == pRhsData) {
-				(void)std::memmove(((uint8_t*)pResultData) + index_byte + rhsSize_byte,
-						((uint8_t*)pResultData) + index_byte, thisSize_byte - index_byte);
-				if (rhsSize_byte > index_byte) {
-					(void)std::memmove(
-							((uint8_t*)pResultData) + index_byte, pResultData, index_byte);
-					(void)std::memmove(((uint8_t*)pResultData) + 2 * index_byte,
-							((uint8_t*)pResultData) + index_byte + rhsSize_byte,
-							rhsSize_byte - index_byte);
-				} else {
-					(void)std::memmove(
-							((uint8_t*)pResultData) + index_byte, pResultData, rhsSize_byte);
-				}
-			} else {
-				(void)std::memmove(((uint8_t*)pResultData) + index_byte + rhsSize_byte,
-						((uint8_t*)pResultData) + index_byte, thisSize_byte - index_byte);
-				(void)std::memcpy(((uint8_t*)pResultData) + index_byte, pRhsData, rhsSize_byte);
-			}
-
-			return pResultData;
-		}
-		return pThisData;
-	}
-
-	static Tdata* Cut(
-			Tdata* pThisData, size_t thisSize_byte, size_t index_byte, size_t& cutSize_byte) {
-		if (thisSize_byte > 0 && cutSize_byte > 0) {
-			if (pThisData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(nullptr,
-						InvalidArgumentException(HEPH_FUNC, "pThisData cannot be nullptr"));
-			} else if (index_byte >= thisSize_byte) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
-			} else if (index_byte == 0 && cutSize_byte >= thisSize_byte) {
-				std::free(pThisData);
-				cutSize_byte = thisSize_byte;
-				return nullptr;
-			}
-
-			if ((index_byte + cutSize_byte) > thisSize_byte) {
-				cutSize_byte = thisSize_byte - index_byte;
-			}
-
-			Tdata* pResultData = BufferBase::AllocateUninitialized(thisSize_byte - cutSize_byte);
-			if (index_byte > 0) {
-				(void)std::memcpy(pResultData, pThisData, index_byte);
-			}
-			if ((index_byte + cutSize_byte) < thisSize_byte) {
-				(void)std::memcpy(((uint8_t*)pResultData) + index_byte,
-						((uint8_t*)pThisData) + index_byte + cutSize_byte,
-						thisSize_byte - index_byte - cutSize_byte);
-			}
-
-			std::free(pThisData);
-			return pResultData;
-		}
-
-		cutSize_byte = 0;
-		return pThisData;
-	}
-
-	static void Replace(Tdata* pThisData, size_t thisSize_byte, Tdata* pRhsData,
-			size_t rhsSize_byte, size_t index_byte) {
-		if (thisSize_byte > 0 && rhsSize_byte > 0) {
-			if (pThisData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(nullptr,
-						InvalidArgumentException(HEPH_FUNC, "pThisData cannot be nullptr"));
-			} else if (pRhsData == nullptr) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "pRhsData cannot be nullptr"));
-			} else if (index_byte >= thisSize_byte) {
-				HEPH_RAISE_AND_THROW_EXCEPTION(
-						nullptr, InvalidArgumentException(HEPH_FUNC, "Index out of bounds"));
-			}
-
-			if ((index_byte + rhsSize_byte) > thisSize_byte) {
-				rhsSize_byte = thisSize_byte - index_byte;
-			}
-			(void)std::memcpy(((uint8_t*)pThisData) + index_byte, pRhsData, rhsSize_byte);
-		}
+		return this->begin() + this->data.size();
 	}
 };
 }
