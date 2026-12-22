@@ -64,6 +64,10 @@ add_subdirectory(
     ${CMAKE_CURRENT_LIST_DIR}/dependencies/libmysofa
     ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-libmysofa
 )
+add_subdirectory(
+    ${CMAKE_CURRENT_LIST_DIR}/dependencies/pocketfft
+    ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-pocketfft
+)
 
 file(
     GLOB_RECURSE HEPHAUDIO_SRC
@@ -132,7 +136,7 @@ if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
             ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include
             ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include
     )
-    target_link_libraries(HephAudio PUBLIC ${HEPHAUDIO_LINK_LIBS})
+    target_link_libraries(HephAudio PUBLIC ${HEPHAUDIO_LINK_LIBS} PRIVATE hephaudio_pocketfft)
 
     set_target_properties(
         HephAudio
@@ -200,6 +204,7 @@ if(HEPHAUDIO_ENABLE_TESTS)
     target_link_libraries(
         ${HEPHAUDIO_TEST}
         ${HEPHAUDIO_LINK_LIBS}
+        hephaudio_pocketfft
         gtest
         gtest_main
     )

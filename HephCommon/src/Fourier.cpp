@@ -1,5 +1,6 @@
 #include "Fourier.h"
 #include "HephMath.h"
+#include <pocketfft_hdronly.h>
 
 namespace Heph {
 ComplexBuffer Fourier::FFT(const DoubleBuffer& doubleBuffer) {
@@ -133,39 +134,10 @@ DoubleBuffer Fourier::Convolve(
 	return result;
 }
 
-void Fourier::ReverseBits(ComplexBuffer& complexBuffer, size_t fftSize) {
-	size_t j = 0;
-	for (size_t i = 0; i < fftSize; ++i) {
-		if (i < j) {
-			std::swap(complexBuffer[i], complexBuffer[j]);
-		}
-		j ^= fftSize - fftSize / ((i ^ (i + 1)) + 1);
-	}
-}
-
 void Fourier::FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction) {
-	Fourier::ReverseBits(complexBuffer, fftSize);
-
-	std::complex<double> a, b, temp;
-	size_t p, s1, s2, i, j;
-	int sign = (direction == Fourier::DIRECTION_FORWARD) ? (1) : (-1);
-
-	a.real(-1);
-
-	for (p = fftSize, s1 = 1, s2 = 2; p > 1; p >>= 1, s1 <<= 1, s2 <<= 1) {
-		b.real(1);
-
-		for (i = 0; i < s1; ++i) {
-			for (j = i; j < fftSize; j += s2) {
-				temp = b * complexBuffer[j + s1];
-				complexBuffer[j + s1] = complexBuffer[j] - temp;
-				complexBuffer[j] += temp;
-			}
-			b *= a;
-		}
-
-		a.imag(sign * sqrt((1.0 - a.real()) * 0.5));
-		a.real(sqrt((1.0 + a.real()) * 0.5));
-	}
+	const ptrdiff_t stride = sizeof(std::complex<double>);
+	pocketfft::c2c<double>({ fftSize }, { stride }, { stride }, { 0 },
+			direction == Fourier::DIRECTION_FORWARD, complexBuffer.begin(), complexBuffer.begin(),
+			1.0);
 }
 }

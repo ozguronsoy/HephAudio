@@ -28,7 +28,7 @@ void BandPassFilter::SetF1(double f1) {
 		std::swap(f1, f2);
 
 	this->ModifyFrequencyRange(0, Equalizer::FrequencyRange(0, f1, 0));
-	this->ModifyFrequencyRange(0, Equalizer::FrequencyRange(f2, DBL_MAX, 0));
+	this->ModifyFrequencyRange(1, Equalizer::FrequencyRange(f2, DBL_MAX, 0));
 }
 
 double BandPassFilter::GetF2() const {
@@ -41,6 +41,6 @@ void BandPassFilter::SetF2(double f2) {
 		std::swap(f2, f1);
 
 	this->ModifyFrequencyRange(0, Equalizer::FrequencyRange(0, f1, 0));
-	this->ModifyFrequencyRange(0, Equalizer::FrequencyRange(f2, DBL_MAX, 0));
+	this->ModifyFrequencyRange(1, Equalizer::FrequencyRange(f2, DBL_MAX, 0));
 }
 }
