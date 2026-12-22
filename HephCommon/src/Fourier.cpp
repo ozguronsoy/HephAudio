@@ -15,10 +15,10 @@ ComplexBuffer Fourier::FFT(const DoubleBuffer& doubleBuffer, size_t fftSize) {
 	size_t i;
 
 	for (i = 0; i < minSize; ++i) {
-		complexBuffer[i] = Complex(doubleBuffer[i], 0);
+		complexBuffer[i] = std::complex<double>(doubleBuffer[i], 0);
 	}
 	for (; i < maxSize; ++i) {
-		complexBuffer[i] = Complex();
+		complexBuffer[i] = std::complex<double>();
 	}
 
 	Fourier::FFTInternal(complexBuffer, fftSize, Fourier::DIRECTION_FORWARD);
@@ -40,7 +40,7 @@ void Fourier::IFFT(DoubleBuffer& doubleBuffer, ComplexBuffer& complexBuffer) {
 	Fourier::FFTInternal(complexBuffer, complexBuffer.Size(), Fourier::DIRECTION_BACKWARD);
 	complexBuffer /= complexBuffer.Size();
 	for (size_t i = 0; i < doubleBuffer.Size(); ++i) {
-		doubleBuffer[i] = complexBuffer[i].real;
+		doubleBuffer[i] = complexBuffer[i].real();
 	}
 }
 
@@ -90,11 +90,11 @@ DoubleBuffer Fourier::Convolve(
 		ComplexBuffer tfKernel(fftSize);
 
 		for (size_t i = 0; i < source.Size(); i++) {
-			tf[i].real = source[i];
+			tf[i].real(source[i]);
 		}
 
 		for (size_t i = 0; i < kernel.Size(); i++) {
-			tfKernel[i].real = kernel[i];
+			tfKernel[i].real(kernel[i]);
 		}
 
 		Fourier::FFT(tf);
@@ -128,7 +128,7 @@ DoubleBuffer Fourier::Convolve(
 
 	DoubleBuffer result(ySize);
 	for (size_t i = iStart; i < iEnd; i++) {
-		result[i - iStart] = tf[i].real / fftSize;
+		result[i - iStart] = tf[i].real() / fftSize;
 	}
 	return result;
 }
@@ -146,14 +146,14 @@ void Fourier::ReverseBits(ComplexBuffer& complexBuffer, size_t fftSize) {
 void Fourier::FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool direction) {
 	Fourier::ReverseBits(complexBuffer, fftSize);
 
-	Complex a, b, temp;
+	std::complex<double> a, b, temp;
 	size_t p, s1, s2, i, j;
 	int sign = (direction == Fourier::DIRECTION_FORWARD) ? (1) : (-1);
 
-	a.real = -1;
+	a.real(-1);
 
 	for (p = fftSize, s1 = 1, s2 = 2; p > 1; p >>= 1, s1 <<= 1, s2 <<= 1) {
-		b.real = 1;
+		b.real(1);
 
 		for (i = 0; i < s1; ++i) {
 			for (j = i; j < fftSize; j += s2) {
@@ -164,8 +164,8 @@ void Fourier::FFTInternal(ComplexBuffer& complexBuffer, size_t fftSize, bool dir
 			b *= a;
 		}
 
-		a.imag = sign * sqrt((1.0 - a.real) * 0.5);
-		a.real = sqrt((1.0 + a.real) * 0.5);
+		a.imag(sign * sqrt((1.0 - a.real()) * 0.5));
+		a.real(sqrt((1.0 + a.real()) * 0.5));
 	}
 }
 }

@@ -2,12 +2,13 @@
 #include "Buffers/ComplexBuffer.h"
 
 using namespace Heph;
+using Complex = std::complex<double>;
 
 void PrintTo(const ComplexBuffer& b, std::ostream* os) {
 	*os << "{";
 
 	for (size_t i = 0; i < b.Size(); ++i) {
-		*os << "(" << b[i].real << ((b[i].imag < 0) ? (" - ") : (" + ")) << b[i].imag << "j)";
+		*os << "(" << b[i].real() << ((b[i].imag() < 0) ? (" - ") : (" + ")) << b[i].imag() << "j)";
 
 		if (i != b.Size() - 1) {
 			*os << ", ";

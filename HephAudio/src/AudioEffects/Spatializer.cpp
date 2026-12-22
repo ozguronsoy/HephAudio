@@ -76,17 +76,15 @@ void Spatializer::Process(AudioBuffer& buffer, size_t startIndex, size_t frameCo
 
 		if (this->hrtfSize == wndSize) {
 			for (size_t i = 0; i < this->hrtfSize; ++i) {
-				this->transferFunctions[0][i] = Complex(leftIR[i], 0);
-				this->transferFunctions[1][i] = Complex(rightIR[i], 0);
+				this->transferFunctions[0][i] = leftIR[i];
+				this->transferFunctions[1][i] = rightIR[i];
 			}
 		} else {
 			const double ratio = (((double)this->hrtfSize) / ((double)wndSize));
 			double j = 0;
 			for (size_t i = 0; i < wndSize; ++i, j += ratio) {
-				this->transferFunctions[0][i] =
-						Complex(leftIR[j] * (1.0 - ratio) + leftIR[j + 1] * ratio, 0);
-				this->transferFunctions[1][i] =
-						Complex(rightIR[j] * (1.0 - ratio) + rightIR[j + 1] * ratio, 0);
+				this->transferFunctions[0][i] = leftIR[j] * (1.0 - ratio) + leftIR[j + 1] * ratio;
+				this->transferFunctions[1][i] = rightIR[j] * (1.0 - ratio) + rightIR[j + 1] * ratio;
 			}
 		}
 
@@ -206,11 +204,11 @@ void Spatializer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputB
 					(k < (int64_t)fftSize) && (l < (int64_t)inputBuffer.FrameCount()); ++k, ++l) {
 				if (l < 0) {
 					if ((-l) <= (int64_t)this->pastSamples.FrameCount()) {
-						channel[k].real = this->pastSamples[this->pastSamples.FrameCount() + l][j] *
-								this->wnd[k];
+						channel[k].real(this->pastSamples[this->pastSamples.FrameCount() + l][j] *
+								this->wnd[k]);
 					}
 				} else {
-					channel[k].real = inputBuffer[l][j] * this->wnd[k];
+					channel[k].real(inputBuffer[l][j] * this->wnd[k]);
 				}
 			}
 
@@ -221,7 +219,8 @@ void Spatializer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputB
 			for (int64_t k = 0, l = i;
 					(k < (int64_t)fftSize) && (l < (int64_t)outputBuffer.FrameCount()); ++k, ++l) {
 				if (l >= (int64_t)startIndex) {
-					outputBuffer[l][j] += channel[k].real * overflowFactor * this->wnd[k] / fftSize;
+					outputBuffer[l][j] +=
+							channel[k].real() * overflowFactor * this->wnd[k] / fftSize;
 				}
 			}
 		}
