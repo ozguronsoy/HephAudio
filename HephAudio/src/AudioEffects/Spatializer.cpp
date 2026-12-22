@@ -4,10 +4,14 @@
 #include "Exceptions/NotFoundException.h"
 #include "Exceptions/ExternalException.h"
 #include "Fourier.h"
-#include "ConsoleLogger.h"
-#include <vector>
 
 using namespace Heph;
+
+// Generated from dependencies/libmysofa/default.sofa.
+extern "C" {
+extern const unsigned char hephaudioDefaultSofa[];
+extern const size_t hephaudioDefaultSofaSize;
+}
 
 namespace HephAudio {
 Spatializer::Spatializer()
@@ -18,7 +22,7 @@ Spatializer::Spatializer()
 		  hrtfSize(0),
 		  hrtfSampleRate(48000),
 		  updateTransferFunctions(true) {
-	this->OpenDefaultFile();
+	this->OpenSofaFile({});
 }
 
 Spatializer::Spatializer(size_t hopSize, const Window& wnd) : Spatializer(0, 0, hopSize, wnd) {}
@@ -31,7 +35,7 @@ Spatializer::Spatializer(float azimuth, float elevation, size_t hopSize, const W
 		  hrtfSize(0),
 		  hrtfSampleRate(48000),
 		  updateTransferFunctions(true) {
-	this->OpenDefaultFile();
+	this->OpenSofaFile({});
 }
 
 Spatializer::Spatializer(const std::filesystem::path& filePath, uint32_t sampleRate, float azimuth,
@@ -60,10 +64,17 @@ void Spatializer::Process(AudioBuffer& buffer, size_t startIndex, size_t frameCo
 				this, InvalidArgumentException(HEPH_FUNC, "the audio buffer must be stereo."));
 	}
 
+	if (this->pEasy == nullptr) {
+		HEPH_RAISE_AND_THROW_EXCEPTION(this,
+				InvalidOperationException(HEPH_FUNC, "no SOFA file is open, open one first."));
+	}
+
 	if (this->updateTransferFunctions) {
 		const size_t wndSize = this->GetWindowSize();
 		this->transferFunctions[0].Resize(wndSize);
 		this->transferFunctions[1].Resize(wndSize);
+		this->transferFunctions[0].Reset();
+		this->transferFunctions[1].Reset();
 
 		float cartesian[3] = { -this->azimuth, this->elevation, this->pEasy->lookup->radius_min };
 		mysofa_s2c(cartesian);
@@ -74,18 +85,10 @@ void Spatializer::Process(AudioBuffer& buffer, size_t startIndex, size_t frameCo
 		mysofa_getfilter_float(this->pEasy, cartesian[0], cartesian[1], cartesian[2], &leftIR[0],
 				&rightIR[0], &delayLeft, &delayRight);
 
-		if (this->hrtfSize == wndSize) {
-			for (size_t i = 0; i < this->hrtfSize; ++i) {
-				this->transferFunctions[0][i] = leftIR[i];
-				this->transferFunctions[1][i] = rightIR[i];
-			}
-		} else {
-			const double ratio = (((double)this->hrtfSize) / ((double)wndSize));
-			double j = 0;
-			for (size_t i = 0; i < wndSize; ++i, j += ratio) {
-				this->transferFunctions[0][i] = leftIR[j] * (1.0 - ratio) + leftIR[j + 1] * ratio;
-				this->transferFunctions[1][i] = rightIR[j] * (1.0 - ratio) + rightIR[j + 1] * ratio;
-			}
+		const size_t irSize = std::min(this->hrtfSize, wndSize);
+		for (size_t i = 0; i < irSize; ++i) {
+			this->transferFunctions[0][i] = leftIR[i];
+			this->transferFunctions[1][i] = rightIR[i];
 		}
 
 		Fourier::FFT(this->transferFunctions[0], wndSize);
@@ -112,7 +115,7 @@ void Spatializer::OpenSofaFile(const std::filesystem::path& filePath) {
 		return;
 	}
 
-	if (!std::filesystem::exists(filePath)) {
+	if (!filePath.empty() && !std::filesystem::exists(filePath)) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(this, NotFoundException(HEPH_FUNC, "file not found."));
 	}
 
@@ -121,8 +124,14 @@ void Spatializer::OpenSofaFile(const std::filesystem::path& filePath) {
 	int filter_length = 0;
 	int errorCode = 0;
 
-	this->pEasy = mysofa_open(
-			filePath.string().c_str(), (float)this->hrtfSampleRate, &filter_length, &errorCode);
+	if (filePath.empty()) {
+		this->pEasy =
+				mysofa_open_data((const char*)hephaudioDefaultSofa, (long)hephaudioDefaultSofaSize,
+						(float)this->hrtfSampleRate, &filter_length, &errorCode);
+	} else {
+		this->pEasy = mysofa_open(
+				filePath.string().c_str(), (float)this->hrtfSampleRate, &filter_length, &errorCode);
+	}
 	if (this->pEasy == nullptr || errorCode != MYSOFA_OK) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(this,
 				ExternalException(HEPH_FUNC, "An error occurred while opening the sofa file.",
@@ -136,6 +145,8 @@ void Spatializer::CloseSofaFile() {
 	if (this->pEasy != nullptr) {
 		mysofa_close(this->pEasy);
 		this->pEasy = nullptr;
+		this->hrtfSize = 0;
+		this->updateTransferFunctions = true;
 	}
 }
 
@@ -225,24 +236,6 @@ void Spatializer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputB
 			}
 		}
 	}
-}
-
-void Spatializer::OpenDefaultFile() {
-	const std::vector<std::filesystem::path> possiblePaths = {
-		"dependencies/libmysofa/default.sofa", "../dependencies/libmysofa/default.sofa",
-		"../../dependencies/libmysofa/default.sofa", "HephAudio/default.sofa",
-		"HephAudio/dependencies/libmysofa/default.sofa"
-	};
-
-	for (const std::filesystem::path& path : possiblePaths) {
-		if (std::filesystem::exists(path)) {
-			this->OpenSofaFile(path);
-			return;
-		}
-	}
-
-	HEPHAUDIO_LOG("Could not find the default sofa file. Provide one before proceeding.",
-			HEPH_CL_WARNING);
 }
 
 std::string Spatializer::GetErrorString(int errorCode) const {

@@ -56,7 +56,7 @@ protected:
 	float elevation;
 
 	/**
-	 * Path of the SOFA file.
+	 * Path of the SOFA file, empty for the default one.
 	 *
 	 */
 	std::filesystem::path filePath;
@@ -196,12 +196,6 @@ public:
 protected:
 	virtual void ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
 			size_t startIndex, size_t frameCount) override;
-
-	/**
-	 * Opens the default SOFA file.
-	 *
-	 */
-	virtual void OpenDefaultFile();
 
 	/**
 	 * @brief Gets the error message that corresponds to the provided code.
