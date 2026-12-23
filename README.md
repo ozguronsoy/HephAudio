@@ -20,7 +20,7 @@
 
 ## Introduction
 HephAudio is a cross-platform audio library that provides:
-- Playing and recording audio in Windows, Linux, Android, iOS, and macOS.
+- Playing and recording audio in Windows, Linux, Android, and macOS.
 - Audio device enumeration and selection.
 - Encoding, decoding, and transcoding audio files via [FFmpeg](https://ffmpeg.org/).
 - Spatialization via HRTF.
