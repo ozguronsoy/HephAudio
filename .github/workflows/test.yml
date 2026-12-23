@@ -24,9 +24,13 @@ jobs:
             setup: >-
               sudo apt update &&
               sudo apt install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev
-              linux-modules-extra-$(uname -r) &&
-              sudo modprobe snd-aloop &&
-              sudo chmod -R a+rw /dev/snd
+              pulseaudio pulseaudio-utils libasound2-plugins &&
+              pulseaudio --start --exit-idle-time=-1 &&
+              pactl load-module module-null-sink sink_name=hephaudio_loopback &&
+              pactl set-default-sink hephaudio_loopback &&
+              pactl set-default-source hephaudio_loopback.monitor &&
+              printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc &&
+              echo "HEPHAUDIO_TEST_DEFAULT_LOOPBACK=1" >> "$GITHUB_ENV"
             cmake_args: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
@@ -34,9 +38,13 @@ jobs:
             os: ubuntu-latest
             setup: >-
               sudo apt update &&
-              sudo apt install -y libasound2-dev linux-modules-extra-$(uname -r) &&
-              sudo modprobe snd-aloop &&
-              sudo chmod -R a+rw /dev/snd
+              sudo apt install -y libasound2-dev pulseaudio pulseaudio-utils libasound2-plugins &&
+              pulseaudio --start --exit-idle-time=-1 &&
+              pactl load-module module-null-sink sink_name=hephaudio_loopback &&
+              pactl set-default-sink hephaudio_loopback &&
+              pactl set-default-source hephaudio_loopback.monitor &&
+              printf 'pcm.!default pulse\nctl.!default pulse\n' > ~/.asoundrc &&
+              echo "HEPHAUDIO_TEST_DEFAULT_LOOPBACK=1" >> "$GITHUB_ENV"
             cmake_args: -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
