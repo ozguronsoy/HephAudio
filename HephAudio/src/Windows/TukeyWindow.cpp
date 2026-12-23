@@ -5,9 +5,9 @@ using namespace Heph;
 
 namespace HephAudio {
 TukeyWindow::TukeyWindow() : TukeyWindow(0) {}
-TukeyWindow::TukeyWindow(size_t size) : Window(size), alpha(0) {
+TukeyWindow::TukeyWindow(size_t size) : Window(size), alpha(0.5) {
 	this->SetSize(size);
-	this->SetAlpha(0);
+	this->SetAlpha(0.5);
 }
 TukeyWindow::TukeyWindow(size_t size, double alpha) : Window(size), alpha(alpha) {
 	this->SetSize(size);
@@ -16,7 +16,7 @@ TukeyWindow::TukeyWindow(size_t size, double alpha) : Window(size), alpha(alpha)
 double TukeyWindow::operator[](size_t n) const {
 	if (n < this->haN) {
 		return 0.5 * (1.0 - cos(2.0 * HEPH_MATH_PI * n / this->aN));
-	} else if (n > this->hN) {
+	} else if (n > this->N - this->haN) {
 		return 0.5 * (1.0 - cos(2.0 * HEPH_MATH_PI * (this->N - n) / this->aN));
 	}
 	return 1.0;
@@ -24,7 +24,6 @@ double TukeyWindow::operator[](size_t n) const {
 void TukeyWindow::SetSize(size_t newSize) {
 	this->size = newSize;
 	this->N = this->size - 1;
-	this->hN = 0.5 * this->N;
 	this->aN = this->alpha * this->N;
 	this->haN = 0.5 * this->aN;
 }

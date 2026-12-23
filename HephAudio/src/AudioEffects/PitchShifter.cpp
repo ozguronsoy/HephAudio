@@ -18,6 +18,12 @@ std::string PitchShifter::Name() const {
 	return "Pitch Shifter";
 }
 
+size_t PitchShifter::CalculateRequiredFrameCount(
+		size_t outputFrameCount, const AudioFormatInfo& formatInfo) const {
+	return outputFrameCount +
+			(size_t)ceil(this->GetWindowSize() * HEPH_MATH_MAX(this->pitchFactor, 1.0));
+}
+
 double PitchShifter::GetToneChange() const {
 	return 12 * log2(this->pitchFactor);
 }
@@ -28,41 +34,33 @@ void PitchShifter::SetToneChange(double toneChange) {
 
 void PitchShifter::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
 		size_t startIndex, size_t frameCount) {
-	startIndex += this->currentIndex;
-	const size_t endIndex = startIndex + frameCount;
 	const AudioFormatInfo& formatInfo = inputBuffer.FormatInfo();
+	const int64_t currentIndex = this->currentIndex;
+	const int64_t firstFrameIndex = currentIndex + startIndex;
+	const int64_t endIndex = firstFrameIndex + frameCount;
 	const int64_t wndSize = this->wnd.Size();
-	const int64_t ioFrameCount = outputBuffer.FrameCount() + this->currentIndex;
-	const size_t maxNumberOfOverlaps = this->CalculateMaxNumberOfOverlaps();
-	const double overflowFactor = 1.0 / maxNumberOfOverlaps;
+	const int64_t ioFrameCount = outputBuffer.FrameCount() + currentIndex;
+	const double overflowFactor = 1.0 / this->CalculateMaxNumberOfOverlaps();
 
-	// In multithreaded mode, use startIndex instead, since aligning it to the hop size causes
-	// distortion at the edge samples between threads.
-	const size_t firstWindowStartIndex = (this->threadCount != 1)
-			? (startIndex)
-			: ((startIndex >= (this->hopSize * maxNumberOfOverlaps))
-							  ? (startIndex - (startIndex % this->hopSize) -
-										(this->hopSize * (maxNumberOfOverlaps - 1)))
-							  : (0));
-
-	for (size_t i = firstWindowStartIndex; i < endIndex; i += this->hopSize) {
+	for (int64_t i = this->CalculateFirstWindowStartIndex(startIndex) + currentIndex; i < endIndex;
+			i += this->hopSize) {
+		const int64_t kStart = HEPH_MATH_MAX(firstFrameIndex - i, (int64_t)0);
+		const int64_t kEnd = HEPH_MATH_MIN(HEPH_MATH_MIN(wndSize, endIndex - i),
+				(int64_t)ceil((ioFrameCount - i) / this->pitchFactor));
 		for (size_t j = 0; j < formatInfo.channelLayout.count; ++j) {
-			double m = i;
-			for (size_t k = 0, l = i; (k < wndSize) && (l < ioFrameCount) && (m < ioFrameCount);
-					++k, ++l, m += this->pitchFactor) {
-				if (l >= this->currentIndex) {
-					if (m < this->currentIndex) {
-						const size_t n = this->currentIndex - floor(m);
-						if (n <= this->pastSamples.FrameCount()) {
-							outputBuffer[l - this->currentIndex][j] +=
-									this->pastSamples[this->pastSamples.FrameCount() - n][j] *
-									overflowFactor * this->wnd[k];
-						}
-					} else {
-						outputBuffer[l - this->currentIndex][j] +=
-								inputBuffer[m - this->currentIndex][j] * overflowFactor *
-								this->wnd[k];
+			for (int64_t k = kStart; k < kEnd; ++k) {
+				const int64_t l = i + k - currentIndex;
+				const double m = i + k * this->pitchFactor;
+				if (m < currentIndex) {
+					const size_t n = currentIndex - floor(m);
+					if (n <= this->pastSamples.FrameCount()) {
+						outputBuffer[l][j] +=
+								this->pastSamples[this->pastSamples.FrameCount() - n][j] *
+								overflowFactor * this->wnd[k];
 					}
+				} else {
+					outputBuffer[l][j] +=
+							inputBuffer[m - currentIndex][j] * overflowFactor * this->wnd[k];
 				}
 			}
 		}

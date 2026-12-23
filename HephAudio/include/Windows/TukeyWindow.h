@@ -14,7 +14,6 @@ class HEPH_API TukeyWindow final : public Window {
 private:
 	double alpha;
 	double N;
-	double hN;
 	double aN;
 	double haN;
 

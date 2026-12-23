@@ -3,8 +3,6 @@
 using namespace Heph;
 
 namespace HephAudio {
-BandPassFilter::BandPassFilter() : Equalizer() {}
-
 BandPassFilter::BandPassFilter(double f1, double f2, size_t hopSize, const Window& wnd)
 		: Equalizer(hopSize, wnd) {
 	if (f1 > f2)

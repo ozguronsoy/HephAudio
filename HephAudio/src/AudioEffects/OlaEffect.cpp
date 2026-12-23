@@ -18,8 +18,7 @@ OlaEffect::OlaEffect(size_t hopSize, const Window& wnd)
 
 size_t OlaEffect::CalculateRequiredFrameCount(
 		size_t outputFrameCount, const AudioFormatInfo& formatInfo) const {
-	const size_t wndSize = this->GetWindowSize();
-	return outputFrameCount + (wndSize - (outputFrameCount % wndSize));
+	return outputFrameCount + this->GetWindowSize();
 }
 
 void OlaEffect::ResetInternalState() {
@@ -82,5 +81,13 @@ size_t OlaEffect::CalculateMaxNumberOfOverlaps() const {
 
 size_t OlaEffect::CalculatePastSamplesSize() const {
 	return this->GetWindowSize();
+}
+
+int64_t OlaEffect::CalculateFirstWindowStartIndex(size_t startIndex) const {
+	const int64_t hopSize = this->hopSize;
+	const int64_t firstFrameIndex = HEPH_MATH_MAX(
+			(int64_t)(this->currentIndex + startIndex) - (int64_t)this->GetWindowSize() + 1,
+			(int64_t)0);
+	return (firstFrameIndex + hopSize - 1) / hopSize * hopSize - (int64_t)this->currentIndex;
 }
 }

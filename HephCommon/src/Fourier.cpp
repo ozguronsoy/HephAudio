@@ -12,13 +12,12 @@ ComplexBuffer Fourier::FFT(const DoubleBuffer& doubleBuffer, size_t fftSize) {
 	ComplexBuffer complexBuffer(fftSize, BufferFlags::AllocUninitialized);
 
 	const size_t minSize = HEPH_MATH_MIN(doubleBuffer.Size(), fftSize);
-	const size_t maxSize = HEPH_MATH_MAX(doubleBuffer.Size(), fftSize);
 	size_t i;
 
 	for (i = 0; i < minSize; ++i) {
 		complexBuffer[i] = std::complex<double>(doubleBuffer[i], 0);
 	}
-	for (; i < maxSize; ++i) {
+	for (; i < fftSize; ++i) {
 		complexBuffer[i] = std::complex<double>();
 	}
 

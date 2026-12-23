@@ -72,7 +72,7 @@ AndroidAudioSLES::~AndroidAudioSLES() {
 void AndroidAudioSLES::SetMasterVolume(double volume) {
 	SLresult slres;
 	ANDROIDAUDIO_EXCPT(
-			(*masterVolumeObject)->SetVolumeLevel(masterVolumeObject, 2000 * log10(abs(volume))),
+			(*masterVolumeObject)->SetVolumeLevel(masterVolumeObject, 2000 * log10(fabs(volume))),
 			this, HEPH_FUNC, "An error occurred while setting the master volume.");
 }
 double AndroidAudioSLES::GetMasterVolume() const {

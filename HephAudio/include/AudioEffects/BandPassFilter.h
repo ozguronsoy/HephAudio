@@ -19,9 +19,6 @@ protected:
 	using Equalizer::RemoveFrequencyRange;
 
 public:
-	/** @copydoc default_constructor */
-	BandPassFilter();
-
 	/**
 	 * @copydoc constructor
 	 *

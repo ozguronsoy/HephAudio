@@ -75,7 +75,7 @@ Set these before adding HephAudio, so that both the library and your project use
 
 - ``HEPHAUDIO_ENABLE_STATIC``: creates the static library. Default: ``Off``.
 - ``HEPHAUDIO_ENABLE_SHARED``: creates the shared library, used instead of the static one if both are on. Default: ``Off``.
-- ``HEPHAUDIO_ENABLE_TESTS``: builds the tests. Default: ``Off``.
+- ``HEPHAUDIO_ENABLE_TESTS``: builds the tests, and the static library if neither library is on. Default: ``Off``.
 - ``HEPHAUDIO_BUILD_DIR``: folder that ``cmake --install`` copies the libraries, headers, and DLLs to.
 - ``HEPHAUDIO_ENABLE_SYSTEM_FFMPEG``: uses the FFmpeg installed in the system if there is one. Default: ``On``.
 - ``FFMPEG_ROOT``: folder of the FFmpeg to use, if it's not in one of the default locations.
@@ -238,7 +238,7 @@ try {
 ### Build
 
 ```
-cmake -S . -B build -DHEPHAUDIO_ENABLE_STATIC=On -DHEPHAUDIO_ENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
+cmake -S . -B build -DHEPHAUDIO_ENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
 cmake --build build --config Release
 cmake --install build --config Release
 ```

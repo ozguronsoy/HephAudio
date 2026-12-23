@@ -12,7 +12,6 @@ option(HEPHAUDIO_ENABLE_SHARED "HEPHAUDIO_ENABLE_SHARED" Off)
 option(HEPHAUDIO_ENABLE_TESTS "HEPHAUDIO_ENABLE_TESTS" Off)
 
 set(HEPHAUDIO_BUILD_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE PATH "Folder to install to.")
-set(HEPHAUDIO_ASSETS_DIR ${CMAKE_CURRENT_LIST_DIR}/assets)
 
 if(NOT DEFINED CMAKE_CXX_STANDARD)
     set(CMAKE_CXX_STANDARD 26)
@@ -119,6 +118,11 @@ set(HEPHAUDIO_LINK_LIBS
     hephaudio_mysofa
 )
 
+# The tests link the library, so build the static one if neither is on.
+if(HEPHAUDIO_ENABLE_TESTS AND NOT HEPHAUDIO_ENABLE_SHARED)
+    set(HEPHAUDIO_ENABLE_STATIC On)
+endif()
+
 if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
     if(HEPHAUDIO_ENABLE_SHARED)
         add_library(HephAudio SHARED ${HEPHAUDIO_SRC})
@@ -164,53 +168,29 @@ if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
 endif()
 
 if(HEPHAUDIO_ENABLE_TESTS)
-    set(HEPHAUDIO_TEST "hephaudio_test")
-
-    include(FetchContent)
-    FetchContent_Declare(
-        googletest
-        GIT_REPOSITORY https://github.com/google/googletest.git
-        GIT_TAG v1.15.2
-        EXCLUDE_FROM_ALL
-    )
-    FetchContent_MakeAvailable(googletest)
-
-    include_directories(
-        ${GTEST_INCLUDE_DIRS}
-        ${CMAKE_CURRENT_LIST_DIR}/test/HephCommon
-        ${CMAKE_CURRENT_LIST_DIR}/test/HephAudio
+    add_subdirectory(
+        ${CMAKE_CURRENT_LIST_DIR}/dependencies/googletest
+        ${CMAKE_CURRENT_BINARY_DIR}/_deps/hephaudio-googletest
     )
 
-    file(
-        GLOB HEPHAUDIO_TEST_SRC
-        ${CMAKE_CURRENT_LIST_DIR}/test/HephCommon/*.cpp
-        ${CMAKE_CURRENT_LIST_DIR}/test/HephAudio/*.cpp
-    )
-
-    add_executable(
-        ${HEPHAUDIO_TEST}
-        ${HEPHAUDIO_SRC}
-        ${HEPHAUDIO_TEST_SRC}
-    )
-
+    file(GLOB_RECURSE HEPHAUDIO_TEST_SRC ${CMAKE_CURRENT_LIST_DIR}/test/*.cpp)
+    add_executable(hephaudio_test ${HEPHAUDIO_TEST_SRC})
     target_compile_definitions(
-        ${HEPHAUDIO_TEST}
+        hephaudio_test
         PRIVATE
-            HEPHAUDIO_ASSETS_DIR="${HEPHAUDIO_ASSETS_DIR}"
+            HEPHAUDIO_ASSETS_DIR="${CMAKE_CURRENT_LIST_DIR}/assets"
     )
-
     target_link_libraries(
-        ${HEPHAUDIO_TEST}
-        ${HEPHAUDIO_LINK_LIBS}
-        hephaudio_pocketfft
-        gtest
-        gtest_main
+        hephaudio_test
+        PRIVATE
+            HephAudio
+            GTest::gtest_main
     )
 
     enable_testing()
     include(GoogleTest)
     gtest_discover_tests(
-        ${HEPHAUDIO_TEST}
+        hephaudio_test
         WORKING_DIRECTORY ${HEPHAUDIO_BUILD_DIR}
         DISCOVERY_MODE PRE_TEST
     )

@@ -21,18 +21,55 @@ jobs:
         platform:
           - name: Linux (GCC)
             os: ubuntu-latest
-            setup: sudo apt-get update && sudo apt-get install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev
+            setup: |
+              sudo apt update
+              sudo apt install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev pipewire pipewire-pulse pipewire-alsa wireplumber pulseaudio-utils
+              export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+              export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+              mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+              dbus-daemon --session --fork --address="$DBUS_SESSION_BUS_ADDRESS"
+              pipewire &
+              wireplumber &
+              pipewire-pulse &
+              for i in $(seq 20); do pactl info > /dev/null 2>&1 && break; sleep 1; done
+              pactl load-module module-null-sink sink_name=hephaudio_loopback
+              pactl set-default-sink hephaudio_loopback
+              pactl set-default-source hephaudio_loopback.monitor
+              printf 'pcm.!default pipewire\nctl.!default pipewire\n' > ~/.asoundrc
+              echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+              echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
+              echo "HEPHAUDIO_TEST_DEFAULT_LOOPBACK=1" >> "$GITHUB_ENV"
             cmake_args: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Linux (Clang)
             os: ubuntu-latest
-            setup: sudo apt-get update && sudo apt-get install -y libasound2-dev
+            setup: |
+              sudo apt update
+              sudo apt install -y libasound2-dev pipewire pipewire-pulse pipewire-alsa wireplumber pulseaudio-utils
+              export XDG_RUNTIME_DIR="$RUNNER_TEMP/xdg"
+              export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
+              mkdir -p -m 700 "$XDG_RUNTIME_DIR"
+              dbus-daemon --session --fork --address="$DBUS_SESSION_BUS_ADDRESS"
+              pipewire &
+              wireplumber &
+              pipewire-pulse &
+              for i in $(seq 20); do pactl info > /dev/null 2>&1 && break; sleep 1; done
+              pactl load-module module-null-sink sink_name=hephaudio_loopback
+              pactl set-default-sink hephaudio_loopback
+              pactl set-default-source hephaudio_loopback.monitor
+              printf 'pcm.!default pipewire\nctl.!default pipewire\n' > ~/.asoundrc
+              echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
+              echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
+              echo "HEPHAUDIO_TEST_DEFAULT_LOOPBACK=1" >> "$GITHUB_ENV"
             cmake_args: -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Windows (MSVC)
             os: windows-latest
+            setup: >-
+              choco install -y vb-cable &&
+              powershell -Command "Set-Service Audiosrv -StartupType Automatic; Start-Service Audiosrv"
             cmake_args: >-
               -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DHEPHAUDIO_ENABLE_TESTS=On
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${{ github.workspace }}"

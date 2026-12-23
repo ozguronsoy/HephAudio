@@ -3,8 +3,6 @@
 using namespace Heph;
 
 namespace HephAudio {
-LowPassFilter::LowPassFilter() : Equalizer() {}
-
 LowPassFilter::LowPassFilter(double f, size_t hopSize, const Window& wnd)
 		: Equalizer(hopSize, wnd, { Equalizer::FrequencyRange(f, DBL_MAX, 0) }) {}
 

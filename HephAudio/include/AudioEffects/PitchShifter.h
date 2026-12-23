@@ -39,6 +39,8 @@ public:
 	virtual ~PitchShifter() = default;
 
 	virtual std::string Name() const override;
+	virtual size_t CalculateRequiredFrameCount(
+			size_t outputFrameCount, const AudioFormatInfo& formatInfo) const override;
 
 	/**
 	 * Gets the tone change in semitones.

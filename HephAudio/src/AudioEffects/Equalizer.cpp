@@ -70,15 +70,7 @@ void Equalizer::RemoveFrequencyRange(size_t index) {
 
 void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
 		size_t startIndex, size_t frameCount) {
-	int64_t firstWindowStartIndex;
-	if (this->currentIndex < this->pastSamples.FrameCount()) {
-		firstWindowStartIndex = ((int64_t)startIndex) - ((int64_t)this->currentIndex);
-	} else {
-		firstWindowStartIndex = ((int64_t)startIndex) - ((int64_t)this->pastSamples.FrameCount());
-		firstWindowStartIndex =
-				firstWindowStartIndex - (firstWindowStartIndex % this->hopSize) + this->hopSize;
-	}
-
+	const int64_t firstWindowStartIndex = this->CalculateFirstWindowStartIndex(startIndex);
 	const int64_t endIndex = startIndex + frameCount;
 	const AudioFormatInfo& formatInfo = inputBuffer.FormatInfo();
 	const size_t fftSize = this->wnd.Size();
@@ -102,15 +94,15 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 
 			Fourier::FFT(channel);
 			for (const Equalizer::FrequencyRange& range : this->frequencyRanges) {
+				const double f1 = HEPH_MATH_MIN(range.f1, (double)formatInfo.sampleRate);
+				const double f2 = HEPH_MATH_MIN(range.f2, (double)formatInfo.sampleRate);
 				size_t startBin, endBin;
-				if (range.f2 > range.f1) {
-					startBin =
-							Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f1);
-					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f2);
+				if (f2 > f1) {
+					startBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f1);
+					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f2);
 				} else {
-					startBin =
-							Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f2);
-					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f1);
+					startBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f2);
+					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f1);
 				}
 				endBin = HEPH_MATH_MIN(endBin, nyquistBin + 1);
 				if (startBin >= endBin) {
@@ -132,12 +124,9 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 			}
 			Fourier::IFFT(channel, false);
 
-			for (int64_t k = 0, l = i;
-					(k < (int64_t)fftSize) && (l < (int64_t)outputBuffer.FrameCount()); ++k, ++l) {
-				if (l >= (int64_t)startIndex) {
-					outputBuffer[l][j] +=
-							channel[k].real() * overflowFactor * this->wnd[k] / fftSize;
-				}
+			for (int64_t k = HEPH_MATH_MAX((int64_t)startIndex - i, (int64_t)0), l = i + k;
+					(k < (int64_t)fftSize) && (l < endIndex); ++k, ++l) {
+				outputBuffer[l][j] += channel[k].real() * overflowFactor * this->wnd[k] / fftSize;
 			}
 		}
 	}

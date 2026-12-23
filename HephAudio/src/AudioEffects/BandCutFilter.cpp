@@ -3,8 +3,6 @@
 using namespace Heph;
 
 namespace HephAudio {
-BandCutFilter::BandCutFilter() : Equalizer() {}
-
 BandCutFilter::BandCutFilter(double f1, double f2, size_t hopSize, const Window& wnd)
 		: Equalizer(hopSize, wnd, { Equalizer::FrequencyRange(f1, f2, 0) }) {}
 
