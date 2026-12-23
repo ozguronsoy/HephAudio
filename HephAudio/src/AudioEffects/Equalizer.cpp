@@ -94,15 +94,15 @@ void Equalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuf
 
 			Fourier::FFT(channel);
 			for (const Equalizer::FrequencyRange& range : this->frequencyRanges) {
+				const double f1 = HEPH_MATH_MIN(range.f1, (double)formatInfo.sampleRate);
+				const double f2 = HEPH_MATH_MIN(range.f2, (double)formatInfo.sampleRate);
 				size_t startBin, endBin;
-				if (range.f2 > range.f1) {
-					startBin =
-							Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f1);
-					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f2);
+				if (f2 > f1) {
+					startBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f1);
+					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f2);
 				} else {
-					startBin =
-							Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f2);
-					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, range.f1);
+					startBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f2);
+					endBin = Fourier::BinFrequencyToIndex(formatInfo.sampleRate, fftSize, f1);
 				}
 				endBin = HEPH_MATH_MIN(endBin, nyquistBin + 1);
 				if (startBin >= endBin) {
