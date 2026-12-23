@@ -1,0 +1,43 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+if("@CMAKE_SYSTEM_NAME@" STREQUAL "Linux")
+    find_dependency(ALSA)
+endif()
+
+# The FFmpeg that HephAudio was built with is installed with it, unless it was found in the system.
+if(@HEPHAUDIO_FFMPEG_BUNDLED@)
+    set(HEPHAUDIO_FFMPEG_INCLUDE_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_INCLUDEDIR@/ffmpeg")
+    set(HEPHAUDIO_FFMPEG_LIB_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_LIBDIR@/ffmpeg")
+    set(HEPHAUDIO_FFMPEG_BIN_DIR "${PACKAGE_PREFIX_DIR}/@CMAKE_INSTALL_BINDIR@")
+endif()
+include("${CMAKE_CURRENT_LIST_DIR}/HephAudioFFmpeg.cmake")
+unset(HEPHAUDIO_FFMPEG_INCLUDE_DIR)
+unset(HEPHAUDIO_FFMPEG_LIB_DIR)
+unset(HEPHAUDIO_FFMPEG_BIN_DIR)
+if(NOT TARGET HephAudio::FFmpeg)
+    set(HephAudio_FOUND FALSE)
+    set(HephAudio_NOT_FOUND_MESSAGE "FFmpeg 6.0 or higher is not found.")
+    return()
+endif()
+
+# Otherwise the libmysofa that HephAudio was built with is in HephAudioTargets.cmake.
+if(@HEPHAUDIO_SYSTEM_MYSOFA@)
+    find_dependency(
+        mysofa
+        CONFIG
+    )
+    if(NOT TARGET HephAudio::mysofa)
+        add_library(HephAudio::mysofa INTERFACE IMPORTED)
+        target_link_libraries(
+            HephAudio::mysofa
+            INTERFACE
+                $<IF:$<TARGET_EXISTS:mysofa::mysofa-shared>,mysofa::mysofa-shared,mysofa::mysofa-static>
+        )
+    endif()
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/HephAudioTargets.cmake")
+
+check_required_components(HephAudio)

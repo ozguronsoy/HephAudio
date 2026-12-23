@@ -74,9 +74,6 @@ jobs:
               powershell -Command "Set-Service Audiosrv -StartupType Automatic; Start-Service Audiosrv"
             cmake_args: >-
               -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DHEPHAUDIO_ENABLE_TESTS=On
-              "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${{ github.workspace }}"
-              "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG=${{ github.workspace }}"
-              "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=${{ github.workspace }}"
               "-DCMAKE_CXX_FLAGS=/W0 /WX- /EHsc"
             test: true
 
@@ -118,7 +115,7 @@ jobs:
         run: cmake --build . --config ${{ matrix.build_type }}
 
       - name: Install
-        run: cmake --install . --config ${{ matrix.build_type }}
+        run: cmake --install . --config ${{ matrix.build_type }} --prefix install
 
       - name: Test
         if: matrix.platform.test
