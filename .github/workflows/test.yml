@@ -33,8 +33,8 @@ jobs:
               pipewire-pulse &
               for i in $(seq 20); do pactl info > /dev/null 2>&1 && break; sleep 1; done
               pactl load-module module-null-sink sink_name=hephaudio_loopback
-              pactl set-default-sink hephaudio_loopback
-              pactl set-default-source hephaudio_loopback.monitor
+              for i in $(seq 20); do pactl set-default-sink hephaudio_loopback && pactl set-default-source hephaudio_loopback.monitor && break; sleep 1; done
+              pactl get-default-source | grep -qx hephaudio_loopback.monitor
               printf 'pcm.!default pipewire\nctl.!default pipewire\n' > ~/.asoundrc
               echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
               echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
@@ -56,8 +56,8 @@ jobs:
               pipewire-pulse &
               for i in $(seq 20); do pactl info > /dev/null 2>&1 && break; sleep 1; done
               pactl load-module module-null-sink sink_name=hephaudio_loopback
-              pactl set-default-sink hephaudio_loopback
-              pactl set-default-source hephaudio_loopback.monitor
+              for i in $(seq 20); do pactl set-default-sink hephaudio_loopback && pactl set-default-source hephaudio_loopback.monitor && break; sleep 1; done
+              pactl get-default-source | grep -qx hephaudio_loopback.monitor
               printf 'pcm.!default pipewire\nctl.!default pipewire\n' > ~/.asoundrc
               echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
               echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
