@@ -45,6 +45,8 @@ public:
 
 private:
 	bool EnumerateAudioDevices() override;
+	AudioFormatInfo SetStreamFormat(AudioDeviceID deviceID, AudioObjectPropertyScope scope,
+			const AudioFormatInfo& format) const;
 	void ToStreamDesc(const AudioFormatInfo& format, AudioStreamBasicDescription& streamDesc) const;
 	void FromStreamDesc(
 			AudioFormatInfo& format, const AudioStreamBasicDescription& streamDesc) const;

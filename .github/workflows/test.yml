@@ -78,6 +78,15 @@ jobs:
               "-DCMAKE_CXX_FLAGS=/W0 /WX- /EHsc"
             test: true
 
+          - name: macOS (Clang)
+            os: macos-latest
+            setup: |
+              brew install ffmpeg blackhole-2ch
+              sudo killall coreaudiod
+              for i in $(seq 20); do system_profiler SPAudioDataType | grep -q BlackHole && break; sleep 1; done
+            cmake_args: -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
+            test: true
+
           - name: Android (arm64-v8a)
             os: ubuntu-latest
             setup: >-

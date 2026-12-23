@@ -4,42 +4,30 @@
 #include "Stopwatch.h"
 #include "StringHelpers.h"
 #include "Exceptions/ExternalException.h"
-#include "Exceptions/InsufficientMemoryException.h"
 #include "Exceptions/InvalidArgumentException.h"
+#include "Exceptions/NotFoundException.h"
 #include "Exceptions/NotImplementedException.h"
 #include <CoreFoundation/CFString.h>
+#include <algorithm>
+#include <cstring>
+#include <vector>
 
 #if !defined(MAC_OS_VERSION_12_0)
 #define kAudioObjectPropertyElementMain kAudioObjectPropertyElementMaster
-#else
-#define kAudioObjectPropertyElementMain 0
 #endif
 
-#define APPLE_INTERNAL_SPEAKERS_SOURCE_ID 1769173099
-#define APPLE_HEADPHONES_SOURCE_ID 1751412846
-#define APPLE_INTERNAL_MIC_SOURCE_ID 1768778083
-#define APPLE_EXTERNAL_MIC_SOURCE_ID 1701669219
 #define APPLE_ENUMERATE_DEVICE_EXCPT(r, appleAudio, method, message) \
 	result = r; \
 	if (result != kAudioHardwareNoError) { \
-		if (deviceIDs != nullptr) { \
-			free(deviceIDs); \
-		} \
-		HEPH_RAISE_EXCEPTION(appleAudio, ExternalException(method, message, "CoreAudio", "")); \
-		return NativeAudio::DEVICE_ENUMERATION_FAIL; \
-	}
-#define APPLE_ENUMERATE_DEVICE_SOURCES_EXCPT(r, appleAudio, method, message) \
-	result = r; \
-	if (result != kAudioHardwareNoError) { \
-		free(deviceSources); \
-		HEPH_RAISE_EXCEPTION(appleAudio, ExternalException(method, message, "CoreAudio", "")); \
+		HEPH_RAISE_EXCEPTION(appleAudio, \
+				ExternalException(method, message, "CoreAudio", StringHelpers::ToString(result))); \
 		return NativeAudio::DEVICE_ENUMERATION_FAIL; \
 	}
 #define APPLE_EXCPT(r, appleAudio, method, message) \
 	result = r; \
 	if (result != kAudioHardwareNoError) { \
-		HEPH_RAISE_AND_THROW_EXCEPTION( \
-				appleAudio, ExternalException(method, message, "CoreAudio", "")); \
+		HEPH_RAISE_AND_THROW_EXCEPTION(appleAudio, \
+				ExternalException(method, message, "CoreAudio", StringHelpers::ToString(result))); \
 	}
 
 using namespace Heph;
@@ -59,13 +47,13 @@ AppleAudio::~AppleAudio() {
 	JoinDeviceThread();
 
 	if (renderProcID != nullptr) {
-		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId.Split('S')[0]);
+		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId);
 		AudioDeviceStop(deviceID, renderProcID);
 		AudioDeviceDestroyIOProcID(deviceID, renderProcID);
 	}
 
 	if (captureProcID != nullptr) {
-		const AudioDeviceID deviceID = StringHelpers::StringToU32(captureDeviceId.Split('S')[0]);
+		const AudioDeviceID deviceID = StringHelpers::StringToU32(captureDeviceId);
 		AudioDeviceStop(deviceID, captureProcID);
 		AudioDeviceDestroyIOProcID(deviceID, captureProcID);
 	}
@@ -75,40 +63,41 @@ AppleAudio::~AppleAudio() {
 }
 void AppleAudio::SetMasterVolume(double volume) {
 	if (isRenderInitialized) {
-		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId.Split('S')[0]);
+		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId);
 		const Float32 v32 = volume;
+		AudioObjectPropertyAddress address = { kAudioDevicePropertyVolumeScalar,
+			kAudioObjectPropertyScopeOutput, kAudioObjectPropertyElementMain };
 
-		AudioObjectPropertyAddress propertyList;
-		propertyList.mSelector = kAudioDevicePropertyVolumeScalar;
-		propertyList.mScope = kAudioObjectPropertyScopeOutput;
-
-		uint32_t channel = 1;
-
-		do {
-			propertyList.mElement = channel;
-			channel++;
-		} while (AudioObjectSetPropertyData(deviceID, &propertyList, 0, nullptr, sizeof(Float32),
-						 &v32) == kAudioHardwareNoError);
+		// Devices without a main volume control have one per channel.
+		if (AudioObjectSetPropertyData(deviceID, &address, 0, nullptr, sizeof(Float32), &v32) !=
+				kAudioHardwareNoError) {
+			address.mElement = 1;
+			while (AudioObjectSetPropertyData(deviceID, &address, 0, nullptr, sizeof(Float32),
+						   &v32) == kAudioHardwareNoError) {
+				address.mElement++;
+			}
+		}
 	}
 }
 double AppleAudio::GetMasterVolume() const {
 	if (isRenderInitialized) {
-		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId.Split('S')[0]);
+		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId);
+		AudioObjectPropertyAddress address = { kAudioDevicePropertyVolumeScalar,
+			kAudioObjectPropertyScopeOutput, kAudioObjectPropertyElementMain };
 		UInt32 size = sizeof(Float32);
 		Float32 volume;
 		OSStatus result;
 
-		AudioObjectPropertyAddress propertyList;
-		propertyList.mSelector = kAudioDevicePropertyVolumeScalar;
-		propertyList.mScope = kAudioObjectPropertyScopeOutput;
-		propertyList.mElement = 1;
+		if (!AudioObjectHasProperty(deviceID, &address)) {
+			address.mElement = 1;
+		}
 
-		APPLE_EXCPT(AudioObjectGetPropertyData(deviceID, &propertyList, 0, nullptr, &size, &volume),
+		APPLE_EXCPT(AudioObjectGetPropertyData(deviceID, &address, 0, nullptr, &size, &volume),
 				this, HEPH_FUNC, "An error occurred while getting the master volume.");
 
 		return volume;
 	}
-	return -1.0f;
+	return -1.0;
 }
 void AppleAudio::InitializeRender(AudioDevice* device, AudioFormatInfo format) {
 	HEPH_SW_RESET;
@@ -122,33 +111,9 @@ void AppleAudio::InitializeRender(AudioDevice* device, AudioFormatInfo format) {
 
 	renderDeviceId =
 			device != nullptr ? device->id : GetDefaultAudioDevice(AudioDeviceType::Render).id;
+	const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId);
 
-	std::vector<std::string> renderDeviceSourceIDs = StringHelpers::Split(renderDeviceId, "S");
-	const AudioObjectID deviceID = StringHelpers::StringToU32(renderDeviceSourceIDs[0]);
-
-	UInt32 size;
-	AudioObjectPropertyAddress propertyList;
-	propertyList.mScope = kAudioObjectPropertyScopeOutput;
-	propertyList.mElement = kAudioObjectPropertyElementMain;
-
-	if (renderDeviceSourceIDs.size() == 2) {
-		propertyList.mSelector = kAudioDevicePropertyDataSource;
-		const AudioObjectID sourceID = StringHelpers::StringToU32(renderDeviceSourceIDs[1]);
-		APPLE_EXCPT(AudioObjectSetPropertyData(
-							deviceID, &propertyList, 0, nullptr, sizeof(AudioObjectID), &sourceID),
-				this, HEPH_FUNC, "An error occurred while setting the audio device source.");
-	}
-
-	AudioStreamBasicDescription streamDesc;
-	ToStreamDesc(format, streamDesc);
-	size = sizeof(streamDesc);
-	propertyList.mSelector = kAudioDevicePropertyStreamFormatMatch;
-	APPLE_EXCPT(AudioObjectGetPropertyData(deviceID, &propertyList, 0, nullptr, &size, &streamDesc),
-			this, HEPH_FUNC, "An error occurred while getting the stream description.");
-	FromStreamDesc(renderFormat, streamDesc);
-	propertyList.mSelector = kAudioDevicePropertyStreamFormat;
-	APPLE_EXCPT(AudioObjectSetPropertyData(deviceID, &propertyList, 0, nullptr, size, &streamDesc),
-			this, HEPH_FUNC, "An error occurred while setting the stream description.");
+	renderFormat = SetStreamFormat(deviceID, kAudioObjectPropertyScopeOutput, format);
 
 	APPLE_EXCPT(
 			AudioDeviceCreateIOProcID(deviceID, &AppleAudio::RenderCallback, this, &renderProcID),
@@ -163,7 +128,7 @@ void AppleAudio::InitializeRender(AudioDevice* device, AudioFormatInfo format) {
 }
 void AppleAudio::StopRendering() {
 	if (isRenderInitialized) {
-		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId.Split('S')[0]);
+		const AudioDeviceID deviceID = StringHelpers::StringToU32(renderDeviceId);
 		OSStatus result;
 		isRenderInitialized = false;
 		renderDeviceId = "";
@@ -187,33 +152,9 @@ void AppleAudio::InitializeCapture(AudioDevice* device, AudioFormatInfo format) 
 
 	captureDeviceId =
 			device != nullptr ? device->id : GetDefaultAudioDevice(AudioDeviceType::Capture).id;
+	const AudioDeviceID deviceID = StringHelpers::StringToU32(captureDeviceId);
 
-	std::vector<std::string> captureDeviceSourceIDs = StringHelpers::Split(captureDeviceId, "S");
-	const AudioObjectID deviceID = StringHelpers::StringToU32(captureDeviceSourceIDs[0]);
-
-	UInt32 size;
-	AudioObjectPropertyAddress propertyList;
-	propertyList.mScope = kAudioObjectPropertyScopeInput;
-	propertyList.mElement = kAudioObjectPropertyElementMain;
-
-	if (captureDeviceSourceIDs.size() == 2) {
-		propertyList.mSelector = kAudioDevicePropertyDataSource;
-		const AudioObjectID sourceID = StringHelpers::StringToU32(captureDeviceSourceIDs[1]);
-		APPLE_EXCPT(AudioObjectSetPropertyData(
-							deviceID, &propertyList, 0, nullptr, sizeof(AudioObjectID), &sourceID),
-				this, HEPH_FUNC, "An error occurred while setting the audio device source.");
-	}
-
-	AudioStreamBasicDescription streamDesc;
-	ToStreamDesc(format, streamDesc);
-	size = sizeof(streamDesc);
-	propertyList.mSelector = kAudioDevicePropertyStreamFormatMatch;
-	APPLE_EXCPT(AudioObjectGetPropertyData(deviceID, &propertyList, 0, nullptr, &size, &streamDesc),
-			this, HEPH_FUNC, "An error occurred while getting the stream description.");
-	FromStreamDesc(captureFormat, streamDesc);
-	propertyList.mSelector = kAudioDevicePropertyStreamFormat;
-	APPLE_EXCPT(AudioObjectSetPropertyData(deviceID, &propertyList, 0, nullptr, size, &streamDesc),
-			this, HEPH_FUNC, "An error occurred while setting the stream description.");
+	captureFormat = SetStreamFormat(deviceID, kAudioObjectPropertyScopeInput, format);
 
 	APPLE_EXCPT(
 			AudioDeviceCreateIOProcID(deviceID, &AppleAudio::CaptureCallback, this, &captureProcID),
@@ -228,7 +169,7 @@ void AppleAudio::InitializeCapture(AudioDevice* device, AudioFormatInfo format) 
 }
 void AppleAudio::StopCapturing() {
 	if (isCaptureInitialized) {
-		const AudioDeviceID deviceID = StringHelpers::StringToU32(captureDeviceId.Split('S')[0]);
+		const AudioDeviceID deviceID = StringHelpers::StringToU32(captureDeviceId);
 		OSStatus result;
 		isCaptureInitialized = false;
 		captureDeviceId = "";
@@ -247,177 +188,142 @@ void AppleAudio::SetNativeParams(const NativeAudioParams& nativeParams) {
 	HEPH_RAISE_AND_THROW_EXCEPTION(this, NotImplementedException(HEPH_FUNC, "Not implemented."));
 }
 bool AppleAudio::EnumerateAudioDevices() {
-	AudioObjectPropertyAddress propertyList;
-	AudioObjectID defaultRenderID;
-	AudioObjectID defaultCaptureID;
-	AudioObjectID* deviceIDs = nullptr;
+	const AudioObjectPropertyScope scopes[2] = { kAudioObjectPropertyScopeOutput,
+		kAudioObjectPropertyScopeInput };
+	AudioObjectID defaultDeviceIDs[2] = { kAudioObjectUnknown, kAudioObjectUnknown };
+	AudioObjectPropertyAddress address = { kAudioHardwarePropertyDefaultOutputDevice,
+		kAudioObjectPropertyScopeGlobal, kAudioObjectPropertyElementMain };
 	OSStatus result;
-	UInt32 size;
+	UInt32 size = sizeof(AudioObjectID);
 
-	this->audioDevices.clear();
+	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, 0,
+										 nullptr, &size, &defaultDeviceIDs[0]),
+			this, HEPH_FUNC, "An error occurred while getting the default audio render device.");
 
-	propertyList.mScope = kAudioObjectPropertyScopeGlobal;
-	propertyList.mElement = kAudioObjectPropertyElementMain;
-
+	address.mSelector = kAudioHardwarePropertyDefaultInputDevice;
 	size = sizeof(AudioObjectID);
-	propertyList.mSelector = kAudioHardwarePropertyDefaultOutputDevice;
-	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(kAudioObjectSystemObject, &propertyList,
-										 0, nullptr, &size, &defaultRenderID),
-			this, HEPH_FUNC, "An error occurred while getting the default audio render devices.");
+	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, 0,
+										 nullptr, &size, &defaultDeviceIDs[1]),
+			this, HEPH_FUNC, "An error occurred while getting the default audio capture device.");
 
-	propertyList.mSelector = kAudioHardwarePropertyDefaultInputDevice;
-	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(kAudioObjectSystemObject, &propertyList,
-										 0, nullptr, &size, &defaultCaptureID),
-			this, HEPH_FUNC, "An error occurred while getting the default audio capture devices.");
-
-	propertyList.mSelector = kAudioHardwarePropertyDevices;
-	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyDataSize(kAudioObjectSystemObject,
-										 &propertyList, 0, nullptr, &size),
+	address.mSelector = kAudioHardwarePropertyDevices;
+	APPLE_ENUMERATE_DEVICE_EXCPT(
+			AudioObjectGetPropertyDataSize(kAudioObjectSystemObject, &address, 0, nullptr, &size),
 			this, HEPH_FUNC, "An error occurred while enumerating the audio devices.");
-	deviceIDs = (AudioObjectID*)malloc(size);
-	if (deviceIDs == nullptr) {
-		HEPH_RAISE_EXCEPTION(this, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory."));
-		return AppleAudio::DEVICE_ENUMERATION_FAIL;
-	}
-
-	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(kAudioObjectSystemObject, &propertyList,
-										 0, nullptr, &size, deviceIDs),
+	std::vector<AudioObjectID> deviceIDs(size / sizeof(AudioObjectID));
+	APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(kAudioObjectSystemObject, &address, 0,
+										 nullptr, &size, deviceIDs.data()),
 			this, HEPH_FUNC, "An error occurred while enumerating the audio devices.");
-	const size_t deviceCount = size / sizeof(AudioObjectID);
+	deviceIDs.resize(size / sizeof(AudioObjectID));
 
-	CFStringRef cfs;
-	CFIndex cfsLength;
-	for (size_t i = 0; i < deviceCount; i++) {
-		auto addSources = [this, &propertyList, &size, &deviceIDs, &cfs, &cfsLength, &result, &i,
-								  &defaultRenderID,
-								  &defaultCaptureID](AudioDeviceType deviceType) -> bool {
-			propertyList.mSelector = kAudioDevicePropertyDataSources;
+	for (const AudioObjectID deviceID : deviceIDs) {
+		CFStringRef cfName = nullptr;
+		address = { kAudioObjectPropertyName, kAudioObjectPropertyScopeGlobal,
+			kAudioObjectPropertyElementMain };
+		size = sizeof(CFStringRef);
+		APPLE_ENUMERATE_DEVICE_EXCPT(
+				AudioObjectGetPropertyData(deviceID, &address, 0, nullptr, &size, &cfName), this,
+				HEPH_FUNC, "An error occurred while getting the device name.");
+
+		std::string name(CFStringGetMaximumSizeForEncoding(
+								 CFStringGetLength(cfName), kCFStringEncodingUTF8) +
+						1,
+				'\0');
+		CFStringGetCString(cfName, name.data(), name.size(), kCFStringEncodingUTF8);
+		CFRelease(cfName);
+		name.resize(strlen(name.c_str()));
+
+		for (size_t i = 0; i < 2; ++i) {
+			address = { kAudioDevicePropertyStreams, scopes[i], kAudioObjectPropertyElementMain };
 			APPLE_ENUMERATE_DEVICE_EXCPT(
-					AudioObjectGetPropertyDataSize(deviceIDs[i], &propertyList, 0, nullptr, &size),
-					this, HEPH_FUNC, "An error occurred while getting the device sources.");
-			const size_t deviceSourceCount = size / sizeof(UInt32);
+					AudioObjectGetPropertyDataSize(deviceID, &address, 0, nullptr, &size), this,
+					HEPH_FUNC, "An error occurred while getting the device streams.");
 
-			if (deviceSourceCount == 0)
-				return AppleAudio::DEVICE_ENUMERATION_SUCCESS;
-
-			UInt32* deviceSources = (UInt32*)malloc(size);
-			if (deviceSources == nullptr) {
-				HEPH_RAISE_EXCEPTION(
-						this, InsufficientMemoryException(HEPH_FUNC, "Insufficient memory."));
-				return AppleAudio::DEVICE_ENUMERATION_FAIL;
-			}
-			APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(deviceIDs[i], &propertyList, 0,
-												 nullptr, &size, deviceSources),
-					this, HEPH_FUNC, "An error occurred while getting the device sources.");
-
-			for (size_t j = 0; j < deviceSourceCount; j++) {
+			if (size > 0) {
 				AudioDevice device;
-				device.id = StringHelpers::ToString(deviceIDs[i]) + 'S' +
-						StringHelpers::ToString(deviceSources[j]);
-
-				AudioValueTranslation avt;
-				avt.mInputData = deviceSources + j;
-				avt.mInputDataSize = sizeof(UInt32);
-				avt.mOutputData = &cfs;
-				avt.mOutputDataSize = sizeof(CFStringRef);
-
-				propertyList.mSelector = kAudioDevicePropertyDataSourceNameForIDCFString;
-				size = sizeof(AudioValueTranslation);
-				APPLE_ENUMERATE_DEVICE_SOURCES_EXCPT(
-						AudioObjectGetPropertyData(
-								deviceIDs[i], &propertyList, 0, nullptr, &size, &avt),
-						this, HEPH_FUNC, "An error occurred while getting the device source id.");
-				cfsLength = CFStringGetMaximumSizeForEncoding(
-						CFStringGetLength(cfs), kCFStringEncodingUTF8);
-				const std::string sourceName('\0', cfsLength);
-				if (!CFStringGetCString(
-							cfs, sourceName.c_str(), cfsLength + 1, kCFStringEncodingUTF8)) {
-					free(deviceSources);
-					CFRelease(cfs);
-					HEPH_RAISE_EXCEPTION(this,
-							InsufficientMemoryException(HEPH_FUNC,
-									"An error occurred while getting the device source id."));
-					return AppleAudio::DEVICE_ENUMERATION_FAIL;
-				}
-				CFRelease(cfs);
-				device.name = sourceName.SubString(
-						0, strlen(sourceName.c_str())); // Get rid of the extra '\0' characters.
-
-				device.type = deviceType;
-				device.isDefault = (j == 0 &&
-						(deviceIDs[i] == defaultRenderID || deviceIDs[i] == defaultCaptureID));
-
-				this->audioDevices.push_back(device);
-			}
-
-			free(deviceSources);
-
-			return AppleAudio::DEVICE_ENUMERATION_SUCCESS;
-		};
-
-		propertyList.mSelector = kAudioDevicePropertyDataSourceNameForIDCFString;
-		propertyList.mScope = kAudioObjectPropertyScopeInput;
-		if (AudioObjectHasProperty(deviceIDs[i], &propertyList)) {
-			if (addSources(AudioDeviceType::Capture) == AppleAudio::DEVICE_ENUMERATION_FAIL) {
-				free(deviceIDs);
-				return AppleAudio::DEVICE_ENUMERATION_FAIL;
-			}
-		} else {
-			propertyList.mScope = kAudioObjectPropertyScopeOutput;
-			if (AudioObjectHasProperty(deviceIDs[i], &propertyList)) {
-				if (addSources(AudioDeviceType::Render) == AppleAudio::DEVICE_ENUMERATION_FAIL) {
-					free(deviceIDs);
-					return AppleAudio::DEVICE_ENUMERATION_FAIL;
-				}
-			} else {
-				AudioDevice device;
-				device.id = StringHelpers::ToString((uint32_t)deviceIDs[i]);
-				device.type = AudioDeviceType::Null;
-
-				propertyList.mSelector = kAudioObjectPropertyName;
-				propertyList.mScope = kAudioObjectPropertyScopeGlobal;
-				size = sizeof(CFStringRef);
-				APPLE_ENUMERATE_DEVICE_EXCPT(AudioObjectGetPropertyData(deviceIDs[i], &propertyList,
-													 0, nullptr, &size, &cfs),
-						this, HEPH_FUNC, "An error occurred while getting the device name.");
-				cfsLength = CFStringGetMaximumSizeForEncoding(
-						CFStringGetLength(cfs), kCFStringEncodingUTF8);
-				device.name = '\0'_b * cfsLength;
-				if (!CFStringGetCString(
-							cfs, device.name.c_str(), cfsLength + 1, kCFStringEncodingUTF8)) {
-					free(deviceIDs);
-					CFRelease(cfs);
-					HEPH_RAISE_EXCEPTION(this,
-							InsufficientMemoryException(
-									HEPH_FUNC, "An error occurred while getting the device name."));
-					return AppleAudio::DEVICE_ENUMERATION_FAIL;
-				}
-				CFRelease(cfs);
-				device.name = device.name.SubString(
-						0, strlen(device.name.c_str())); // Get rid of the extra '\0' characters.
-				device.isDefault =
-						(deviceIDs[i] == defaultRenderID || deviceIDs[i] == defaultCaptureID);
-
+				device.id = StringHelpers::ToString((uint32_t)deviceID);
+				device.name = name;
+				device.type = i == 0 ? AudioDeviceType::Render : AudioDeviceType::Capture;
+				device.isDefault = deviceID == defaultDeviceIDs[i];
 				this->audioDevices.push_back(device);
 			}
 		}
 	}
 
-	free(deviceIDs);
+	return NativeAudio::DEVICE_ENUMERATION_SUCCESS;
+}
+AudioFormatInfo AppleAudio::SetStreamFormat(AudioDeviceID deviceID, AudioObjectPropertyScope scope,
+		const AudioFormatInfo& format) const {
+	AudioObjectPropertyAddress address = { kAudioDevicePropertyStreams, scope,
+		kAudioObjectPropertyElementMain };
+	AudioStreamID streamID;
+	UInt32 size = sizeof(AudioStreamID);
+	OSStatus result;
 
-	return AppleAudio::DEVICE_ENUMERATION_SUCCESS;
+	APPLE_EXCPT(AudioObjectGetPropertyData(deviceID, &address, 0, nullptr, &size, &streamID), this,
+			HEPH_FUNC, "An error occurred while getting the device streams.");
+	if (size == 0) {
+		HEPH_RAISE_AND_THROW_EXCEPTION(
+				this, NotFoundException(HEPH_FUNC, "The audio device has no streams."));
+	}
+
+	address = { kAudioStreamPropertyAvailableVirtualFormats, kAudioObjectPropertyScopeGlobal,
+		kAudioObjectPropertyElementMain };
+	APPLE_EXCPT(AudioObjectGetPropertyDataSize(streamID, &address, 0, nullptr, &size), this,
+			HEPH_FUNC, "An error occurred while getting the supported formats.");
+	std::vector<AudioStreamRangedDescription> formats(size / sizeof(AudioStreamRangedDescription));
+	APPLE_EXCPT(AudioObjectGetPropertyData(streamID, &address, 0, nullptr, &size, formats.data()),
+			this, HEPH_FUNC, "An error occurred while getting the supported formats.");
+	formats.resize(size / sizeof(AudioStreamRangedDescription));
+	if (formats.empty()) {
+		HEPH_RAISE_AND_THROW_EXCEPTION(
+				this, NotFoundException(HEPH_FUNC, "The audio device has no supported formats."));
+	}
+
+	// Pick the closest supported format.
+	AudioStreamBasicDescription target;
+	ToStreamDesc(format, target);
+	const AudioStreamRangedDescription* pBest = formats.data();
+	int bestScore = -1;
+	for (const AudioStreamRangedDescription& candidate : formats) {
+		const AudioStreamBasicDescription& desc = candidate.mFormat;
+		const int score = (target.mSampleRate >= candidate.mSampleRateRange.mMinimum &&
+								  target.mSampleRate <= candidate.mSampleRateRange.mMaximum) *
+						4 +
+				(desc.mChannelsPerFrame == target.mChannelsPerFrame) * 2 +
+				(desc.mFormatID == target.mFormatID &&
+						desc.mBitsPerChannel == target.mBitsPerChannel &&
+						(desc.mFormatFlags & kAudioFormatFlagIsFloat) ==
+								(target.mFormatFlags & kAudioFormatFlagIsFloat));
+		if (score > bestScore) {
+			pBest = &candidate;
+			bestScore = score;
+		}
+	}
+
+	AudioStreamBasicDescription streamDesc = pBest->mFormat;
+	streamDesc.mSampleRate = std::clamp(
+			target.mSampleRate, pBest->mSampleRateRange.mMinimum, pBest->mSampleRateRange.mMaximum);
+
+	address.mSelector = kAudioStreamPropertyVirtualFormat;
+	APPLE_EXCPT(AudioObjectSetPropertyData(
+						streamID, &address, 0, nullptr, sizeof(streamDesc), &streamDesc),
+			this, HEPH_FUNC, "An error occurred while setting the stream format.");
+
+	AudioFormatInfo streamFormat;
+	FromStreamDesc(streamFormat, streamDesc);
+	return streamFormat;
 }
 void AppleAudio::ToStreamDesc(
 		const AudioFormatInfo& format, AudioStreamBasicDescription& streamDesc) const {
-	streamDesc.mSampleRate = renderFormat.sampleRate;
-	streamDesc.mBitsPerChannel = renderFormat.bitsPerSample;
-	streamDesc.mChannelsPerFrame = renderFormat.channelLayout.count;
-	streamDesc.mBytesPerFrame = renderFormat.FrameSize();
+	streamDesc.mSampleRate = format.sampleRate;
+	streamDesc.mBitsPerChannel = format.bitsPerSample;
+	streamDesc.mChannelsPerFrame = format.channelLayout.count;
+	streamDesc.mBytesPerFrame = format.FrameSize();
 	streamDesc.mFramesPerPacket = 1;
 	streamDesc.mBytesPerPacket = streamDesc.mBytesPerFrame * streamDesc.mFramesPerPacket;
 	streamDesc.mReserved = 0;
-	streamDesc.mFormatFlags = kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked |
-			kAudioFormatFlagIsNonInterleaved;
+	streamDesc.mFormatFlags = kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked;
 
 	switch (format.formatTag) {
 	case HEPHAUDIO_FORMAT_TAG_PCM: {
@@ -501,13 +407,12 @@ OSStatus AppleAudio::RenderCallback(AudioDeviceID device, const AudioTimeStamp* 
 		const AudioBufferList* indata, const AudioTimeStamp* intime, AudioBufferList* outdata,
 		const AudioTimeStamp* outtime, void* udata) {
 	AppleAudio* appleAudio = (AppleAudio*)udata;
-	if (!appleAudio->disposing && appleAudio->isRenderInitialized) {
-		for (size_t i = 0; i < outdata->mNumberBuffers; i++) {
-			EncodedAudioBuffer mixedBuffer = appleAudio->Mix(
-					outdata->mBuffers[i].mDataByteSize / appleAudio->renderFormat.FrameSize());
-			memcpy(outdata->mBuffers[i].mData, mixedBuffer.begin(),
-					outdata->mBuffers[i].mDataByteSize);
-		}
+	if (!appleAudio->disposing && appleAudio->isRenderInitialized && outdata->mNumberBuffers > 0) {
+		::AudioBuffer& buffer = outdata->mBuffers[0];
+		const size_t frameSize = appleAudio->renderFormat.FrameSize();
+		const size_t frameCount = buffer.mDataByteSize / frameSize;
+		const EncodedAudioBuffer mixedBuffer = appleAudio->Mix(frameCount);
+		memcpy(buffer.mData, mixedBuffer.begin(), frameCount * frameSize);
 	}
 	return kAudioHardwareNoError;
 }
@@ -516,23 +421,15 @@ OSStatus AppleAudio::CaptureCallback(AudioDeviceID device, const AudioTimeStamp*
 		const AudioTimeStamp* outtime, void* udata) {
 	AppleAudio* appleAudio = (AppleAudio*)udata;
 	if (!appleAudio->disposing && appleAudio->isCaptureInitialized &&
-			!appleAudio->isCapturePaused && appleAudio->OnCapture) {
-		size_t frameCount = 0;
-		for (size_t i = 0; i < indata->mNumberBuffers; i++) {
-			frameCount += indata->mBuffers[i].mDataByteSize / appleAudio->captureFormat.FrameSize();
-		}
+			!appleAudio->isCapturePaused && appleAudio->OnCapture && indata->mNumberBuffers > 0) {
+		const ::AudioBuffer& buffer = indata->mBuffers[0];
+		const size_t frameSize = appleAudio->captureFormat.FrameSize();
+		const size_t byteCount = buffer.mDataByteSize / frameSize * frameSize;
+		const EncodedAudioBuffer encodedBuffer(
+				(const uint8_t*)buffer.mData, byteCount, appleAudio->captureFormat);
 
-		size_t offset = 0;
-		EncodedAudioBuffer encodedBuffer(
-				frameCount * appleAudio->captureFormat.FrameSize(), appleAudio->captureFormat);
-		for (size_t i = 0; i < indata->mNumberBuffers; i++) {
-			memcpy(encodedBuffer.begin() + offset, indata->mBuffers[i].mData,
-					indata->mBuffers[i].mDataByteSize);
-			offset += indata->mBuffers[i].mDataByteSize;
-		}
-
-		AudioBuffer buffer = appleAudio->pAudioDecoder->Decode(encodedBuffer);
-		AudioCaptureEventArgs captureEventArgs(appleAudio, buffer);
+		AudioBuffer capturedBuffer = appleAudio->pAudioDecoder->Decode(encodedBuffer);
+		AudioCaptureEventArgs captureEventArgs(appleAudio, capturedBuffer);
 		appleAudio->OnCapture(&captureEventArgs, nullptr);
 	}
 	return kAudioHardwareNoError;

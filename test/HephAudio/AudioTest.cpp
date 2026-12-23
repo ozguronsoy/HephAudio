@@ -64,12 +64,15 @@ static bool FindLoopbackDevices(
 		const bool isAlsaLoopback =
 				device.name.find("Loopback") != std::string::npos && device.id.size() >= 2;
 		const std::string suffix = isAlsaLoopback ? device.id.substr(device.id.size() - 2) : "";
+		const bool isBlackHole = device.name.find("BlackHole") != std::string::npos;
 		if (!renderFound && device.type == AudioDeviceType::Render &&
-				(suffix == ",0" || device.name.find("CABLE Input") != std::string::npos)) {
+				(suffix == ",0" || isBlackHole ||
+						device.name.find("CABLE Input") != std::string::npos)) {
 			renderDevice = device;
 			renderFound = true;
 		} else if (!captureFound && device.type == AudioDeviceType::Capture &&
-				(suffix == ",1" || device.name.find("CABLE Output") != std::string::npos)) {
+				(suffix == ",1" || isBlackHole ||
+						device.name.find("CABLE Output") != std::string::npos)) {
 			captureDevice = device;
 			captureFound = true;
 		}
