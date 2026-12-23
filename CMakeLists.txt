@@ -178,7 +178,7 @@ if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
 
     install(
         FILES
-            ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md
+            ${CMAKE_CURRENT_LIST_DIR}/LICENSE
         DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/HephAudio
     )
     install(
