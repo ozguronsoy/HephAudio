@@ -17,6 +17,7 @@
 - [Examples](https://github.com/ozguronsoy/HephAudio/tree/master/examples)
 - [Documentation](https://ozguronsoy.github.io/HephAudio/)
 - [Contributing](#contributing)
+- [License](#license)
 
 ## Introduction
 HephAudio is a cross-platform audio library that provides:
@@ -303,3 +304,13 @@ run-clang-tidy -quiet -p build/clang-tidy "(HephAudio|HephCommon).src."
 
 > [!NOTE]
 > On **Windows**, run these in the ``x64 Native Tools Command Prompt``, and add ``-G Ninja -DCMAKE_CXX_SCAN_FOR_MODULES=Off`` to the first command.
+
+## License
+
+HephAudio is licensed under the [BSD 3-Clause License](https://github.com/ozguronsoy/HephAudio/blob/master/LICENSE).
+
+Its dependencies have their own licenses:
+- [FFmpeg](https://ffmpeg.org/legal.html): GNU Lesser General Public License 2.1 or later.
+- [libmysofa](https://github.com/hoene/libmysofa/blob/main/LICENSE): BSD 3-Clause.
+- [zlib](https://zlib.net/zlib_license.html), used by libmysofa: zlib License.
+- [pocketfft](https://github.com/mreineck/pocketfft/blob/cpp/LICENSE.md): BSD 3-Clause.

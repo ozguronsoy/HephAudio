@@ -13,13 +13,13 @@
  * Major part of the version.
  *
  */
-#define HEPHAUDIO_VERSION_MAJOR 3
+#define HEPHAUDIO_VERSION_MAJOR 4
 
 /**
  * Minor part of the version.
  *
  */
-#define HEPHAUDIO_VERSION_MINOR 1
+#define HEPHAUDIO_VERSION_MINOR 0
 
 /**
  * Patch part of the version.
