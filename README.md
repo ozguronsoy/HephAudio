@@ -52,10 +52,10 @@ int main() {
 - Install [CMake](https://cmake.org/download/) 3.28.0 or higher.
 - Install **ALSA** development library for **Linux**.
 
-CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg), [libmysofa](https://github.com/hoene/libmysofa), and [pocketfft](https://github.com/mreineck/pocketfft) for you while configuring:
-- **FFmpeg:** uses the one installed in your system if it's 6.0 or higher, otherwise downloads a [prebuilt](https://github.com/BtbN/FFmpeg-Builds) one for **Windows** and **Linux**. There is no prebuilt one for **macOS** and **Android**; install it yourself or build it with ``scripts/build_ffmpeg.py``.
-- **libmysofa:** downloaded and built together with HephAudio.
-- **pocketfft:** downloaded, it's a single header.
+CMake gets [FFmpeg](https://github.com/FFmpeg/FFmpeg), [libmysofa](https://github.com/hoene/libmysofa), and [pocketfft](https://github.com/mreineck/pocketfft) for you while configuring. Each one installed in your system, or by a package manager such as vcpkg, is used if CMake finds it:
+- **FFmpeg:** uses the installed one if it's 6.0 or higher, otherwise downloads a [prebuilt](https://github.com/BtbN/FFmpeg-Builds) one for **Windows** and **Linux**. There is no prebuilt one for **macOS** and **Android**; install it yourself or build it with ``scripts/build_ffmpeg.py``.
+- **libmysofa:** otherwise downloaded and built together with HephAudio.
+- **pocketfft:** otherwise downloaded, it's a single header.
 
 ### Library Defines
 
@@ -76,10 +76,36 @@ Set these before adding HephAudio, so that both the library and your project use
 - ``HEPHAUDIO_ENABLE_STATIC``: creates the static library. Default: ``Off``.
 - ``HEPHAUDIO_ENABLE_SHARED``: creates the shared library, used instead of the static one if both are on. Default: ``Off``.
 - ``HEPHAUDIO_ENABLE_TESTS``: builds the tests, and the static library if neither library is on. Default: ``Off``.
-- ``HEPHAUDIO_BUILD_DIR``: folder that ``cmake --install`` copies the libraries, headers, and DLLs to.
 - ``HEPHAUDIO_ENABLE_SYSTEM_FFMPEG``: uses the FFmpeg installed in the system if there is one. Default: ``On``.
 - ``FFMPEG_ROOT``: folder of the FFmpeg to use, if it's not in one of the default locations.
 - ``HEPHAUDIO_BUILD_FFMPEG``: builds FFmpeg if it's not found and there is no prebuilt one (**macOS** and **Android**). Requires Python 3.10 or higher. Default: ``Off``.
+
+#### Add via vcpkg
+
+Install HephAudio with ``vcpkg install hephaudio``, or add ``hephaudio`` to the dependencies in your ``vcpkg.json``. Then use the vcpkg toolchain file and find the package:
+
+```cmake
+cmake_minimum_required(VERSION 3.28)
+
+project(my_application)
+
+find_package(HephAudio CONFIG REQUIRED)
+
+add_executable(my_application main.cpp)
+target_link_libraries(my_application PRIVATE HephAudio::HephAudio)
+```
+
+#### Add an Installed HephAudio
+
+Build and install HephAudio, for example to ``path/to/install``:
+
+```
+cmake -S . -B build -DHEPHAUDIO_ENABLE_SHARED=On
+cmake --build build --config Release
+cmake --install build --config Release --prefix path/to/install
+```
+
+Then add the install folder to ``CMAKE_PREFIX_PATH`` while configuring your project, and find the package the same way as with vcpkg.
 
 #### Add via FetchContent
 
@@ -101,7 +127,7 @@ set(HEPHAUDIO_ENABLE_STATIC On) # or HEPHAUDIO_ENABLE_SHARED
 FetchContent_MakeAvailable(HephAudio)
 
 add_executable(my_application main.cpp)
-target_link_libraries(my_application PRIVATE HephAudio)
+target_link_libraries(my_application PRIVATE HephAudio::HephAudio)
 ```
 
 #### Add via Subdirectory
@@ -117,11 +143,19 @@ set(HEPHAUDIO_ENABLE_STATIC On) # or HEPHAUDIO_ENABLE_SHARED
 add_subdirectory(dependencies/HephAudio)
 
 add_executable(my_application main.cpp)
-target_link_libraries(my_application PRIVATE HephAudio)
+target_link_libraries(my_application PRIVATE HephAudio::HephAudio)
 ```
 
 > [!NOTE]
-> On **Windows**, the DLLs must be in the same folder as your executable. Set ``HEPHAUDIO_BUILD_DIR`` to that folder, and run ``cmake --install`` after building to copy them.
+> On **Windows**, the DLLs must be in the same folder as your executable. vcpkg copies them for you; otherwise copy them after building:
+> ```cmake
+> add_custom_command(
+>     TARGET my_application
+>     POST_BUILD
+>     COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:my_application> $<TARGET_FILE_DIR:my_application>
+>     COMMAND_EXPAND_LISTS
+> )
+> ```
 
 ## Usage
 
@@ -238,14 +272,13 @@ try {
 ### Build
 
 ```
-cmake -S . -B build -DHEPHAUDIO_ENABLE_TESTS=On -DHEPHAUDIO_BUILD_DIR=build
+cmake -S . -B build -DHEPHAUDIO_ENABLE_TESTS=On
 cmake --build build --config Release
-cmake --install build --config Release
 ```
 
 ### Run the Tests
 
-Build and install first, then run:
+Build first, then run:
 
 ```
 ctest --test-dir build -C Release --output-on-failure
