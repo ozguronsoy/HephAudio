@@ -6,6 +6,52 @@ set(LIBMYSOFA_VERSION_PATCH 5)
 
 project(hephaudio_libmysofa LANGUAGES C)
 
+set(HEPHAUDIO_DEFAULT_SOFA ${CMAKE_CURRENT_LIST_DIR}/default.sofa)
+set(HEPHAUDIO_DEFAULT_SOFA_SRC ${CMAKE_CURRENT_BINARY_DIR}/default_sofa.c)
+set_property(
+    DIRECTORY
+    APPEND
+    PROPERTY
+        CMAKE_CONFIGURE_DEPENDS
+            ${HEPHAUDIO_DEFAULT_SOFA}
+)
+if(${HEPHAUDIO_DEFAULT_SOFA} IS_NEWER_THAN ${HEPHAUDIO_DEFAULT_SOFA_SRC})
+    file(READ ${HEPHAUDIO_DEFAULT_SOFA} HEPHAUDIO_DEFAULT_SOFA_HEX HEX)
+    string(
+        REGEX REPLACE "([0-9a-f][0-9a-f])"
+        "0x\\1,"
+        HEPHAUDIO_DEFAULT_SOFA_HEX
+        "${HEPHAUDIO_DEFAULT_SOFA_HEX}"
+    )
+    file(
+        WRITE ${HEPHAUDIO_DEFAULT_SOFA_SRC}
+        "#include <stddef.h>\n"
+        "const unsigned char hephaudioDefaultSofa[] = { ${HEPHAUDIO_DEFAULT_SOFA_HEX} };\n"
+        "const size_t hephaudioDefaultSofaSize = sizeof(hephaudioDefaultSofa);\n"
+    )
+endif()
+add_library(hephaudio_default_sofa OBJECT ${HEPHAUDIO_DEFAULT_SOFA_SRC})
+set_target_properties(
+    hephaudio_default_sofa
+    PROPERTIES
+        POSITION_INDEPENDENT_CODE
+            ON
+)
+
+find_package(mysofa CONFIG QUIET GLOBAL)
+if(mysofa_FOUND)
+    message(STATUS "Using the libmysofa found by find_package: ${mysofa_DIR}")
+    set(HEPHAUDIO_SYSTEM_MYSOFA On PARENT_SCOPE)
+    add_library(HephAudio::mysofa INTERFACE IMPORTED GLOBAL)
+    target_link_libraries(
+        HephAudio::mysofa
+        INTERFACE
+            $<IF:$<TARGET_EXISTS:mysofa::mysofa-shared>,mysofa::mysofa-shared,mysofa::mysofa-static>
+    )
+    return()
+endif()
+set(HEPHAUDIO_SYSTEM_MYSOFA Off PARENT_SCOPE)
+
 include(FetchContent)
 include(GenerateExportHeader)
 find_package(Git REQUIRED)
@@ -76,32 +122,6 @@ add_library(
     ${libmysofa_SOURCE_DIR}/src/resampler/speex_resampler.c
 )
 
-set(HEPHAUDIO_DEFAULT_SOFA ${CMAKE_CURRENT_LIST_DIR}/default.sofa)
-set(HEPHAUDIO_DEFAULT_SOFA_SRC ${CMAKE_CURRENT_BINARY_DIR}/default_sofa.c)
-set_property(
-    DIRECTORY
-    APPEND
-    PROPERTY
-        CMAKE_CONFIGURE_DEPENDS
-            ${HEPHAUDIO_DEFAULT_SOFA}
-)
-if(${HEPHAUDIO_DEFAULT_SOFA} IS_NEWER_THAN ${HEPHAUDIO_DEFAULT_SOFA_SRC})
-    file(READ ${HEPHAUDIO_DEFAULT_SOFA} HEPHAUDIO_DEFAULT_SOFA_HEX HEX)
-    string(
-        REGEX REPLACE "([0-9a-f][0-9a-f])"
-        "0x\\1,"
-        HEPHAUDIO_DEFAULT_SOFA_HEX
-        "${HEPHAUDIO_DEFAULT_SOFA_HEX}"
-    )
-    file(
-        WRITE ${HEPHAUDIO_DEFAULT_SOFA_SRC}
-        "#include <stddef.h>\n"
-        "const unsigned char hephaudioDefaultSofa[] = { ${HEPHAUDIO_DEFAULT_SOFA_HEX} };\n"
-        "const size_t hephaudioDefaultSofaSize = sizeof(hephaudioDefaultSofa);\n"
-    )
-endif()
-target_sources(hephaudio_mysofa PRIVATE ${HEPHAUDIO_DEFAULT_SOFA_SRC})
-
 set(LIBMYSOFA_INCLUDE_DIR ${CMAKE_CURRENT_BINARY_DIR}/include)
 configure_file(${libmysofa_SOURCE_DIR}/src/hrtf/mysofa.h ${LIBMYSOFA_INCLUDE_DIR}/mysofa.h COPYONLY)
 generate_export_header(
@@ -119,7 +139,8 @@ configure_file(${libmysofa_SOURCE_DIR}/src/config.h.in ${CMAKE_CURRENT_BINARY_DI
 target_include_directories(
     hephaudio_mysofa
     PUBLIC
-        ${LIBMYSOFA_INCLUDE_DIR}
+        $<BUILD_INTERFACE:${LIBMYSOFA_INCLUDE_DIR}>
+        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/libmysofa>
     PRIVATE
         ${CMAKE_CURRENT_BINARY_DIR}/private
 )
@@ -128,34 +149,40 @@ set_target_properties(
     PROPERTIES
         OUTPUT_NAME
             mysofa
+        EXPORT_NAME
+            mysofa
         C_STANDARD
             99
 )
 
-target_link_libraries(hephaudio_mysofa PRIVATE ZLIB::ZLIBSTATIC)
+target_link_libraries(hephaudio_mysofa PRIVATE zlibstatic)
 if(UNIX)
     target_link_libraries(hephaudio_mysofa PRIVATE m)
 endif()
 
+add_library(HephAudio::mysofa ALIAS hephaudio_mysofa)
+
+# HephAudio doesn't need the zlib headers.
+set_target_properties(
+    zlibstatic
+    PROPERTIES
+        PUBLIC_HEADER
+            ""
+)
+
 if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
     install(
-        DIRECTORY
-            ${LIBMYSOFA_INCLUDE_DIR}/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/libmysofa
+        TARGETS
+            hephaudio_mysofa
+            zlibstatic
+        EXPORT HephAudioTargets
+        ARCHIVE
+            DESTINATION ${CMAKE_INSTALL_LIBDIR}/libmysofa
     )
+    install(DIRECTORY ${LIBMYSOFA_INCLUDE_DIR}/ DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/libmysofa)
     install(
         FILES
             ${libmysofa_SOURCE_DIR}/LICENSE
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/licenses/libmysofa
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/HephAudio/libmysofa
     )
-
-    # The shared library already contains libmysofa and zlib.
-    if(NOT HEPHAUDIO_ENABLE_SHARED)
-        install(
-            FILES
-                $<TARGET_FILE:hephaudio_mysofa>
-                $<TARGET_FILE:zlibstatic>
-            DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib/libmysofa
-        )
-    endif()
 endif()

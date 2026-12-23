@@ -1,17 +1,8 @@
 cmake_minimum_required(VERSION 3.28)
 
-set(HEPHAUDIO_VERSION_MAJOR 3)
-set(HEPHAUDIO_VERSION_MINOR 1)
-set(HEPHAUDIO_VERSION_PATCH 0)
-set(HEPHAUDIO_VERSION
-    ${HEPHAUDIO_VERSION_MAJOR}.${HEPHAUDIO_VERSION_MINOR}.${HEPHAUDIO_VERSION_PATCH}
-)
-
 option(HEPHAUDIO_ENABLE_STATIC "HEPHAUDIO_ENABLE_STATIC" Off)
 option(HEPHAUDIO_ENABLE_SHARED "HEPHAUDIO_ENABLE_SHARED" Off)
 option(HEPHAUDIO_ENABLE_TESTS "HEPHAUDIO_ENABLE_TESTS" Off)
-
-set(HEPHAUDIO_BUILD_DIR ${CMAKE_CURRENT_SOURCE_DIR} CACHE PATH "Folder to install to.")
 
 if(NOT DEFINED CMAKE_CXX_STANDARD)
     set(CMAKE_CXX_STANDARD 26)
@@ -21,15 +12,13 @@ if(CMAKE_CXX_STANDARD LESS 17)
     message(FATAL_ERROR "the minimum required C++ standard is 17.")
 endif()
 
-if(NOT DEFINED CMAKE_SIZEOF_VOID_P)
-    project(
-        "HephAudio"
-        VERSION ${HEPHAUDIO_VERSION}
-        LANGUAGES
-            C
-            CXX
-    )
-endif()
+project(
+    HephAudio
+    VERSION 3.1.0
+    LANGUAGES
+        C
+        CXX
+)
 
 if(CMAKE_SIZEOF_VOID_P EQUAL 4)
     message(FATAL_ERROR "CMAKE_SIZEOF_VOID_P is set to 4, 32-bit is not supported.")
@@ -52,6 +41,13 @@ include_directories(
     ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include
     ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include
 )
+
+include(GNUInstallDirs)
+
+# The tests link the library, so build the static one if neither is on.
+if(HEPHAUDIO_ENABLE_TESTS AND NOT HEPHAUDIO_ENABLE_SHARED)
+    set(HEPHAUDIO_ENABLE_STATIC On)
+endif()
 
 add_subdirectory(
     ${CMAKE_CURRENT_LIST_DIR}/dependencies/ffmpeg
@@ -97,7 +93,8 @@ elseif(CMAKE_SYSTEM_NAME STREQUAL "Android")
         )
     endif()
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    set(HEPHAUDIO_LINK_LIBS asound)
+    find_package(ALSA REQUIRED)
+    set(HEPHAUDIO_LINK_LIBS ALSA::ALSA)
 elseif(CMAKE_SYSTEM_NAME STREQUAL "Darwin")
     set(HEPHAUDIO_LINK_LIBS
         "-framework CoreFoundation"
@@ -114,14 +111,9 @@ endif()
 
 set(HEPHAUDIO_LINK_LIBS
     ${HEPHAUDIO_LINK_LIBS}
-    hephaudio_ffmpeg
-    hephaudio_mysofa
+    HephAudio::FFmpeg
+    HephAudio::mysofa
 )
-
-# The tests link the library, so build the static one if neither is on.
-if(HEPHAUDIO_ENABLE_TESTS AND NOT HEPHAUDIO_ENABLE_SHARED)
-    set(HEPHAUDIO_ENABLE_STATIC On)
-endif()
 
 if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
     if(HEPHAUDIO_ENABLE_SHARED)
@@ -131,39 +123,73 @@ if(HEPHAUDIO_ENABLE_STATIC OR HEPHAUDIO_ENABLE_SHARED)
         add_library(HephAudio STATIC ${HEPHAUDIO_SRC})
     endif()
 
+    add_library(HephAudio::HephAudio ALIAS HephAudio)
+    target_sources(HephAudio PRIVATE $<TARGET_OBJECTS:hephaudio_default_sofa>)
+
     target_compile_features(HephAudio PUBLIC cxx_std_17)
     target_include_directories(
         HephAudio
         PUBLIC
-            ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include
-            ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/HephCommon/include>
+            $<BUILD_INTERFACE:${CMAKE_CURRENT_LIST_DIR}/HephAudio/include>
+            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/HephCommon>
+            $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}/HephAudio>
     )
-    target_link_libraries(HephAudio PUBLIC ${HEPHAUDIO_LINK_LIBS} PRIVATE hephaudio_pocketfft)
+    target_link_libraries(
+        HephAudio
+        PUBLIC
+            ${HEPHAUDIO_LINK_LIBS}
+        PRIVATE
+            $<BUILD_INTERFACE:hephaudio_pocketfft>
+    )
 
     set_target_properties(
         HephAudio
         PROPERTIES
             VERSION
-                ${HEPHAUDIO_VERSION}
+                ${PROJECT_VERSION}
             SOVERSION
-                ${HEPHAUDIO_VERSION_MAJOR}
+                ${PROJECT_VERSION_MAJOR}
     )
 
-    install(TARGETS HephAudio DESTINATION ${HEPHAUDIO_BUILD_DIR})
+    set(HEPHAUDIO_CMAKE_DIR ${CMAKE_INSTALL_LIBDIR}/cmake/HephAudio)
 
-    install(TARGETS HephAudio DESTINATION ${HEPHAUDIO_BUILD_DIR}/lib)
+    install(TARGETS HephAudio EXPORT HephAudioTargets)
+    install(EXPORT HephAudioTargets NAMESPACE HephAudio:: DESTINATION ${HEPHAUDIO_CMAKE_DIR})
 
-    install(FILES ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md DESTINATION ${HEPHAUDIO_BUILD_DIR})
+    include(CMakePackageConfigHelpers)
+    configure_package_config_file(
+        ${CMAKE_CURRENT_LIST_DIR}/cmake/HephAudioConfig.cmake.in
+        ${CMAKE_CURRENT_BINARY_DIR}/HephAudioConfig.cmake
+        INSTALL_DESTINATION ${HEPHAUDIO_CMAKE_DIR}
+    )
+    write_basic_package_version_file(
+        ${CMAKE_CURRENT_BINARY_DIR}/HephAudioConfigVersion.cmake
+        VERSION ${PROJECT_VERSION}
+        COMPATIBILITY SameMajorVersion
+    )
+    install(
+        FILES
+            ${CMAKE_CURRENT_BINARY_DIR}/HephAudioConfig.cmake
+            ${CMAKE_CURRENT_BINARY_DIR}/HephAudioConfigVersion.cmake
+            ${CMAKE_CURRENT_LIST_DIR}/cmake/HephAudioFFmpeg.cmake
+        DESTINATION ${HEPHAUDIO_CMAKE_DIR}
+    )
 
+    install(
+        FILES
+            ${CMAKE_CURRENT_LIST_DIR}/LICENSE.md
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/HephAudio
+    )
     install(
         DIRECTORY
             ${CMAKE_CURRENT_LIST_DIR}/HephCommon/include/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephCommon
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/HephCommon
     )
     install(
         DIRECTORY
             ${CMAKE_CURRENT_LIST_DIR}/HephAudio/include/
-        DESTINATION ${HEPHAUDIO_BUILD_DIR}/include/HephAudio
+        DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/HephAudio
     )
 endif()
 
@@ -189,9 +215,16 @@ if(HEPHAUDIO_ENABLE_TESTS)
 
     enable_testing()
     include(GoogleTest)
-    gtest_discover_tests(
-        hephaudio_test
-        WORKING_DIRECTORY ${HEPHAUDIO_BUILD_DIR}
-        DISCOVERY_MODE PRE_TEST
-    )
+    if(WIN32)
+        add_custom_command(
+            TARGET hephaudio_test
+            POST_BUILD
+            COMMAND
+                ${CMAKE_COMMAND} -E copy_if_different $<TARGET_RUNTIME_DLLS:hephaudio_test>
+                $<TARGET_FILE:hephaudio_test> $<TARGET_FILE_DIR:hephaudio_test>
+            COMMAND_EXPAND_LISTS
+        )
+    endif()
+
+    gtest_discover_tests(hephaudio_test DISCOVERY_MODE PRE_TEST)
 endif()

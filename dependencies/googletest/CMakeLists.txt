@@ -9,6 +9,12 @@ project(
         CXX
 )
 
+find_package(GTest CONFIG QUIET GLOBAL)
+if(GTest_FOUND)
+    message(STATUS "Using the googletest found by find_package: ${GTest_DIR}")
+    return()
+endif()
+
 include(FetchContent)
 
 set(BUILD_GMOCK OFF)
