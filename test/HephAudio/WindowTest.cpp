@@ -42,6 +42,7 @@ TEST(WindowTest, Common) {
 	windows.push_back(std::make_unique<SineWindow>(SIZE));
 	windows.push_back(std::make_unique<TriangularWindow>(SIZE));
 	windows.push_back(std::make_unique<TukeyWindow>(SIZE, 1.0));
+	windows.push_back(std::make_unique<TukeyWindow>(SIZE, 0.5));
 	windows.push_back(std::make_unique<WelchWindow>(SIZE));
 
 	for (size_t w = 0; w < windows.size(); ++w) {
@@ -113,5 +114,32 @@ TEST(WindowTest, Parameters) {
 		for (size_t n = 0; n < 513; ++n) {
 			EXPECT_NEAR(tukey[n], hann[n], 1e-12);
 		}
+	}
+
+	{
+		const TukeyWindow tukey(513, 0.5);
+		for (size_t n = 128; n <= 384; ++n) {
+			EXPECT_EQ(tukey[n], 1.0);
+		}
+		EXPECT_LT(tukey[127], 1.0);
+		EXPECT_LT(tukey[385], 1.0);
+		EXPECT_EQ(tukey[127], tukey[385]);
+	}
+
+	{
+		const TukeyWindow tukey(513, 0.0);
+		for (size_t n = 0; n < 513; ++n) {
+			EXPECT_EQ(tukey[n], 1.0);
+		}
+	}
+
+	{
+		const GaussianWindow gaussian(513);
+		const TukeyWindow tukey(513);
+		EXPECT_EQ(gaussian.GetSigma(), 0.4);
+		EXPECT_EQ(tukey.GetAlpha(), 0.5);
+		EXPECT_GT(gaussian[0], 0.0);
+		EXPECT_EQ(gaussian[256], 1.0);
+		EXPECT_EQ(tukey[256], 1.0);
 	}
 }

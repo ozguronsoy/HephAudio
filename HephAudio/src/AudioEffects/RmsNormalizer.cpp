@@ -1,5 +1,6 @@
 #include "AudioEffects/RmsNormalizer.h"
 #include "Exceptions/InvalidArgumentException.h"
+#include <algorithm>
 #include <cmath>
 
 #define DEFAULT_RMS (0.1 * (HEPH_AUDIO_SAMPLE_MAX))
@@ -12,11 +13,7 @@ RmsNormalizer::RmsNormalizer() : RmsNormalizer(DEFAULT_RMS) {}
 RmsNormalizer::RmsNormalizer(heph_audio_sample_t targetRms) : RmsNormalizer(targetRms, 0.99) {}
 
 RmsNormalizer::RmsNormalizer(heph_audio_sample_t targetRms, double smoothingFactor)
-		: AudioEffect(),
-		  currentRms(0),
-		  threadsCompleted(0),
-		  lastGain(1.0),
-		  smoothingFactor(smoothingFactor) {
+		: AudioEffect(), threadsCompleted(0), smoothingFactor(smoothingFactor) {
 	this->SetTargetRms(targetRms);
 }
 
@@ -25,8 +22,17 @@ std::string RmsNormalizer::Name() const {
 }
 
 void RmsNormalizer::ResetInternalState() {
-	this->currentRms = 0;
-	this->lastGain = 1.0;
+	this->currentRms.clear();
+	this->lastGain.clear();
+}
+
+void RmsNormalizer::Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) {
+	const size_t channelCount = buffer.FormatInfo().channelLayout.count;
+	if (this->lastGain.size() != channelCount) {
+		this->currentRms.assign(channelCount, 0);
+		this->lastGain.assign(channelCount, 1.0);
+	}
+	AudioEffect::Process(buffer, startIndex, frameCount);
 }
 
 double RmsNormalizer::GetTargetRms() const {
@@ -59,23 +65,27 @@ void RmsNormalizer::SetSmoothingFactor(double smoothingFactor) {
 void RmsNormalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBuffer,
 		size_t startIndex, size_t frameCount) {
 	const size_t endIndex = startIndex + frameCount;
-	const AudioFormatInfo& formatInfo = outputBuffer.FormatInfo();
+	const size_t channelCount = outputBuffer.FormatInfo().channelLayout.count;
 	const double sampleCount = outputBuffer.FrameCount();
-	double currentGain = this->lastGain;
+	std::vector<double> currentGain = this->lastGain;
 
-	double meanSquared = 0;
+	std::vector<double> meanSquared(channelCount, 0);
 	for (size_t i = startIndex; i < endIndex; ++i) {
-		for (size_t j = 0; j < formatInfo.channelLayout.count; ++j) {
-			meanSquared += outputBuffer[i][j] * outputBuffer[i][j] / sampleCount;
+		for (size_t j = 0; j < channelCount; ++j) {
+			meanSquared[j] += outputBuffer[i][j] * outputBuffer[i][j] / sampleCount;
 		}
 	}
 
 	{
 		std::unique_lock<std::mutex> lk(this->mutex);
-		this->currentRms += meanSquared;
+		for (size_t j = 0; j < channelCount; ++j) {
+			this->currentRms[j] += meanSquared[j];
+		}
 		this->threadsCompleted++;
 		if (this->threadsCompleted == this->threadCount) {
-			this->currentRms = sqrt(this->currentRms);
+			for (double& rms : this->currentRms) {
+				rms = sqrt(rms);
+			}
 			this->threadsCompleted = 0;
 			lk.unlock();
 			this->cv.notify_all();
@@ -87,24 +97,26 @@ void RmsNormalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outpu
 		}
 	}
 
-	if (this->currentRms != 0) {
-		const double targetGain = this->targetRms / this->currentRms;
+	for (size_t j = 0; j < channelCount; ++j) {
+		if (this->currentRms[j] == 0) {
+			continue;
+		}
+
+		const double targetGain = this->targetRms / this->currentRms[j];
 
 		for (size_t i = 0; i < startIndex; ++i) {
-			currentGain = currentGain * this->smoothingFactor +
+			currentGain[j] = currentGain[j] * this->smoothingFactor +
 					targetGain * (1.0 - this->smoothingFactor);
 		}
 
 		for (size_t i = startIndex; i < endIndex; ++i) {
-			currentGain = currentGain * this->smoothingFactor +
+			currentGain[j] = currentGain[j] * this->smoothingFactor +
 					targetGain * (1.0 - this->smoothingFactor);
-			for (size_t j = 0; j < formatInfo.channelLayout.count; ++j) {
-				outputBuffer[i][j] *= currentGain;
-			}
+			outputBuffer[i][j] *= currentGain[j];
 		}
 
 		if (endIndex == outputBuffer.FrameCount()) {
-			this->lastGain = currentGain;
+			this->lastGain[j] = currentGain[j];
 		}
 	}
 
@@ -112,7 +124,7 @@ void RmsNormalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outpu
 	this->threadsCompleted++;
 	if (this->threadsCompleted == this->threadCount) {
 		this->threadsCompleted = 0;
-		this->currentRms = 0;
+		std::fill(this->currentRms.begin(), this->currentRms.end(), 0);
 	}
 }
 }

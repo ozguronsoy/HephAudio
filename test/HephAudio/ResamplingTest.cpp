@@ -68,3 +68,39 @@ TEST(ResamplingTest, PitchShifter) {
 	shifter.SetToneChange(-12);
 	EXPECT_NEAR(shifter.GetToneChange(), -12, 1e-9);
 }
+
+TEST(ResamplingTest, ResamplerRealtime) {
+	const AudioBuffer input =
+			TestUtils::GenerateSine(FREQUENCY, 48000, 48000, HEPHAUDIO_CH_LAYOUT_STEREO);
+	Resampler resampler(96000);
+	AudioBuffer expected = input;
+	resampler.Process(expected);
+
+	const size_t requiredFrameCount =
+			resampler.CalculateRequiredFrameCount(960, input.FormatInfo());
+	const size_t advanceSize = resampler.CalculateAdvanceSize(960, input.FormatInfo());
+	EXPECT_EQ(advanceSize, 480);
+
+	AudioBuffer actual;
+	for (size_t i = 0; i < 48000; i += advanceSize) {
+		AudioBuffer part = input.SubBuffer(i, requiredFrameCount);
+		resampler.Process(part);
+		ASSERT_GE(part.FrameCount(), 960);
+		part = part.SubBuffer(0, 960);
+		if (i == 0) {
+			actual = std::move(part);
+		} else {
+			actual.Append(part);
+		}
+	}
+
+	ASSERT_EQ(actual.FrameCount(), expected.FrameCount());
+	EXPECT_EQ(actual.FormatInfo(), expected.FormatInfo());
+	for (size_t i = 0; i < actual.FrameCount() - 960; ++i) {
+		for (size_t j = 0; j < 2; ++j) {
+			ASSERT_NEAR(HEPH_AUDIO_SAMPLE_TO_IEEE_FLT(actual[i][j]),
+					HEPH_AUDIO_SAMPLE_TO_IEEE_FLT(expected[i][j]), 1e-6)
+					<< "at frame " << i;
+		}
+	}
+}

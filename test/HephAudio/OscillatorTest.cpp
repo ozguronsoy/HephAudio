@@ -51,6 +51,12 @@ TEST(OscillatorTest, SawTooth) {
 	for (size_t n = 0; n < 23; ++n) {
 		EXPECT_LT(osc[n], osc[n + 1]);
 	}
+
+	const SawToothWaveOscillator shifted(0.5, 1000, 48000, HEPH_MATH_PI / 2);
+	EXPECT_NEAR(shifted[0], 0.25, 1e-12);
+	for (size_t n = 0; n < 36; ++n) {
+		EXPECT_NEAR(shifted[n], osc[n + 12], 1e-12);
+	}
 }
 
 TEST(OscillatorTest, GenerateBuffer) {

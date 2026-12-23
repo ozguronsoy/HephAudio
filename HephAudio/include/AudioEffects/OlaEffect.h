@@ -111,6 +111,14 @@ protected:
 	 *
 	 */
 	virtual size_t CalculatePastSamplesSize() const;
+
+	/**
+	 * Calculates the input buffer index of the first window that overlaps ``startIndex``.
+	 *
+	 * @param startIndex Index of the first frame to process.
+	 *
+	 */
+	int64_t CalculateFirstWindowStartIndex(size_t startIndex) const;
 };
 }
 

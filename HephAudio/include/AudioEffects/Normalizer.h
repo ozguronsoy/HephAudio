@@ -4,6 +4,7 @@
 #include "AudioEffect.h"
 #include <mutex>
 #include <condition_variable>
+#include <vector>
 
 /** @file */
 
@@ -12,6 +13,9 @@ namespace HephAudio {
  * @brief Normalizes the audio data at the provided amplitude.
  */
 class HEPH_API Normalizer : public AudioEffect {
+public:
+	using AudioEffect::Process;
+
 protected:
 	/**
 	 * Maximum amplitude of the output signal.
@@ -20,16 +24,16 @@ protected:
 	heph_audio_sample_t peakAmplitude;
 
 	/**
-	 * The maximum sample the input buffer contains.
+	 * The maximum sample of each channel.
 	 *
 	 */
-	heph_audio_sample_t globalMaxSample;
+	std::vector<heph_audio_sample_t> globalMaxSample;
 
 	/**
-	 * Last gain for smooth transition.
+	 * Last gain of each channel for smooth transition.
 	 *
 	 */
-	double lastGain;
+	std::vector<double> lastGain;
 
 	/**
 	 * Factor for smoothing the gain transition.
@@ -82,6 +86,7 @@ public:
 
 	virtual std::string Name() const override;
 	virtual void ResetInternalState() override;
+	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
 	 * Gets the peak amplitude.

@@ -4,6 +4,7 @@
 #include "AudioEffect.h"
 #include <mutex>
 #include <condition_variable>
+#include <vector>
 
 /** @file */
 
@@ -12,6 +13,9 @@ namespace HephAudio {
  * @brief Normalizes the audio data at the provided RMS.
  */
 class HEPH_API RmsNormalizer : public AudioEffect {
+public:
+	using AudioEffect::Process;
+
 protected:
 	/**
 	 * Desired RMS value for the output signal.
@@ -20,16 +24,16 @@ protected:
 	double targetRms;
 
 	/**
-	 * RMS value of the current input signal.
+	 * RMS value of each channel of the current input signal.
 	 *
 	 */
-	double currentRms;
+	std::vector<double> currentRms;
 
 	/**
-	 * Last gain for smooth transition.
+	 * Last gain of each channel for smooth transition.
 	 *
 	 */
-	double lastGain;
+	std::vector<double> lastGain;
 
 	/**
 	 * Factor for smoothing the gain transition.
@@ -82,6 +86,7 @@ public:
 
 	virtual std::string Name() const override;
 	virtual void ResetInternalState() override;
+	virtual void Process(AudioBuffer& buffer, size_t startIndex, size_t frameCount) override;
 
 	/**
 	 * Gets the target RMS.

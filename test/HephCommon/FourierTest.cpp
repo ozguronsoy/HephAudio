@@ -62,6 +62,18 @@ TEST(FourierTest, FFT) {
 	}
 
 	{
+		const DoubleBuffer signal = GenerateSignal(100);
+		const ComplexBuffer expected = DirectDft(GenerateSignal(64), 64);
+		const ComplexBuffer result = Fourier::FFT(signal, 64);
+
+		ASSERT_EQ(result.Size(), 64);
+		for (size_t k = 0; k < 64; ++k) {
+			EXPECT_NEAR(result[k].real(), expected[k].real(), 1e-9);
+			EXPECT_NEAR(result[k].imag(), expected[k].imag(), 1e-9);
+		}
+	}
+
+	{
 		const DoubleBuffer signal = GenerateSignal(50);
 		const ComplexBuffer expected = DirectDft(signal, 64);
 		ComplexBuffer result(50);
