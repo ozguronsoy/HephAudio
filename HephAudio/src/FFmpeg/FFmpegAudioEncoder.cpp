@@ -168,8 +168,7 @@ void FFmpegAudioEncoder::Encode(const AudioBuffer& bufferToEncode) {
 
 	const AudioFormatInfo inputFormatInfo = bufferToEncode.FormatInfo();
 	const AVChannelLayout inputChannelLayout = ToAVChannelLayout(inputFormatInfo.channelLayout);
-	const AVSampleFormat inputSampleFormat =
-			HephAudio::ToAVSampleFormat(this->avCodecContext->codec, inputFormatInfo);
+	const AVSampleFormat inputSampleFormat = HephAudio::ToAVSampleFormat(inputFormatInfo);
 
 	if (inputSampleFormat == AV_SAMPLE_FMT_NONE) {
 		HEPH_RAISE_AND_THROW_EXCEPTION(

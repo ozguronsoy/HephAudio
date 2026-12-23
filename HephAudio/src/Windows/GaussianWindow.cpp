@@ -2,9 +2,9 @@
 
 namespace HephAudio {
 GaussianWindow::GaussianWindow() : GaussianWindow(0) {}
-GaussianWindow::GaussianWindow(size_t size) : Window(size), sigma(0) {
+GaussianWindow::GaussianWindow(size_t size) : Window(size), sigma(0.4) {
 	this->SetSize(size);
-	this->SetSigma(0);
+	this->SetSigma(0.4);
 }
 GaussianWindow::GaussianWindow(size_t size, double sigma) : Window(size), sigma(sigma) {
 	this->SetSize(size);

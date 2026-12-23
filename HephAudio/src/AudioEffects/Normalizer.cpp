@@ -63,7 +63,7 @@ void Normalizer::ProcessST(const AudioBuffer& inputBuffer, AudioBuffer& outputBu
 	heph_audio_sample_t maxSample = HEPH_AUDIO_SAMPLE_MIN;
 	for (size_t i = startIndex; i < endIndex; ++i) {
 		for (size_t j = 0; j < formatInfo.channelLayout.count; ++j) {
-			const heph_audio_sample_t absSample = abs(outputBuffer[i][j]);
+			const heph_audio_sample_t absSample = fabs(outputBuffer[i][j]);
 			maxSample = HEPH_MATH_MAX(absSample, maxSample);
 		}
 	}

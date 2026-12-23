@@ -476,7 +476,7 @@ TEST(BufferBaseTest, Subbuffer) {
 
 			EXPECT_EQ(sb.Size(), 5);
 
-			for (size_t i = 0; i < 3; ++i)
+			for (size_t i = 0; i < 5; ++i)
 				EXPECT_EQ(sb[i], expected[i]);
 		}
 
@@ -868,6 +868,17 @@ TEST(BufferBaseTest, Replace) {
 		b1.Replace(b2, 0);
 
 		EXPECT_EQ(b1.Size(), 0);
+	}
+
+	{
+		TestBuffer b = { 1, 2, 3, 4, 5 };
+		test_data_t expected[] = { 1, 1, 2, 3, 5 };
+
+		b.Replace(b, 1, 3);
+
+		EXPECT_EQ(b.Size(), 5);
+		for (size_t i = 0; i < 5; ++i)
+			EXPECT_EQ(b[i], expected[i]);
 	}
 }
 

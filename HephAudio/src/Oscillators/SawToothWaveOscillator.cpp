@@ -11,8 +11,8 @@ SawToothWaveOscillator::SawToothWaveOscillator(
 		double peakAmplitude, double frequency, uint32_t sampleRate, double phase_rad)
 		: Oscillator(peakAmplitude, frequency, sampleRate, phase_rad) {}
 double SawToothWaveOscillator::operator[](size_t n) const {
-	const double t_second = (double)n / this->sampleRate + HEPH_MATH_RAD_TO_DEG(this->phase_rad);
-	return this->peakAmplitude * 2.0 *
-			(this->frequency * t_second - round(this->frequency * t_second));
+	const double x =
+			this->frequency * n / this->sampleRate + this->phase_rad / (2.0 * HEPH_MATH_PI);
+	return this->peakAmplitude * 2.0 * (x - round(x));
 }
 }

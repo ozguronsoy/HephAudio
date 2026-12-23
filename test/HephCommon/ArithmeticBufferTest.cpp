@@ -1,6 +1,7 @@
 #include "gtest/gtest.h"
 #include "Buffers/DoubleBuffer.h"
 #include "Exceptions/InvalidArgumentException.h"
+#include <limits>
 
 using namespace Heph;
 
@@ -98,4 +99,11 @@ TEST(ArithmeticBufferTest, DivisionOperator) {
 
 	DoubleBuffer b3 = { 1 };
 	EXPECT_THROW(b1 / b3, InvalidArgumentException);
+}
+
+TEST(ArithmeticBufferTest, Compare) {
+	EXPECT_EQ(DoubleBuffer({ -0.0, 1.0 }), DoubleBuffer({ 0.0, 1.0 }));
+
+	const DoubleBuffer b = { std::numeric_limits<double>::quiet_NaN(), 1.0 };
+	EXPECT_NE(b, b);
 }
