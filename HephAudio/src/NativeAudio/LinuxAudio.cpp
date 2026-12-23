@@ -382,8 +382,8 @@ void LinuxAudio::CaptureData(useconds_t bufferDuration_us) {
 }
 snd_pcm_format_t LinuxAudio::ToPcmFormat(const AudioFormatInfo& format) const {
 	if (format.formatTag == HEPHAUDIO_FORMAT_TAG_IEEE_FLOAT) {
-		return format.bitsPerSample == sizeof(double) ? snd_pcm_format_t::SND_PCM_FORMAT_FLOAT64
-													  : snd_pcm_format_t::SND_PCM_FORMAT_FLOAT;
+		return format.bitsPerSample == 64 ? snd_pcm_format_t::SND_PCM_FORMAT_FLOAT64
+										  : snd_pcm_format_t::SND_PCM_FORMAT_FLOAT;
 	} else {
 		switch (format.bitsPerSample) {
 		case 8:
@@ -402,10 +402,10 @@ snd_pcm_format_t LinuxAudio::ToPcmFormat(const AudioFormatInfo& format) const {
 snd_pcm_chmap* LinuxAudio::ToPcmChmap(const AudioFormatInfo& format) const {
 	snd_pcm_chmap* pcm_chmap =
 			(snd_pcm_chmap*)malloc(sizeof(int) * (format.channelLayout.count + 1));
-	pcm_chmap->channels = renderFormat.channelLayout.count;
+	pcm_chmap->channels = format.channelLayout.count;
 
 	const std::vector<AudioChannelMask> channelMapping =
-			AudioChannelLayout::GetChannelMapping(renderFormat.channelLayout);
+			AudioChannelLayout::GetChannelMapping(format.channelLayout);
 	for (size_t i = 0; i < channelMapping.size(); i++) {
 		switch (channelMapping[i]) {
 		case AudioChannelMask::FrontLeft:

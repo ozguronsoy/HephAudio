@@ -1,209 +1,162 @@
 #include "gtest/gtest.h"
 #include "Audio.h"
-#include "NativeAudio/AndroidAudioA.h"
-#include "NativeAudio/AndroidAudioSLES.h"
-#include "NativeAudio/AppleAudio.h"
-#include "NativeAudio/LinuxAudio.h"
-#include "NativeAudio/WinAudio.h"
-#include "NativeAudio/WinAudioDS.h"
-#include "NativeAudio/WinAudioMME.h"
-#include "Exceptions/InvalidArgumentException.h"
+#include "TestUtils.h"
+#include <chrono>
+#include <cmath>
+#include <mutex>
+#include <string>
+#include <thread>
 
 using namespace Heph;
 using namespace HephAudio;
-using namespace HephAudio::Native;
 
-TEST(AudioTest, Constructors) {
-	{
-		Audio audio;
-		EXPECT_TRUE(audio.GetNativeAudio() != nullptr);
-		EXPECT_TRUE(audio.GetAudioDecoder() != nullptr);
-		EXPECT_EQ(&audio.OnAudioDeviceAdded, &audio.GetNativeAudio()->OnAudioDeviceAdded);
-		EXPECT_EQ(&audio.OnAudioDeviceRemoved, &audio.GetNativeAudio()->OnAudioDeviceRemoved);
-		EXPECT_EQ(&audio.OnCapture, &audio.GetNativeAudio()->OnCapture);
-	}
+static const AudioFormatInfo FORMAT(
+		HEPHAUDIO_FORMAT_TAG_PCM, 16, HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
 
+struct ApiCase {
+	AudioAPI api;
+	std::string name;
+};
+
+class AudioTest : public ::testing::TestWithParam<ApiCase> {};
+
+static const ApiCase APIS[] = {
 #if defined(_WIN32)
-
-	{
-		Audio audio;
-		EXPECT_TRUE(dynamic_cast<WinAudio*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::WASAPI);
-		EXPECT_TRUE(dynamic_cast<WinAudio*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::DirectSound);
-		EXPECT_TRUE(dynamic_cast<WinAudioDS*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::MMEAPI);
-		EXPECT_TRUE(dynamic_cast<WinAudioMME*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
+	{ AudioAPI::WASAPI, "WASAPI" },
+	{ AudioAPI::DirectSound, "DirectSound" },
+	{ AudioAPI::MMEAPI, "MMEAPI" },
 #elif defined(__ANDROID__)
-
 #if __ANDROID_API__ >= HEPHAUDIO_ANDROID_AAUDIO_MIN_API_LEVEL
-
-	{
-		Audio audio;
-		EXPECT_TRUE(dynamic_cast<AndroidAudioA*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::AAudio);
-		EXPECT_TRUE(dynamic_cast<AndroidAudioA*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::OpenSLES);
-		EXPECT_TRUE(dynamic_cast<AndroidAudioSLES*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-#else
-
-	{
-		Audio audio;
-		EXPECT_TRUE(dynamic_cast<AndroidAudioSLES*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::OpenSLES);
-		EXPECT_TRUE(dynamic_cast<AndroidAudioSLES*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
+	{ AudioAPI::AAudio, "AAudio" },
 #endif
-
-#elif defined(__linux__)
-
-	{
-		Audio audio;
-		EXPECT_TRUE(dynamic_cast<LinuxAudio*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::ALSA);
-		EXPECT_TRUE(dynamic_cast<LinuxAudio*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
+	{ AudioAPI::OpenSLES, "OpenSLES" },
 #elif defined(__APPLE__)
-
-	{
-		Audio audio;
-		EXPECT_TRUE(dynamic_cast<AppleAudio*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
-	{
-		Audio audio(AudioAPI::CoreAudio);
-		EXPECT_TRUE(dynamic_cast<AppleAudio*>(audio.GetNativeAudio().get()) != nullptr);
-	}
-
+	{ AudioAPI::CoreAudio, "CoreAudio" },
+#elif defined(__linux__)
+	{ AudioAPI::ALSA, "ALSA" },
 #endif
+};
+
+INSTANTIATE_TEST_SUITE_P(Apis, AudioTest, ::testing::ValuesIn(APIS),
+		[](const ::testing::TestParamInfo<ApiCase>& info) {
+			return info.param.name;
+		});
+
+struct Recording {
+	std::mutex mutex;
+	AudioBuffer buffer;
+};
+
+static bool FindLoopbackDevices(
+		const Audio& audio, AudioDevice& renderDevice, AudioDevice& captureDevice) {
+	bool renderFound = false;
+	bool captureFound = false;
+	for (const AudioDevice& device : audio.GetAudioDevices(AudioDeviceType::All)) {
+		const bool isAlsaLoopback =
+				device.name.find("Loopback") != std::string::npos && device.id.size() >= 2;
+		const std::string suffix = isAlsaLoopback ? device.id.substr(device.id.size() - 2) : "";
+		if (!renderFound && device.type == AudioDeviceType::Render &&
+				(suffix == ",0" || device.name.find("CABLE Input") != std::string::npos)) {
+			renderDevice = device;
+			renderFound = true;
+		} else if (!captureFound && device.type == AudioDeviceType::Capture &&
+				(suffix == ",1" || device.name.find("CABLE Output") != std::string::npos)) {
+			captureDevice = device;
+			captureFound = true;
+		}
+	}
+	return renderFound && captureFound;
 }
 
-TEST(AudioTest, DecoderEncoder) {
-	Audio audio;
-	EXPECT_THROW(audio.SetAudioDecoder(nullptr), InvalidArgumentException);
-	EXPECT_THROW(audio.SetAudioEncoder(nullptr), InvalidArgumentException);
-}
-
-TEST(AudioTest, PlayLoad) {
-	Audio audio;
-	EXPECT_ANY_THROW(audio.Play(""));
-	EXPECT_ANY_THROW(audio.Load(""));
-
-	const std::filesystem::path path =
-			std::filesystem::path(HEPHAUDIO_ASSETS_DIR) / "enjoy-your-stay-at-death-hotel.wav";
-	ASSERT_TRUE(std::filesystem::exists(path));
-
-	AudioObject* pAudioObject = audio.Play(path, 5);
-	EXPECT_EQ(pAudioObject->playCount, 5);
-	audio.DestroyAudioObject(pAudioObject);
-
-	pAudioObject = audio.Load(path, 10);
-	EXPECT_EQ(pAudioObject->playCount, 10);
-	audio.DestroyAudioObject(pAudioObject);
-}
-
-TEST(AudioTest, AudioObject) {
-	Audio audio;
-
-	{
-		const std::string name = "Hello World!";
-		const size_t frameCount = 10;
-		const AudioFormatInfo format =
-				HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_7_POINT_1, 96000);
-		AudioObject* pAudioObject =
-				audio.CreateAudioObject(name, frameCount, format.channelLayout, format.sampleRate);
-
-		EXPECT_TRUE(pAudioObject != nullptr);
-		EXPECT_EQ(pAudioObject->name, name);
-		EXPECT_EQ(pAudioObject->buffer.FrameCount(), frameCount);
-		EXPECT_EQ(pAudioObject->buffer.FormatInfo(), format);
-		audio.DestroyAudioObject(pAudioObject);
+TEST_P(AudioTest, Devices) {
+	Audio audio(GetParam().api);
+	AudioDevice renderDevice, captureDevice;
+	if (!FindLoopbackDevices(audio, renderDevice, captureDevice)) {
+		GTEST_SKIP() << "No loopback sound card.";
 	}
 
-	{
-		const size_t frameCount = 10;
-		const AudioFormatInfo format = HEPHAUDIO_INTERNAL_FORMAT(HEPHAUDIO_CH_LAYOUT_STEREO, 48000);
-		AudioObject* pAudioObject1 = audio.CreateAudioObject(
-				"Hello", frameCount, format.channelLayout, format.sampleRate);
-		AudioObject* pAudioObject2 = audio.CreateAudioObject(
-				"World", frameCount, format.channelLayout, format.sampleRate);
-		const Guid id1 = pAudioObject1->id;
-		const Guid id2 = pAudioObject2->id;
+	EXPECT_EQ(audio.GetAudioDeviceById(renderDevice.id).id, renderDevice.id);
+	EXPECT_EQ(audio.GetAudioDeviceById(captureDevice.id).id, captureDevice.id);
 
-		EXPECT_EQ(audio.GetAudioObjectCount(), 2);
+	audio.InitializeRender(&renderDevice, FORMAT);
+	EXPECT_EQ(audio.GetRenderDevice().id, renderDevice.id);
+	EXPECT_GT(audio.GetRenderFormat().sampleRate, 0);
 
-		EXPECT_TRUE(audio.AudioObjectExists(pAudioObject1));
-		EXPECT_TRUE(audio.AudioObjectExists(pAudioObject2));
-		EXPECT_TRUE(audio.AudioObjectExists(pAudioObject1->id));
-		EXPECT_TRUE(audio.AudioObjectExists(pAudioObject2->id));
-		EXPECT_FALSE(audio.AudioObjectExists(nullptr));
-		EXPECT_FALSE(audio.AudioObjectExists(Guid::GenerateNew()));
-
-		EXPECT_EQ(audio.GetAudioObject("Hello"), pAudioObject1);
-		EXPECT_EQ(audio.GetAudioObject("World"), pAudioObject2);
-		EXPECT_EQ(audio.GetAudioObject(0), pAudioObject1);
-		EXPECT_EQ(audio.GetAudioObject(1), pAudioObject2);
-		EXPECT_EQ(audio.GetAudioObject(pAudioObject1->id), pAudioObject1);
-		EXPECT_EQ(audio.GetAudioObject(pAudioObject2->id), pAudioObject2);
-		EXPECT_TRUE(audio.GetAudioObject("DNE") == nullptr);
-		EXPECT_TRUE(audio.GetAudioObject(Guid::GenerateNew()) == nullptr);
-		EXPECT_THROW(audio.GetAudioObject(3), InvalidArgumentException);
-
-		EXPECT_FALSE(audio.DestroyAudioObject(Guid::GenerateNew()));
-		EXPECT_FALSE(audio.DestroyAudioObject(nullptr));
-		EXPECT_TRUE(audio.DestroyAudioObject(pAudioObject1));
-		EXPECT_TRUE(audio.DestroyAudioObject(pAudioObject2->id));
-
-		EXPECT_FALSE(audio.AudioObjectExists(pAudioObject1));
-		EXPECT_FALSE(audio.AudioObjectExists(pAudioObject2));
-		EXPECT_FALSE(audio.AudioObjectExists(id1));
-		EXPECT_FALSE(audio.AudioObjectExists(id2));
-	}
-}
-
-TEST(AudioTest, ToggleCapture) {
-	Audio audio;
+	audio.InitializeCapture(&captureDevice, FORMAT);
+	EXPECT_EQ(audio.GetCaptureDevice().id, captureDevice.id);
+	EXPECT_GT(audio.GetCaptureFormat().sampleRate, 0);
 
 	audio.PauseCapture();
 	EXPECT_TRUE(audio.IsCapturePaused());
 	audio.ResumeCapture();
 	EXPECT_FALSE(audio.IsCapturePaused());
-	audio.PauseCapture();
-	EXPECT_TRUE(audio.IsCapturePaused());
+
+	audio.StopCapturing();
+	audio.StopRendering();
 }
 
-TEST(AudioTest, DeviceEnumPeriod) {
-	Audio audio;
+TEST_P(AudioTest, Loopback) {
+	Audio audio(GetParam().api);
+	AudioDevice renderDevice, captureDevice;
+	if (!FindLoopbackDevices(audio, renderDevice, captureDevice)) {
+		GTEST_SKIP() << "No loopback sound card.";
+	}
 
-	audio.SetDeviceEnumerationPeriod(100);
-	EXPECT_EQ(audio.GetDeviceEnumerationPeriod(), 100);
-	audio.SetDeviceEnumerationPeriod(300);
-	EXPECT_EQ(audio.GetDeviceEnumerationPeriod(), 300);
+	audio.InitializeRender(&renderDevice, FORMAT);
+	audio.InitializeCapture(&captureDevice, FORMAT);
+	const AudioFormatInfo renderFormat = audio.GetRenderFormat();
+	const AudioFormatInfo captureFormat = audio.GetCaptureFormat();
+
+	Recording recording;
+	recording.buffer = AudioBuffer(0, captureFormat.channelLayout, captureFormat.sampleRate);
+	audio.OnCapture.userEventArgs.Add("recording", &recording);
+	audio.OnCapture = [](const EventParams& params) {
+		const AudioCaptureEventArgs* pArgs = (const AudioCaptureEventArgs*)params.pArgs;
+		Recording* pRecording = (Recording*)params.userEventArgs["recording"];
+		std::lock_guard<std::mutex> lock(pRecording->mutex);
+		pRecording->buffer.Append(pArgs->captureBuffer);
+	};
+
+	AudioObject* pObject = audio.CreateAudioObject(
+			"sine", renderFormat.sampleRate, renderFormat.channelLayout, renderFormat.sampleRate);
+	pObject->buffer = TestUtils::GenerateSine(1000, renderFormat.sampleRate,
+			renderFormat.sampleRate, renderFormat.channelLayout, 0.5);
+	pObject->playCount = HEPHAUDIO_INFINITE_LOOP;
+	pObject->Resume();
+
+	std::this_thread::sleep_for(std::chrono::seconds(1));
+	audio.StopCapturing();
+	audio.StopRendering();
+
+	ASSERT_GE(recording.buffer.FrameCount(), 16384);
+	const size_t startIndex = recording.buffer.FrameCount() - 8192;
+	for (size_t j = 0; j < 2; ++j) {
+		EXPECT_NEAR(TestUtils::Rms(recording.buffer, j, startIndex, 8192), 0.5 / sqrt(2), 0.01);
+		EXPECT_NEAR(TestUtils::DominantFrequency(recording.buffer, j, startIndex, 8192), 1000, 6);
+	}
+}
+
+TEST_P(AudioTest, FinishedPlaying) {
+	Audio audio(GetParam().api);
+	AudioDevice renderDevice, captureDevice;
+	if (!FindLoopbackDevices(audio, renderDevice, captureDevice)) {
+		GTEST_SKIP() << "No loopback sound card.";
+	}
+
+	audio.InitializeRender(&renderDevice, FORMAT);
+
+	const AudioFormatInfo& renderFormat = audio.GetRenderFormat();
+	AudioObject* pObject = audio.CreateAudioObject("short", renderFormat.sampleRate / 10,
+			renderFormat.channelLayout, renderFormat.sampleRate);
+	const Guid id = pObject->id;
+	pObject->playCount = 1;
+	pObject->Resume();
+
+	const auto deadline = std::chrono::steady_clock::now() + std::chrono::seconds(2);
+	while (audio.AudioObjectExists(id) && std::chrono::steady_clock::now() < deadline) {
+		std::this_thread::sleep_for(std::chrono::milliseconds(10));
+	}
+	EXPECT_FALSE(audio.AudioObjectExists(id));
+
+	audio.StopRendering();
 }

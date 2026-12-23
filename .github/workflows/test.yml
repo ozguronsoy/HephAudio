@@ -21,18 +21,30 @@ jobs:
         platform:
           - name: Linux (GCC)
             os: ubuntu-latest
-            setup: sudo apt update && sudo apt install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev
+            setup: >-
+              sudo apt update &&
+              sudo apt install -y libasound2-dev libavformat-dev libavcodec-dev libswresample-dev libavutil-dev
+              linux-modules-extra-$(uname -r) &&
+              sudo modprobe snd-aloop &&
+              sudo chmod -R a+rw /dev/snd
             cmake_args: -DCMAKE_C_COMPILER=gcc -DCMAKE_CXX_COMPILER=g++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Linux (Clang)
             os: ubuntu-latest
-            setup: sudo apt update && sudo apt install -y libasound2-dev
+            setup: >-
+              sudo apt update &&
+              sudo apt install -y libasound2-dev linux-modules-extra-$(uname -r) &&
+              sudo modprobe snd-aloop &&
+              sudo chmod -R a+rw /dev/snd
             cmake_args: -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Windows (MSVC)
             os: windows-latest
+            setup: >-
+              choco install -y vb-cable &&
+              powershell -Command "Set-Service Audiosrv -StartupType Automatic; Start-Service Audiosrv"
             cmake_args: >-
               -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DHEPHAUDIO_ENABLE_TESTS=On
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY=${{ github.workspace }}"
