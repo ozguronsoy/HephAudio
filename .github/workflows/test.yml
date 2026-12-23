@@ -29,12 +29,13 @@ jobs:
               mkdir -p -m 700 "$XDG_RUNTIME_DIR"
               dbus-daemon --session --fork --address="$DBUS_SESSION_BUS_ADDRESS"
               pipewire &
+              for i in $(seq 20); do [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break; sleep 1; done
               wireplumber &
               pipewire-pulse &
               for i in $(seq 20); do pactl info > /dev/null 2>&1 && break; sleep 1; done
               pactl load-module module-null-sink sink_name=hephaudio_loopback
-              pactl set-default-sink hephaudio_loopback
-              pactl set-default-source hephaudio_loopback.monitor
+              for i in $(seq 20); do pactl set-default-sink hephaudio_loopback && pactl set-default-source hephaudio_loopback.monitor && break; sleep 1; done
+              pactl get-default-source | grep -qx hephaudio_loopback.monitor
               printf 'pcm.!default pipewire\nctl.!default pipewire\n' > ~/.asoundrc
               echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
               echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
@@ -52,12 +53,13 @@ jobs:
               mkdir -p -m 700 "$XDG_RUNTIME_DIR"
               dbus-daemon --session --fork --address="$DBUS_SESSION_BUS_ADDRESS"
               pipewire &
+              for i in $(seq 20); do [ -S "$XDG_RUNTIME_DIR/pipewire-0" ] && break; sleep 1; done
               wireplumber &
               pipewire-pulse &
               for i in $(seq 20); do pactl info > /dev/null 2>&1 && break; sleep 1; done
               pactl load-module module-null-sink sink_name=hephaudio_loopback
-              pactl set-default-sink hephaudio_loopback
-              pactl set-default-source hephaudio_loopback.monitor
+              for i in $(seq 20); do pactl set-default-sink hephaudio_loopback && pactl set-default-source hephaudio_loopback.monitor && break; sleep 1; done
+              pactl get-default-source | grep -qx hephaudio_loopback.monitor
               printf 'pcm.!default pipewire\nctl.!default pipewire\n' > ~/.asoundrc
               echo "XDG_RUNTIME_DIR=$XDG_RUNTIME_DIR" >> "$GITHUB_ENV"
               echo "DBUS_SESSION_BUS_ADDRESS=$DBUS_SESSION_BUS_ADDRESS" >> "$GITHUB_ENV"
@@ -76,6 +78,15 @@ jobs:
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_DEBUG=${{ github.workspace }}"
               "-DCMAKE_RUNTIME_OUTPUT_DIRECTORY_RELEASE=${{ github.workspace }}"
               "-DCMAKE_CXX_FLAGS=/W0 /WX- /EHsc"
+            test: true
+
+          - name: macOS (Clang)
+            os: macos-latest
+            setup: |
+              brew install ffmpeg blackhole-2ch
+              sudo killall coreaudiod
+              for i in $(seq 20); do system_profiler SPAudioDataType | grep -q BlackHole && break; sleep 1; done
+            cmake_args: -DHEPHAUDIO_ENABLE_TESTS=On "-DCMAKE_CXX_FLAGS=-w"
             test: true
 
           - name: Android (arm64-v8a)

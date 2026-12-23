@@ -25,6 +25,10 @@ jobs:
           - name: Windows (MSVC)
             os: windows-latest
 
+          - name: macOS (Clang)
+            os: macos-latest
+            setup: brew install ffmpeg
+
     steps:
       - uses: actions/checkout@v7
 
