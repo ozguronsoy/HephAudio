@@ -323,7 +323,8 @@ void AppleAudio::ToStreamDesc(
 	streamDesc.mFramesPerPacket = 1;
 	streamDesc.mBytesPerPacket = streamDesc.mBytesPerFrame * streamDesc.mFramesPerPacket;
 	streamDesc.mReserved = 0;
-	streamDesc.mFormatFlags = kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked;
+	streamDesc.mFormatFlags =
+			(AudioFormatFlags)kAudioFormatFlagsNativeEndian | kAudioFormatFlagIsPacked;
 
 	switch (format.formatTag) {
 	case HEPHAUDIO_FORMAT_TAG_PCM: {
